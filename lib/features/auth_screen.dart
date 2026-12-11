@@ -130,7 +130,7 @@ class _AuthScreenState extends State<AuthScreen> {
           ],
           if (notice != null) ...[
             const SizedBox(height: 16),
-            Text(notice!, style: const TextStyle(color: Palette.charcoal)),
+            Text(notice!, style: const TextStyle(color: Palette.forest)),
           ],
           const SizedBox(height: 24),
           FilledButton(

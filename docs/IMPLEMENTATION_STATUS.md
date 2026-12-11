@@ -13,7 +13,7 @@ The approved PRD is the scope baseline. This document distinguishes implemented 
 | Private uploads | JPEG compression/normalization, private API reads, audited access, quota ceiling, rejected-ID replacement | Type-checked Edge code; live Storage/network-failure checks required |
 | Retention/deletion | Approved-policy settings, holds, ID deadlines, profile/Auth erasure jobs, deletion manifests, retryable media purge | PostgreSQL tests; hosted Auth/Storage erasure and restore rehearsal required |
 | Notifications | Persistent inbox, due reminders/notices, FCM opt-in, service worker with retries | Code/type checks; client Firebase/APNs credentials and physical-device verification needed |
-| Design | Responsive Flutter shell, white/coral preview, condensed display typography, interactive resident showcase, floating navigation and original architectural art, local fonts | Widget/browser checks; client visual review and accessibility/device testing |
+| Design | Responsive Flutter shell, revised lime/mint theme, Nunito typography, floating navigation, original 3D art/icons, local fonts | Widget/browser checks; client visual review and accessibility/device testing |
 | Delivery | Flutter Android/iOS/web projects, migrations, functions, CI, deployment and recovery scripts | Web and debug Android builds; production deployment and iOS signing not performed here |
 
 Important implementation boundaries:

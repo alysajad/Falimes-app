@@ -39,12 +39,6 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Hey, Ava!'), findsOneWidget);
-    await tester.tap(find.text('Rent'));
-    await tester.pumpAndSettle();
-    expect(find.text('Outstanding balance'), findsOneWidget);
-    expect(find.text('View payments'), findsOneWidget);
-    await tester.tap(find.text('My stay'));
-    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('View my stay'));
     await tester.tap(find.text('View my stay'));
     await tester.pumpAndSettle();

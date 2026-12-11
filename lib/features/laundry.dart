@@ -313,9 +313,9 @@ class _LaundryBookingState extends State<LaundryBooking> {
                           spacing: 14,
                           runSpacing: 8,
                           children: [
-                            _ClockLegend('Available', Palette.charcoal),
+                            _ClockLegend('Available', Palette.forest),
                             _ClockLegend('Booked', Palette.muted),
-                            _ClockLegend('Yours', Palette.accentInk),
+                            _ClockLegend('Yours', Palette.deepGreen),
                           ],
                         ),
                       ],
@@ -367,7 +367,7 @@ class _LaundryBookingState extends State<LaundryBooking> {
                         children: [
                           const Icon(
                             Icons.local_laundry_service_outlined,
-                            color: Palette.charcoal,
+                            color: Palette.forest,
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -487,9 +487,9 @@ class LaundryClock extends StatelessWidget {
                             final status = state(s);
                             final chosen = s['id'] == selectedId;
                             final color = status == 'Yours'
-                                ? Palette.accentInk
+                                ? Palette.deepGreen
                                 : status == 'Available'
-                                ? Palette.charcoal
+                                ? Palette.forest
                                 : Palette.muted;
                             return Semantics(
                               button: true,
@@ -503,9 +503,9 @@ class LaundryClock extends StatelessWidget {
                                   padding: EdgeInsets.zero,
                                   minimumSize: const Size(44, 44),
                                   backgroundColor: chosen
-                                      ? Palette.charcoal
+                                      ? Palette.forest
                                       : status == 'Yours'
-                                      ? Palette.accentTint
+                                      ? Palette.limeTint
                                       : status == 'Available'
                                       ? const Color(0xFFE7EFE5)
                                       : Palette.background,
@@ -612,7 +612,7 @@ class _ClockFace extends CustomPainter {
         center,
         center + Offset(math.sin(a) * radius * .9, -math.cos(a) * radius * .9),
         Paint()
-          ..color = Palette.charcoal
+          ..color = Palette.forest
           ..strokeWidth = 2
           ..strokeCap = StrokeCap.round,
       );

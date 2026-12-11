@@ -1,22 +1,21 @@
 import 'package:flutter/material.dart';
 
 abstract final class Palette {
-  static const background = Color(0xFFF8F8F9), surface = Color(0xFFFFFFFF);
-  static const ink = Color(0xFF202024), charcoal = Color(0xFF25262D);
-  static const accent = Color(0xFFFF744F), accentInk = Color(0xFFAA351C);
-  static const accentTint = Color(0xFFFFE8DF), soft = Color(0xFFF0F0F2);
-  static const mint = Color(0xFFE5F0E9), success = Color(0xFF2C6341);
-  static const lavender = Color(0xFFEEEEF3), peach = Color(0xFFFFE8DF);
-  static const blue = Color(0xFFE9EEF4), muted = Color(0xFF69696F);
-  static const line = Color(0xFFDEDEE3), error = Color(0xFFAD3442);
+  static const background = Color(0xFFEDF7E9), surface = Color(0xFFFCFFF9);
+  static const ink = Color(0xFF18351A), forest = Color(0xFF193B18);
+  static const green = Color(0xFF68C332), deepGreen = Color(0xFF307516);
+  static const limeTint = Color(0xFFDDF0BA), mint = Color(0xFFE4F3E6);
+  static const lavender = Color(0xFFE9E0FA), peach = Color(0xFFFFE8C7);
+  static const blue = Color(0xFFE0EDFF), muted = Color(0xFF637260);
+  static const line = Color(0xFFDAE6D4), error = Color(0xFFAD3442);
 }
 
 ThemeData falimeesTheme() {
   final base = ThemeData(
     useMaterial3: true,
-    fontFamily: 'DMSans',
+    fontFamily: 'Nunito',
     colorScheme: ColorScheme.fromSeed(
-      seedColor: Palette.accentInk,
+      seedColor: Palette.deepGreen,
       surface: Palette.surface,
     ),
   );
@@ -26,35 +25,35 @@ ThemeData falimeesTheme() {
         .apply(bodyColor: Palette.ink, displayColor: Palette.ink)
         .copyWith(
           headlineLarge: const TextStyle(
-            fontFamily: 'BarlowCondensed',
+            fontFamily: 'Nunito',
             fontWeight: FontWeight.w800,
-            fontSize: 38,
+            fontSize: 32,
             height: 1.12,
             color: Palette.ink,
           ),
           headlineMedium: const TextStyle(
-            fontFamily: 'BarlowCondensed',
+            fontFamily: 'Nunito',
             fontWeight: FontWeight.w800,
-            fontSize: 30,
+            fontSize: 26,
             height: 1.18,
             color: Palette.ink,
           ),
           titleLarge: const TextStyle(
-            fontFamily: 'DMSans',
+            fontFamily: 'Nunito',
             fontWeight: FontWeight.w800,
             fontSize: 20,
             height: 1.2,
             color: Palette.ink,
           ),
           bodyLarge: const TextStyle(
-            fontFamily: 'DMSans',
+            fontFamily: 'Nunito',
             fontWeight: FontWeight.w500,
             fontSize: 16,
             height: 1.45,
             color: Palette.ink,
           ),
           bodyMedium: const TextStyle(
-            fontFamily: 'DMSans',
+            fontFamily: 'Nunito',
             fontWeight: FontWeight.w500,
             fontSize: 14,
             height: 1.45,
@@ -80,27 +79,27 @@ ThemeData falimeesTheme() {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(color: Palette.accentInk, width: 2),
+        borderSide: const BorderSide(color: Palette.deepGreen, width: 2),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style:
           FilledButton.styleFrom(
-            backgroundColor: Palette.accent,
-            foregroundColor: Palette.charcoal,
+            backgroundColor: Palette.green,
+            foregroundColor: Palette.forest,
             disabledBackgroundColor: Palette.line,
             disabledForegroundColor: Palette.muted,
             minimumSize: const Size(48, 50),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             textStyle: const TextStyle(
-              fontFamily: 'DMSans',
+              fontFamily: 'Nunito',
               fontWeight: FontWeight.w800,
               fontSize: 15,
             ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
             ),
-            shadowColor: Palette.accentInk.withValues(alpha: .3),
+            shadowColor: Palette.deepGreen.withValues(alpha: .3),
           ).copyWith(
             elevation: WidgetStateProperty.resolveWith(
               (states) =>
@@ -113,12 +112,12 @@ ThemeData falimeesTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: Palette.charcoal,
+        foregroundColor: Palette.forest,
         backgroundColor: Palette.surface.withValues(alpha: .7),
         minimumSize: const Size(48, 48),
         side: const BorderSide(color: Palette.line),
         textStyle: const TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'Nunito',
           fontWeight: FontWeight.w700,
           fontSize: 14,
         ),
@@ -127,10 +126,10 @@ ThemeData falimeesTheme() {
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: Palette.accentInk,
+        foregroundColor: Palette.deepGreen,
         minimumSize: const Size(44, 44),
         textStyle: const TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'Nunito',
           fontWeight: FontWeight.w700,
           fontSize: 14,
         ),
@@ -138,7 +137,7 @@ ThemeData falimeesTheme() {
     ),
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(
-        foregroundColor: Palette.charcoal,
+        foregroundColor: Palette.forest,
         backgroundColor: Palette.surface.withValues(alpha: .72),
         padding: const EdgeInsets.all(12),
       ),
@@ -146,17 +145,17 @@ ThemeData falimeesTheme() {
     navigationBarTheme: NavigationBarThemeData(
       height: 70,
       backgroundColor: Palette.surface,
-      indicatorColor: Palette.accentTint,
+      indicatorColor: Palette.limeTint,
       surfaceTintColor: Colors.transparent,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (s) => TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'Nunito',
           fontSize: 12,
           fontWeight: s.contains(WidgetState.selected)
               ? FontWeight.w800
               : FontWeight.w600,
           color: s.contains(WidgetState.selected)
-              ? Palette.charcoal
+              ? Palette.forest
               : Palette.muted,
         ),
       ),
@@ -165,18 +164,18 @@ ThemeData falimeesTheme() {
       style: ButtonStyle(
         backgroundColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected)
-              ? Palette.charcoal
+              ? Palette.forest
               : Palette.surface.withValues(alpha: .8),
         ),
         foregroundColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected)
               ? Palette.surface
-              : Palette.charcoal,
+              : Palette.forest,
         ),
         side: const WidgetStatePropertyAll(BorderSide(color: Palette.line)),
         textStyle: const WidgetStatePropertyAll(
           TextStyle(
-            fontFamily: 'DMSans',
+            fontFamily: 'Nunito',
             fontSize: 14,
             fontWeight: FontWeight.w700,
           ),
@@ -185,24 +184,24 @@ ThemeData falimeesTheme() {
     ),
     chipTheme: base.chipTheme.copyWith(
       backgroundColor: Palette.surface,
-      selectedColor: Palette.accentTint,
+      selectedColor: Palette.limeTint,
       side: BorderSide.none,
       shape: const StadiumBorder(),
       labelStyle: const TextStyle(
-        fontFamily: 'DMSans',
+        fontFamily: 'Nunito',
         fontWeight: FontWeight.w700,
         color: Palette.ink,
       ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: Palette.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: Palette.charcoal,
+      backgroundColor: Palette.forest,
       contentTextStyle: const TextStyle(
         color: Palette.surface,
-        fontFamily: 'DMSans',
+        fontFamily: 'Nunito',
       ),
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
@@ -219,7 +218,7 @@ class FreshBackdrop extends StatelessWidget {
       gradient: LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [Palette.background, Palette.background, Palette.background],
+        colors: [Color(0xFFDDEFAD), Color(0xFFEAF5DF), Palette.background],
         stops: [0, .42, 1],
       ),
     ),
@@ -243,26 +242,26 @@ class Wordmark extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(7),
             decoration: BoxDecoration(
-              color: Palette.accent,
+              color: Palette.green,
               borderRadius: BorderRadius.circular(13),
             ),
             child: Icon(
               Icons.home_rounded,
-              color: Palette.charcoal,
+              color: Palette.forest,
               size: size * .65,
             ),
           ),
           const SizedBox(width: 9),
           Text(
-            'FALIMEES',
+            'falimees',
             maxLines: 1,
             style: TextStyle(
-              fontFamily: 'BarlowCondensed',
-              fontWeight: FontWeight.w800,
+              fontFamily: 'Nunito',
+              fontWeight: FontWeight.w900,
               fontSize: size,
               height: 1.1,
-              color: Palette.charcoal,
-              letterSpacing: -.4,
+              color: Palette.forest,
+              letterSpacing: -1.2,
             ),
           ),
         ],
@@ -286,15 +285,15 @@ class SurfaceCard extends StatelessWidget {
     padding: padding,
     decoration: BoxDecoration(
       color: color,
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(28),
       border: Border.all(
-        color: color == Palette.charcoal
-            ? Palette.charcoal
-            : Palette.line.withValues(alpha: .65),
+        color: color == Palette.forest
+            ? Palette.forest
+            : Colors.white.withValues(alpha: .65),
       ),
       boxShadow: [
         BoxShadow(
-          color: Palette.charcoal.withValues(alpha: .035),
+          color: Palette.forest.withValues(alpha: .035),
           offset: const Offset(0, 5),
           blurRadius: 18,
         ),
@@ -312,7 +311,7 @@ class Eyebrow extends StatelessWidget {
   Widget build(BuildContext context) => Text(
     text,
     style: TextStyle(
-      fontFamily: 'DMSans',
+      fontFamily: 'Nunito',
       fontSize: 12,
       fontWeight: FontWeight.w700,
       color: color,
@@ -324,8 +323,8 @@ class FeatureIcon extends StatelessWidget {
   const FeatureIcon(
     this.icon, {
     super.key,
-    this.tint = Palette.accentTint,
-    this.color = Palette.accentInk,
+    this.tint = Palette.limeTint,
+    this.color = Palette.deepGreen,
     this.size = 52,
   });
   final IconData icon;
@@ -355,17 +354,23 @@ class FeatureIcon extends StatelessWidget {
 }
 
 class FalimeesArt extends StatelessWidget {
-  const FalimeesArt({super.key, this.height = 160, this.width});
+  const FalimeesArt({
+    super.key,
+    this.mascot = false,
+    this.height = 160,
+    this.width,
+  });
+  final bool mascot;
   final double height;
   final double? width;
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: Image.asset(
-      'assets/illustrations/urban-hostel.png',
+      'assets/illustrations/${mascot ? 'house-buddy' : 'green-hostel'}.png',
       height: height,
       width: width,
       fit: BoxFit.contain,
-      cacheWidth: 768,
+      cacheWidth: mascot ? 384 : 768,
       filterQuality: FilterQuality.medium,
     ),
   );
@@ -413,7 +418,7 @@ class StatusBadge extends StatelessWidget {
           color: bad
               ? Palette.error
               : good
-              ? Palette.success
+              ? Palette.deepGreen
               : const Color(0xFF79530A),
         ),
       ),
