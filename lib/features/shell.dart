@@ -761,8 +761,8 @@ class _AppShellState extends State<AppShell> {
   ) => LayoutBuilder(
     builder: (context, constraints) {
       final horizontal =
-          constraints.maxWidth >= 150 &&
-          MediaQuery.textScalerOf(context).scale(14) <= 18;
+          constraints.maxWidth >= 112 &&
+          MediaQuery.textScalerOf(context).scale(12) <= 16;
       final text = Column(
         crossAxisAlignment: horizontal
             ? CrossAxisAlignment.start
@@ -770,14 +770,14 @@ class _AppShellState extends State<AppShell> {
         children: [
           Text(
             title,
-            style: const TextStyle(color: Palette.muted, fontSize: 14),
+            style: const TextStyle(color: Palette.muted, fontSize: 12),
           ),
           const SizedBox(height: 3),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
               value,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
             ),
           ),
         ],
@@ -789,18 +789,18 @@ class _AppShellState extends State<AppShell> {
           onTap: tap,
           borderRadius: BorderRadius.circular(22),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
             child: horizontal
                 ? Row(
                     children: [
-                      FeatureIcon(icon, tint: tint, size: 64),
+                      FeatureIcon(icon, tint: tint, size: 48),
                       const SizedBox(width: 8),
                       Expanded(child: text),
                     ],
                   )
                 : Column(
                     children: [
-                      FeatureIcon(icon, tint: tint, size: 64),
+                      FeatureIcon(icon, tint: tint, size: 48),
                       const SizedBox(height: 8),
                       text,
                     ],

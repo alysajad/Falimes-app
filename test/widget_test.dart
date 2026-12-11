@@ -6,6 +6,7 @@ import 'package:falimees/features/shell.dart';
 import 'package:falimees/features/laundry.dart';
 import 'package:falimees/features/auth_screen.dart';
 import 'package:falimees/features/greeting_mascot.dart';
+import 'package:falimees/features/animated_property_art.dart';
 import 'package:falimees/theme/falimees_theme.dart';
 import 'package:falimees/shared/csv_export.dart';
 
@@ -35,6 +36,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: falimeesTheme(),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child!,
+        ),
         home: AppShell(store: store),
       ),
     );
@@ -80,7 +85,10 @@ void main() {
         tester.widget<Transform>(find.byKey(const ValueKey('mascot-wave')));
     expect(hop().transform.getTranslation().y, lessThan(0));
     expect(wave().transform.storage[1], isNot(closeTo(0, .001)));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(hop().transform.getTranslation().y, lessThan(0));
+    expect(tester.binding.transientCallbackCount, greaterThan(0));
     await tester.tap(find.byType(GreetingMascot));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 450));
@@ -91,6 +99,30 @@ void main() {
     expect(wave().transform.storage[1], 0);
     await tester.pump(const Duration(seconds: 10));
     expect(hop().transform.getTranslation().y, 0);
+    expect(tester.binding.transientCallbackCount, 0);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('property floats continuously and stops for reduced motion', (
+    tester,
+  ) async {
+    Widget scene(bool reduced) => MaterialApp(
+      home: MediaQuery(
+        data: MediaQueryData(disableAnimations: reduced),
+        child: const Scaffold(body: AnimatedPropertyArt(height: 160)),
+      ),
+    );
+    await tester.pumpWidget(scene(false));
+    await tester.pump(const Duration(milliseconds: 1200));
+    Transform floating() =>
+        tester.widget<Transform>(find.byKey(const ValueKey('property-float')));
+    expect(floating().transform.getTranslation().y, lessThan(0));
+    await tester.pump(const Duration(seconds: 6));
+    expect(floating().transform.getTranslation().y, lessThan(0));
+    await tester.pumpWidget(scene(true));
+    await tester.pumpAndSettle();
+    expect(floating().transform.getTranslation().y, 0);
     expect(tester.binding.transientCallbackCount, 0);
     await tester.pumpWidget(const SizedBox.shrink());
     expect(tester.takeException(), isNull);
@@ -178,6 +210,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: falimeesTheme(),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child!,
+        ),
         home: AppShell(store: store),
       ),
     );

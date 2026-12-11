@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -15,7 +14,6 @@ class GreetingMascot extends StatefulWidget {
 class _GreetingMascotState extends State<GreetingMascot>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController motion;
-  Timer? nextGreeting;
   bool reducedMotion = false, visible = true, foreground = true;
   bool get canAnimate => !reducedMotion && visible && foreground;
 
@@ -26,16 +24,10 @@ class _GreetingMascotState extends State<GreetingMascot>
     foreground =
         WidgetsBinding.instance.lifecycleState == null ||
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
-    motion =
-        AnimationController(
-          vsync: this,
-          duration: const Duration(milliseconds: 2200),
-        )..addStatusListener((status) {
-          if (status == AnimationStatus.completed && canAnimate) {
-            nextGreeting?.cancel();
-            nextGreeting = Timer(const Duration(seconds: 6), greet);
-          }
-        });
+    motion = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 3600),
+    );
   }
 
   @override
@@ -54,25 +46,23 @@ class _GreetingMascotState extends State<GreetingMascot>
 
   void syncMotion() {
     if (!canAnimate) {
-      nextGreeting?.cancel();
-      nextGreeting = null;
       motion.stop();
       motion.value = 0;
-    } else if (!motion.isAnimating && nextGreeting == null) {
+    } else if (!motion.isAnimating) {
       greet();
     }
   }
 
   void greet() {
-    nextGreeting?.cancel();
-    nextGreeting = null;
-    if (mounted && canAnimate) motion.forward(from: 0);
+    if (mounted && canAnimate) {
+      motion.value = 0;
+      motion.repeat();
+    }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    nextGreeting?.cancel();
     motion.dispose();
     super.dispose();
   }
@@ -102,7 +92,10 @@ class _GreetingMascotState extends State<GreetingMascot>
               animation: motion,
               builder: (context, _) {
                 final t = motion.value;
-                final jump = hop(t, .12, .44, 10) + hop(t, .5, .76, 6);
+                final jump =
+                    (1 - math.cos(t * math.pi * 2)) * 1.5 +
+                    hop(t, .12, .44, 10) +
+                    hop(t, .5, .76, 6);
                 final wave = t > .08 && t < .88
                     ? math.sin((t - .08) / .8 * math.pi * 6) *
                           math.sin((t - .08) / .8 * math.pi) *

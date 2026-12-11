@@ -292,7 +292,7 @@ Status is communicated with readable labels as well as color. Primary buttons us
 - Resident home has a compact greeting with an animated house buddy, a curved white stay panel with dark details and hostel artwork, two actionable summaries (amount due and open requests) inside that panel, four service shortcuts and open requests; notices and FAQs are available under Rules. Values come from existing app data.
 - Floating resident navigation retains Home, Payments, Services and Me. Staff retains role-specific sidebar/drawer navigation.
 - Controls must support keyboard access and readable semantics. Validate large text and assistive technology before client acceptance; decorative imagery is excluded from semantics.
-- The mascot plays a short waving/hopping greeting on entry, on tap, and after six-second rests. Disable motion for reduced-motion users and pause it when the app is backgrounded or its ticker is disabled. No paper texture.
+- The mascot continuously bobs, waves and hops while the home screen is active, with tap-to-replay. The property illustration gently floats and tilts. Disable motion for reduced-motion users and pause it when the app is backgrounded or its ticker is disabled. No paper texture.
 
 ### 6.4 Navigation and representative screens
 
