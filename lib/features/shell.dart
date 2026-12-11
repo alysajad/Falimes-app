@@ -706,9 +706,13 @@ class _AppShellState extends State<AppShell> {
                                   FeatureIcon(
                                     item.$3,
                                     tint: Colors.white,
-                                    size: (constraints.maxWidth - 16)
-                                        .clamp(0, 64)
-                                        .toDouble(),
+                                    size:
+                                        ((constraints.maxWidth - 16).clamp(
+                                                  0,
+                                                  64,
+                                                ) *
+                                                .875)
+                                            .toDouble(),
                                   ),
                                   const SizedBox(width: 2),
                                   const Icon(
@@ -719,7 +723,7 @@ class _AppShellState extends State<AppShell> {
                                 ],
                               ),
                             ),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 8),
                             Text(
                               item.$2,
                               style: const TextStyle(
