@@ -1,0 +1,75 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Widget Preview related
+.widget_preview/
+
+# Local service configuration and verification tools
+config/local.json
+.env*
+!.env.example
+node_modules/
+artifacts/
+.playwright/
+supabase/.temp/
+
+# Client credentials, signing and private operational exports
+config/*.local.json
+android/key.properties
+*.jks
+*.keystore
+*.p8
+*service-account*.json
+ios/Runner/GoogleService-Info.plist
+android/app/google-services.json
+backups/
+# Unrelated local reference, excluded from this app repository
+QT-2026-0001-R1.pdf
+
+# Original client inputs remain local; requirements are captured in Markdown
+/Falimees_App_Cost_Estimate.pdf
+/WhatsApp Image 2026-11-24 at 9.01.12 PM.jpeg
+/references/

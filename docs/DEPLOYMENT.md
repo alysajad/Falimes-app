@@ -1,0 +1,75 @@
+# Deployment
+
+Client project: `ckwhrmoacrpultteqpvv`. Its public endpoint was reachable during development, but the Falimees `session_profile` RPC was absent. No live schema, accounts or settings were changed using the public key. Public keys cannot install the database or deploy privileged functions.
+
+## Install the database
+
+Use a dedicated Supabase project. The migrations create Falimees tables and restrict public function access. Review before applying them to a populated unrelated database.
+
+With project-owner access on your machine:
+
+```bash
+npx supabase login
+npx supabase link --project-ref ckwhrmoacrpultteqpvv
+npx supabase db push --dry-run
+npx supabase db push
+```
+
+Alternatively run `node scripts/build_sql_bundle.mjs`, then execute `supabase/setup.sql` once in the project's SQL editor. This generated bundle is for a fresh install. Do not mix manual installation and CLI tracking without marking applied versions using `supabase migration repair`. Do not rerun initial CREATE TABLE migrations over production data.
+
+The platform migration creates private bucket `private-media` and a 15-minute database Cron job. Confirm Cron is enabled. Database jobs produce rent, laundry slots, recurring tasks and reminders. The separate worker sends push and removes expired Storage files.
+
+## Auth and the first administrator
+
+1. Disable public signup. Enable email/password, email confirmation and TOTP MFA. `supabase/config.toml` configures local development; mirror its auth settings in the hosted dashboard.
+2. Configure client-owned SMTP and test invitation/recovery delivery. The default development mailer is not a launch mail service.
+3. Set Auth site URL to the final HTTPS portal; allow exact production redirects and `com.falimees.app://login-callback`. Localhost is for development only.
+4. Invite the first administrator in Supabase Auth. Replace the email placeholder in `supabase/admin/bootstrap_admin.sql` and run it in the SQL editor. It provisions membership, not a password or email-confirmation bypass.
+5. Accept the invitation, choose a password of at least 12 characters, enroll an authenticator. Administrator business APIs require AAL2. Keep a client-owned MFA recovery procedure.
+6. Create properties, UPI destinations and beds; invite/assign managers, then residents.
+
+## Edge Functions and scheduling
+
+```bash
+npx supabase functions deploy api
+npx supabase functions deploy jobs
+```
+
+`verify_jwt = false` is intentional. `api` validates bearer tokens with Supabase Auth and checks the current database role on every request; `jobs` checks a high-entropy worker secret. Neither is an unauthenticated data API.
+
+Set function secrets in the dashboard or an ignored file passed to `supabase secrets set --env-file`:
+
+| Secret | Value |
+| --- | --- |
+| `APP_URL` | Exact HTTPS portal URL used by invitations |
+| `ALLOWED_ORIGINS` | Comma-separated allowed portal origins, no trailing slash |
+| `WORKER_SECRET` | Random high-entropy scheduler credential |
+| `FCM_SERVICE_ACCOUNT` | Optional Firebase messaging service-account JSON |
+
+Supabase supplies server-side URL/anon/service-role variables. Never copy the service-role key into Flutter. Keep worker/FCM secrets out of Git and logs.
+
+Schedule `jobs` every five minutes using Cron, `pg_net` and Vault with `supabase/admin/schedule_worker.sql`. Save the URL and worker secret in Vault first. Run once and inspect results. Retention/deletion cleanup works even when FCM is absent.
+
+## Web
+
+```bash
+flutter build web --release -t lib/main_staff.dart --dart-define-from-file=config/local.json
+```
+
+Publish `build/web` on the client's HTTPS static host. Entry points affect presentation only; database roles decide access. Configure SPA fallback and cache invalidation for bootstrap/index files. Default hash routes include `/#/privacy`, `/#/support`, and `/#/delete-account`.
+
+Supply `SUPPORT_EMAIL` and `LEGAL_ENTITY` in the build configuration before launch. The client must approve the final legal notice, contact details and retention schedule.
+
+## Android and iOS
+
+Current bundle/application identifier: `com.falimees.falimees`; callback scheme: `com.falimees.app`. Register the chosen identifiers in the client's store and Firebase projects.
+
+For optional push, use FlutterFire platform configuration or matching public Dart defines `FCM_API_KEY`, `FCM_APP_ID`, `FCM_SENDER_ID`, `FCM_PROJECT_ID`, `FCM_IOS_BUNDLE_ID`. Keep separate ignored configurations for Android and iOS. On iOS enable Push Notifications in Xcode and upload the client's APNs key to Firebase. Background modes are declared in Info.plist. Test permission denial, registration, token changes, logout and background opening on physical devices. The inbox works without push.
+
+Android release builds require client signing. Create ignored `android/key.properties` with `storeFile`, `storePassword`, `keyAlias`, `keyPassword`; keep the keystore outside Git. Run `flutter build appbundle --release`. iOS provisioning/archive requires macOS/Xcode. A debug APK is not a store-ready release.
+
+## Pilot gate
+
+Test separate accounts for all roles and a second property; minor admission/leave; ID privacy; concurrent reservations/payment approvals; callbacks/SMTP; hosted private Storage; worker retries; backup restoration; and PRD acceptance cases. Confirm UPI recipients, legal/support details, retention, backup operator and release signing. Local tests do not replace hosted-service and device acceptance.
+
+References: [Supabase authorization](https://supabase.com/docs/guides/functions/auth), [Supabase account deletion](https://supabase.com/docs/reference/javascript/auth-admin-deleteuser), [Firebase Flutter messaging](https://firebase.google.com/docs/cloud-messaging/flutter/get-started).

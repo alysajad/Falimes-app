@@ -1,0 +1,129 @@
+import {PGlite} from '@electric-sql/pglite';
+import {readFile,readdir} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const db=new PGlite();
+const ids={admin:'00000000-0000-4000-a000-000000000001',manager:'00000000-0000-4000-a000-000000000002',resident:'00000000-0000-4000-a000-000000000003',other:'00000000-0000-4000-a000-000000000004',p1:'10000000-0000-4000-a000-000000000001',p2:'10000000-0000-4000-a000-000000000002'};
+let passed=0;
+async function as(who,aal='aal1'){await db.exec('reset role');await db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({sub:ids[who],aal})]);await db.exec('set role authenticated');}
+async function cmd(action,payload={},key=crypto.randomUUID()){return (await db.query('select public.app_command($1,$2::jsonb,$3::uuid) result',[action,JSON.stringify(payload),key])).rows[0].result;}
+async function denies(label,fn,pattern=/FORBIDDEN|VALIDATION|CONFLICT|duplicate|permission/){try{await fn();throw Error(`${label}: unexpectedly allowed`);}catch(e){assert.match(e.message,pattern,label);passed++;}}
+async function check(label,fn){await fn();passed++;console.log('PASS',label);}
+try{
+ await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth;
+ create table auth.users(id uuid primary key,email_confirmed_at timestamptz);
+ create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
+ create function auth.uid() returns uuid language sql stable as $$ select nullif(auth.jwt()->>'sub','')::uuid $$;
+ grant usage on schema public,auth to authenticated; grant execute on all functions in schema auth to authenticated;`);
+ for(const file of (await readdir('supabase/migrations')).filter(x=>x.endsWith('.sql')&&!x.includes('platform')).sort()){
+  await db.exec(await readFile(`supabase/migrations/${file}`,'utf8'));console.log('MIGRATION',file);
+ }
+ await db.query(`insert into public.properties(id,name,upi_id,payee) values($1,'Garden House','garden@upi','Falimees'),($2,'Lake House','lake@upi','Falimees')`,[ids.p1,ids.p2]);
+ for(const [role,key,prop] of [['admin','admin',null],['manager','manager',ids.p1],['resident','resident',ids.p1],['resident','other',ids.p2]]){
+  await db.query('insert into auth.users values($1,now())',[ids[key]]);
+  await db.query(`insert into public.profiles(id,full_name,email,role,property_id,birth_date,verified_birth_date,identity_status,monthly_rent,emergency_contact) values($1,$2,$3,$4,$5,'2000-01-31','2000-01-31','verified',750000,'Emergency 9000000000')`,[ids[key],key,`${key}@test.example`,role,prop]);
+ }
+ await db.query('insert into public.manager_properties values($1,$2)',[ids.manager,ids.p1]);
+ await as('resident');
+ await check('resident RLS isolates profiles and properties',async()=>{assert.equal((await db.query('select * from public.profiles')).rows.length,1);assert.equal((await db.query('select * from public.properties')).rows.length,1);});
+ await denies('resident cannot edit role directly',()=>db.query("update public.profiles set role='admin' where id=$1",[ids.resident]));
+ await denies('resident cannot create property',()=>cmd('property.save',{name:'Intrusion'}));
+ await as('admin'); await denies('admin needs MFA',()=>cmd('property.save',{name:'Intrusion'}));
+ await as('admin','aal2');
+ const bed=(await cmd('bed.create',{property_id:ids.p1,room:'101',label:'A'})).id;
+ await db.exec('reset role');
+ await check('anniversary clamps and preserves original day',async()=>{const r=await db.query("select billing_day('2024-01-31','2024-02-01')::text feb,billing_day('2024-01-31','2024-03-01')::text mar");assert.equal(r.rows[0].feb,'2024-02-29');assert.equal(r.rows[0].mar,'2024-03-31');});
+ await as('resident');
+ const booking=(await cmd('booking.request',{preferred_date:new Date().toISOString().slice(0,10)})).id;
+ await as('manager'); await cmd('booking.approve',{id:booking,bed_id:bed});
+ let snap=(await db.query('select app_snapshot() data')).rows[0].data;
+ const stay=snap.stays[0].id;
+ await cmd('stay.check_in',{id:stay});
+ await check('check-in produces one initial rent',async()=>{assert.equal((await db.query('select * from public.charges')).rows.length,1);});
+ await as('admin','aal2');await cmd('billing.run');await cmd('billing.run');
+ await check('billing reruns are idempotent',async()=>assert.equal((await db.query('select * from public.charges')).rows.length,1));
+ await as('resident'); snap=(await db.query('select app_snapshot() data')).rows[0].data;
+ const charge=snap.charges[0].id;const requestId=crypto.randomUUID();
+ const paymentPayload={charge_id:charge,amount:250000,reference:'1234567890',paid_on:new Date().toISOString().slice(0,10),payer:'Parent'};
+ const pay=(await cmd('payment.submit',paymentPayload,requestId)).id;
+ await check('payment retry returns same result',async()=>assert.equal((await cmd('payment.submit',paymentPayload,requestId)).id,pay));
+ await denies('idempotency payload cannot change',()=>cmd('payment.submit',{...paymentPayload,amount:100000},requestId));
+ await denies('duplicate UPI reference rejected',()=>cmd('payment.submit',paymentPayload));
+ await as('manager'); await cmd('payment.review',{id:pay,status:'awaiting_admin',note:'Evidence reviewed'});
+ await denies('manager cannot finalize payment',()=>cmd('payment.decide',{id:pay,status:'verified',bank_confirmed:true,note:'bank checked'}));
+ await check('manager review leaves dues unchanged',async()=>assert.equal((await db.query('select app_snapshot() data')).rows[0].data.charges[0].balance,750000));
+ await as('admin','aal2');await cmd('payment.decide',{id:pay,status:'verified',bank_confirmed:true,note:'Bank statement checked'});
+ await check('verified partial payment reduces dues once',async()=>assert.equal((await db.query('select app_snapshot() data')).rows[0].data.charges[0].balance,500000));
+ await denies('double approval rejected',()=>cmd('payment.decide',{id:pay,status:'verified',bank_confirmed:true,note:'again'}));
+ await cmd('payment.reverse',{id:pay,note:'Recorded duplicate bank entry'});
+ await check('reversal restores outstanding balance',async()=>assert.equal((await db.query('select app_snapshot() data')).rows[0].data.charges[0].balance,750000));
+ const salary=(await cmd('expense.create',{property_id:ids.p1,kind:'salary',title:'Monthly pay',category:'Salary',amount:2000000,incurred_on:'2026-12-01',payee:'Staff'})).id;
+ await as('manager');await check('manager cannot read salaries or their totals',async()=>{assert.equal((await db.query('select * from public.expenses where id=$1',[salary])).rows.length,0);const r=(await db.query("select report_summary('2026-01-01','2026-12-31') data")).rows[0].data;assert.equal(r[0].salaries_paid,null);});
+ await denies('manager cannot create salary',()=>cmd('expense.create',{property_id:ids.p1,kind:'salary',title:'Pay',category:'salary',amount:1000,incurred_on:'2026-12-01'}));
+ await as('resident');
+ const ticket=(await cmd('record.create',{kind:'ticket',title:'Private concern',admin_only:true,details:{body:'For administration only'}})).id;
+ await as('manager');await check('management complaint is hidden from manager',async()=>assert.equal((await db.query('select * from public.records where id=$1',[ticket])).rows.length,0));
+ await denies('manager cannot reply to hidden complaint',()=>cmd('record.message',{id:ticket,body:'Unauthorized'}));
+ await as('admin','aal2');await cmd('machine.create',{property_id:ids.p1,name:'Machine 1'});
+ await as('resident');snap=(await db.query('select app_snapshot() data')).rows[0].data;const slot=snap.slots[0].id;
+ await cmd('laundry.reserve',{id:slot});await denies('slot double reservation prevented',()=>cmd('laundry.reserve',{id:slot}));
+ await as('admin','aal2');await denies('last admin cannot be suspended',()=>cmd('profile.access',{id:ids.admin,status:'suspended'}));
+ // Recurrence uses dated occurrences and catches up without duplicates.
+ await as('manager');
+ const task=(await cmd('record.create',{kind:'task',property_id:ids.p1,title:'Toilet cleaning',details:{category:'Toilet cleaning',area:'Floor 1',due_at:new Date(Date.now()-86400000).toISOString()}})).id;
+ await cmd('task.repeat',{id:task,cadence_days:1});
+ await as('admin','aal2'); await cmd('billing.run');
+ const taskCount=(await db.query("select count(*)::int n from public.records where kind='task'")).rows[0].n;
+ await cmd('billing.run');
+ await check('recurring tasks are dated and idempotent',async()=>{assert.ok(taskCount>=2);assert.equal((await db.query("select count(*)::int n from public.records where kind='task'")).rows[0].n,taskCount);});
+ await as('manager');
+ await cmd('record.transition',{id:task,version:1,status:'completed',worker:'Worker 1',checklist:'Toilets cleaned; waste removed',actual_at:new Date(Date.now()-1000).toISOString(),note:'Round complete'});
+ await check('task records actual completion and entry separately',async()=>{const r=(await db.query('select details from public.records where id=$1',[task])).rows[0];assert.ok(r.details.actual_at&&r.details.completed_at);});
+ await as('resident');
+ await denies('resident cannot read task worker details',()=>cmd('task.repeat',{id:task,cadence_days:7}));
+ await denies('verified birth date cannot be rewritten',()=>cmd('profile.update',{full_name:'Resident',phone:'1234567890',address:'Address',birth_date:'2015-01-01',emergency_contact:'Office'}));
+ await denies('verified ID cannot be overwritten',()=>db.query("select reserve_attachment('identity',$1,100000)",[ids.resident]));
+ const rating=(await cmd('record.create',{kind:'rating',title:'Weekly',details:{score:5,body:'Thank you'}})).id;
+ await as('manager'); await check('rating author and small sample stay hidden',async()=>{assert.equal((await db.query('select * from public.records where id=$1',[rating])).rows.length,0);assert.equal((await db.query('select app_snapshot() d')).rows[0].d.ratings.length,0);});
+ await check('paged finance access does not expose salaries',async()=>assert.equal((await db.query("select entity_page('expenses',0) d")).rows[0].d.some(x=>x.kind==='salary'),false));
+ await check('manager activity report excludes staff identities',async()=>assert.equal((await db.query("select report_activity(current_date-30,current_date) d")).rows[0].d.managers.length,0));
+ // The following periods are test fixtures, never production defaults.
+ const policy={approved:true,approval_reference:'TEST fixture only',applicant_days:30,operations_days:90,payment_proof_days:90,financial_days:365,audit_days:365,backup_days:30};
+ await denies('manager cannot configure retention',()=>cmd('retention.configure',policy));
+ await as('admin','aal2'); await cmd('retention.configure',policy);
+ await check('retention records approving administrator',async()=>assert.equal((await db.query('select operations_status() d')).rows[0].d.policy.approved_by,ids.admin));
+ await cmd('profile.rent',{id:ids.resident,amount:900000,deposit:0});
+ await check('rent change starts on a future anniversary',async()=>{const p=(await db.query('select * from public.profiles where id=$1',[ids.resident])).rows[0];assert.equal(p.monthly_rent,750000);assert.equal(p.next_rent,900000);assert.ok(new Date(p.next_rent_effective)>new Date());});
+ await as('resident'); const deletion=(await cmd('record.create',{kind:'deletion',title:'Delete my account',details:{body:'Please delete'}})).id;
+ await as('admin','aal2');
+ await denies('active stay must be checked out before erasure',()=>db.query('select begin_account_deletion($1,$2)',[deletion,'Identity checked; retained ledger explained']));
+ await cmd('stay.check_out',{id:stay,note:'Final checkout; outstanding retained'});
+ await cmd('retention.hold',{id:ids.resident,until_date:'2099-01-01',note:'Test client-authorized hold'});
+ await denies('retention hold blocks account erasure',()=>db.query('select begin_account_deletion($1,$2)',[deletion,'Identity checked; retained ledger explained']));
+ await db.exec('reset role');await db.query('delete from public.retention_holds where subject_id=$1',[ids.resident]);
+ const imageId=crypto.randomUUID();
+ await db.query("insert into public.attachments(id,owner_id,property_id,purpose,parent_id,object_path,bytes,status) values($1,$2,$3,'identity',$2,'identity/test.jpg',100000,'complete')",[imageId,ids.resident,ids.p1]);
+ await db.query("update public.profiles set billing_end=current_date-91 where id=$1",[ids.resident]);
+ await check('identity expires 90 days after final checkout',async()=>assert.equal((await db.query('select * from expired_media_batch()')).rows.length,1));
+ await as('admin','aal2');
+ await db.query('select begin_account_deletion($1,$2)',[deletion,'Identity checked; retained ledger explained']);
+ await check('erasure anonymizes profile and preserves outstanding ledger',async()=>{const p=(await db.query('select * from public.profiles where id=$1',[ids.resident])).rows[0];assert.equal(p.status,'deleted');assert.equal(p.full_name,'Deleted resident');assert.equal((await db.query('select * from public.charges where id=$1',[charge])).rows.length,1);});
+ await as('resident');await denies('erased account loses API access immediately',()=>db.query('select app_snapshot()'));
+ await as('admin','aal2');
+ // A minor cannot check in or take leave without staff-recorded guardian consent.
+ const minorBed=(await cmd('bed.create',{property_id:ids.p2,room:'201',label:'B'})).id;
+ await db.exec('reset role');
+ await db.query("update public.profiles set birth_date=current_date-interval '16 years',verified_birth_date=current_date-interval '16 years',guardian_name='Guardian',guardian_phone='9000000000' where id=$1",[ids.other]);
+ await as('other');const minorBooking=(await cmd('booking.request',{preferred_date:new Date().toISOString().slice(0,10)})).id;
+ await as('admin','aal2');await cmd('booking.approve',{id:minorBooking,bed_id:minorBed});
+ const minorStay=(await db.query('select id from public.stays where booking_id=$1',[minorBooking])).rows[0].id;
+ await denies('minor check-in requires verified guardian',()=>cmd('stay.check_in',{id:minorStay}));
+ await cmd('profile.verify_guardian',{id:ids.other,note:'Guardian call confirmation'});
+ await cmd('stay.check_in',{id:minorStay});
+ await as('other');const leave=(await cmd('record.create',{kind:'leave',title:'Family visit',details:{departure:new Date(Date.now()+10800000).toISOString(),return:new Date(Date.now()+18000000).toISOString(),reason:'Family visit'}})).id;
+ await as('admin','aal2');await denies('minor leave needs a separate guardian confirmation',()=>cmd('record.transition',{id:leave,version:1,status:'approved',note:'Approved'}));
+ await cmd('record.transition',{id:leave,version:1,status:'approved',note:'Approved',guardian_confirmation:'Guardian call for this leave'});
+ await check('minor leave records its own consent evidence',async()=>{const r=(await db.query('select details from public.records where id=$1',[leave])).rows[0];assert.ok(r.details.guardian_confirmation);});
+ await cmd('manager.assign',{id:ids.manager,property_id:ids.p1,remove:true});
+ await as('manager');await check('revoked assignment immediately removes data',async()=>assert.equal((await db.query('select * from public.payments')).rows.length,0));
+ console.log(`\n${passed} database checks passed. Real PostgreSQL semantics via PGlite; Supabase Auth/Storage integration requires staging validation.`);
+}catch(e){console.error('DATABASE TEST FAILED:',e.message,e.detail??'',e.where??'');process.exitCode=1;}finally{await db.close();}

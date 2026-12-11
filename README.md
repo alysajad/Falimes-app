@@ -1,0 +1,59 @@
+# Falimees
+
+Flutter resident app and responsive staff portal backed by Supabase Postgres, Auth, private Storage and Edge Functions. Firebase is used only for optional mobile push. Warm paper, pink and forest green, bundled fonts and original hostel artwork follow the approved design direction.
+
+**Status:** implemented V1 workspace with a working isolated demo and local verification. Production database deployment, email delivery, Firebase/APNs setup, release signing and client acceptance remain deployment tasks. Demo success does not establish live integration readiness.
+
+## Run
+
+Requires Flutter 3.47.7 / Dart 3.13.5 or a compatible newer release.
+
+```bash
+flutter pub get
+flutter run -d chrome --web-port 8080
+```
+
+Choose a Resident, Manager or Administrator demo on the sign-in screen. Demo data stays in memory and resets on reload. It never sends invitations, payments or production requests. `/?demo=resident`, `/?demo=manager`, and `/?demo=admin` also open the demo.
+
+To connect a provisioned Supabase project:
+
+```bash
+cp config/example.json config/local.json
+# Fill in the project URL and public publishable key.
+flutter run -d chrome --web-port 8080 --dart-define-from-file=config/local.json
+```
+
+`SUPABASE_ANON_KEY` accepts the Supabase public publishable key despite its historical name. Never put a service-role/secret key in Flutter, a public build or Git. The supplied client configuration is saved only in ignored `config/local.json` on the development machine.
+
+## Included workflows
+
+- Invite-only resident, assigned-property manager and administrator accounts; administrator TOTP MFA enforced in the database.
+- Admission, guardian confirmation, private ID verification, reservations, check-in, moves, transfers and checkout.
+- Anniversary rent, partial UPI evidence, manager review, administrator bank verification, reversals, deposit deductions/refunds, expenses, salaries and disbursements. The app records external payments; it does not move money.
+- Complaints and private escalation, recurring cleaning/waste tasks, maintenance, guests, leave, laundry, fingerprint status, notices and feedback.
+- Property comparisons, monthly operational counts, manager activity, CSV export and audit events.
+- Private image normalization, quotas, retention holds, ID expiry, account erasure, deletion manifests, in-app notifications and optional mobile push.
+
+Requirements and permissions: [PRD.md](PRD.md), [architecture.md](architecture.md), [flow.md](flow.md). Validation boundaries: [implementation status](docs/IMPLEMENTATION_STATUS.md).
+
+## Verify and build
+
+```bash
+flutter analyze
+flutter test
+npm ci
+npm run test:db
+npx -y deno check --config supabase/functions/deno.json supabase/functions/api/index.ts supabase/functions/jobs/index.ts
+flutter build web --release --dart-define-from-file=config/local.json
+flutter build apk --debug --dart-define-from-file=config/local.json
+```
+
+The database suite uses real PostgreSQL via PGlite with mocked Auth claims. It tests RLS and transactional business rules, not hosted Auth, Storage, Cron, SMTP or FCM.
+
+For browser checks, install Chromium with `npx playwright install chromium`, then run `npm run test:browser`. The test starts its own local preview server on port 8091; set `FALIMEES_PREVIEW_URL` to test an already running preview. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to reuse a compatible installed Chromium. Screenshots go to ignored `artifacts/screenshots/`.
+
+Follow [deployment](docs/DEPLOYMENT.md) and [operations](docs/OPERATIONS.md) before onboarding real residents. `lib/` contains Flutter; `supabase/migrations/` backend rules; `supabase/functions/` privileged integrations; `scripts/` verification/operations; `test/` Flutter tests. iOS signing and device testing require macOS/Xcode.
+
+## Preview
+
+[Resident home](docs/screenshots/resident-home.png) · [Administrator dashboard](docs/screenshots/admin-dashboard.png) · [Verification record](docs/VALIDATION.md)

@@ -1,0 +1,348 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide Snapshot;
+import 'package:uuid/uuid.dart';
+
+import '../shared/push_notifications.dart';
+import 'models.dart';
+import 'demo.dart';
+
+class FalimeesStore extends ChangeNotifier {
+  FalimeesStore(this.client) {
+    if (client != null) {
+      _subscription = client!.auth.onAuthStateChange.listen((event) {
+        if (event.event == AuthChangeEvent.passwordRecovery) {
+          passwordRecovery = true;
+        }
+        if (!demo) unawaited(refresh());
+      });
+    }
+  }
+  final SupabaseClient? client;
+  StreamSubscription<AuthState>? _subscription;
+  final PushNotifications push = PushNotifications();
+  final DemoDatabase demoDb = DemoDatabase();
+  bool demo = false, loading = false, passwordRecovery = false;
+  String? error, mfaSecret, mfaFactor;
+  JsonRow? sessionProfile;
+  Snapshot? snapshot;
+  String demoRole = 'resident';
+  int _generation = 0;
+  bool _disposed = false, _pushStarted = false;
+  bool get configured => client != null;
+  String get role => sessionProfile?['role'] ?? 'resident';
+  bool get admin => role == 'admin';
+  bool get staff => role != 'resident';
+  bool get needsMfa => !demo && admin && sessionProfile?['assurance'] != 'aal2';
+  bool get needsPassword =>
+      !demo &&
+      client?.auth.currentUser != null &&
+      (passwordRecovery ||
+          client!.auth.currentUser!.userMetadata?['password_set'] != true);
+  bool get loggedIn => demo || client?.auth.currentSession != null;
+  void changed() {
+    if (!_disposed) notifyListeners();
+  }
+
+  Future<void> refresh() async {
+    final generation = ++_generation;
+    loading = true;
+    error = null;
+    changed();
+    try {
+      if (demo) {
+        snapshot = Snapshot(demoDb.snapshot(demoRole));
+        sessionProfile = snapshot!.profile;
+      } else if (client?.auth.currentSession != null) {
+        final raw = await client!.rpc('session_profile');
+        if (generation != _generation) return;
+        sessionProfile = raw == null ? null : Map<String, dynamic>.from(raw);
+        if (sessionProfile == null) {
+          throw Exception(
+            'This account has no Falimees invitation. Ask your administrator to provision access.',
+          );
+        }
+        if (sessionProfile!['status'] != 'active') {
+          throw Exception(
+            'Your account is inactive. Contact Falimees administration.',
+          );
+        }
+        if (!needsMfa) {
+          final data = await client!.rpc('app_snapshot');
+          if (generation != _generation) return;
+          snapshot = Snapshot(Map<String, dynamic>.from(data));
+          if (staff) {
+            final operations = await client!.rpc('operations_status');
+            if (generation != _generation) return;
+            snapshot!.data['operations_status'] = operations;
+          }
+          if (!_pushStarted && !kIsWeb) {
+            _pushStarted = true;
+            unawaited(_resumePush());
+          }
+        } else {
+          snapshot = null;
+        }
+      } else {
+        snapshot = null;
+        sessionProfile = null;
+      }
+    } catch (e) {
+      if (generation == _generation) {
+        error = readableError(e);
+        snapshot = null;
+      }
+    } finally {
+      if (generation == _generation) {
+        loading = false;
+        changed();
+      }
+    }
+  }
+
+  Future<void> signIn(String email, String password) async {
+    if (client == null) {
+      throw Exception(
+        'Configure Supabase before signing in. You can explore the separate demo.',
+      );
+    }
+    demo = false;
+    await client!.auth.signInWithPassword(
+      email: email.trim(),
+      password: password,
+    );
+    await refresh();
+  }
+
+  Future<void> resetPassword(String email) async {
+    if (client == null) throw Exception('Supabase is not configured.');
+    await client!.auth.resetPasswordForEmail(
+      email.trim(),
+      redirectTo: kIsWeb
+          ? Uri.base.origin
+          : 'com.falimees.app://login-callback',
+    );
+  }
+
+  Future<void> setPassword(String password) async {
+    if (password.length < 12) throw Exception('Use at least 12 characters.');
+    await client!.auth.updateUser(
+      UserAttributes(password: password, data: {'password_set': true}),
+    );
+    passwordRecovery = false;
+    await refresh();
+  }
+
+  Future<void> prepareMfa() async {
+    final factors = await client!.auth.mfa.listFactors();
+    if (factors.totp.isNotEmpty) {
+      mfaFactor = factors.totp.first.id;
+      mfaSecret = null;
+    } else {
+      final enrolled = await client!.auth.mfa.enroll(
+        factorType: FactorType.totp,
+        friendlyName: 'Falimees authenticator',
+      );
+      mfaFactor = enrolled.id;
+      mfaSecret = enrolled.totp?.secret;
+    }
+    changed();
+  }
+
+  Future<void> verifyMfa(String code) async {
+    if (mfaFactor == null) await prepareMfa();
+    await client!.auth.mfa.challengeAndVerify(
+      factorId: mfaFactor!,
+      code: code.trim(),
+    );
+    mfaSecret = null;
+    await refresh();
+  }
+
+  Future<void> _resumePush() async {
+    try {
+      await push.resume(
+        register: (token) async {
+          if (!demo && loggedIn) {
+            await command('device.register', {'token': token});
+          }
+        },
+        refresh: refresh,
+      );
+    } catch (_) {
+      /* In-app inbox remains available without device configuration. */
+    }
+  }
+
+  Future<void> enablePush() async {
+    if (demo) {
+      throw Exception(
+        'Push notifications are available after signing in to a real account.',
+      );
+    }
+    await push.enable(
+      register: (token) async {
+        await command('device.register', {'token': token});
+      },
+      refresh: refresh,
+    );
+  }
+
+  Future<void> enterDemo(String selectedRole) async {
+    demo = true;
+    demoRole = selectedRole;
+    passwordRecovery = false;
+    await refresh();
+  }
+
+  Future<void> signOut() async {
+    if (!demo && client?.auth.currentSession != null) {
+      try {
+        if (push.token != null) {
+          await command('device.remove', {'token': push.token});
+        }
+      } catch (_) {
+        /* Logout must still work when offline. */
+      }
+      await push.stop();
+      _pushStarted = false;
+      await client!.auth.signOut(scope: SignOutScope.local);
+    }
+    demo = false;
+    snapshot = null;
+    sessionProfile = null;
+    mfaSecret = null;
+    mfaFactor = null;
+    error = null;
+    changed();
+  }
+
+  Future<JsonRow> command(
+    String action,
+    JsonRow payload, {
+    String? requestId,
+  }) async {
+    if (demo) {
+      final result = demoDb.command(demoRole, action, payload);
+      await refresh();
+      return result;
+    }
+    if (client == null) throw Exception('Not connected.');
+    final response = await client!.rpc(
+      'app_command',
+      params: {
+        'p_action': action,
+        'p_payload': payload,
+        'p_request_id': requestId ?? const Uuid().v4(),
+      },
+    );
+    await refresh();
+    return Map<String, dynamic>.from(response);
+  }
+
+  Future<JsonRow> api(String action, JsonRow payload) async {
+    if (client == null) throw Exception('Not connected.');
+    final response = await client!.functions.invoke(
+      'api',
+      body: {'action': action, ...payload},
+    );
+    final data = Map<String, dynamic>.from(response.data as Map);
+    if (data['error'] != null) throw Exception(data['error']);
+    return data;
+  }
+
+  Future<void> invite(JsonRow payload) async {
+    if (demo) {
+      demoDb.invite(payload);
+      await refresh();
+      return;
+    }
+    await api('invite', payload);
+    await refresh();
+  }
+
+  Future<void> upload(String purpose, String parent, Uint8List bytes) async {
+    if (demo) {
+      demoDb.upload(demoRole, purpose, parent, bytes);
+      await refresh();
+      return;
+    }
+    await api('upload', {
+      'purpose': purpose,
+      'parent_id': parent,
+      'image': base64Encode(bytes),
+    });
+    await refresh();
+  }
+
+  Future<Uint8List> readMedia(String id) async {
+    if (demo) return demoDb.media[id]!;
+    final data = await api('read_media', {'id': id});
+    return base64Decode(data['image'] as String);
+  }
+
+  Future<List<JsonRow>> report(
+    String from,
+    String to,
+    String? property, {
+    bool export = false,
+  }) async {
+    if (demo) return demoDb.report(demoRole, property);
+    final data = await client!.rpc(
+      export ? 'report_export' : 'report_summary',
+      params: {'p_from': from, 'p_to': to, 'p_property': property},
+    );
+    return (data as List).map((x) => Map<String, dynamic>.from(x)).toList();
+  }
+
+  Future<JsonRow> activity(String from, String to, String? property) async {
+    if (demo) return {'months': [], 'managers': []};
+    return Map<String, dynamic>.from(
+      await client!.rpc(
+        'report_activity',
+        params: {'p_from': from, 'p_to': to, 'p_property': property},
+      ),
+    );
+  }
+
+  Future<void> loadEntity(String table) async {
+    if (demo) return;
+    final existing = snapshot!.rows(table);
+    final page = await client!.rpc(
+      'entity_page',
+      params: {'p_table': table, 'p_offset': existing.length},
+    );
+    final ids = existing.map((e) => e['id']).toSet();
+    for (final row in page as List) {
+      if (ids.add(row['id'])) existing.add(Map<String, dynamic>.from(row));
+    }
+    snapshot!.data[table] = existing;
+    changed();
+  }
+
+  Future<void> loadMore(String kind) async {
+    if (demo) return;
+    final existing = snapshot?.records(kind).length ?? 0;
+    final data = await client!.rpc(
+      'records_page',
+      params: {'p_kind': kind, 'p_offset': existing},
+    );
+    final rows = snapshot!.rows('records');
+    final ids = rows.map((r) => r['id']).toSet();
+    for (final row in data as List) {
+      if (ids.add(row['id'])) rows.add(Map<String, dynamic>.from(row));
+    }
+    snapshot!.data['records'] = rows;
+    changed();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _subscription?.cancel();
+    unawaited(push.stop());
+    super.dispose();
+  }
+}
