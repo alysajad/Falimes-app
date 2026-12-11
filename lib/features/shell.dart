@@ -768,46 +768,6 @@ class _AppShellState extends State<AppShell> {
               ),
           ],
         ),
-        const SizedBox(height: 26),
-        Text('Around your home', style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 14),
-        for (final r
-            in data
-                .records('content')
-                .where((r) => r['status'] == 'published')
-                .take(2))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: SurfaceCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const FeatureIcon(
-                        Icons.campaign_rounded,
-                        tint: Palette.peach,
-                        size: 42,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          r['title'],
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Text('${r['details']?['body'] ?? ''}'),
-                  TextButton(
-                    onPressed: () => go('content'),
-                    child: const Text('Read notices →'),
-                  ),
-                ],
-              ),
-            ),
-          ),
         if (requests.isNotEmpty) ...[
           const SizedBox(height: 12),
           Text(

@@ -289,7 +289,7 @@ Status is communicated with readable labels as well as color. Primary buttons us
 - Bundle licensed **Nunito** for the rounded wordmark, headings, navigation and body. DM Sans remains available for data-specific typography. No runtime font downloads.
 - Sentence-case headings: 32 px screen, 26 px feature, 20 px section; body 14–16 px. Wordmark 28–40 px, with constrained scaling in tight layouts.
 - Surfaces use 24–28 px corners, inputs/buttons 18 px, soft shadows and generous spacing. Mobile gutters 20 px; desktop 32 px.
-- Resident home has three actionable summaries (room, amount due, open requests), a forest stay panel with original hostel artwork, four service shortcuts, announcements and open requests. Values come from existing app data.
+- Resident home has three actionable summaries (room, amount due, open requests), a forest stay panel with original hostel artwork, four service shortcuts and open requests; notices and FAQs are available under Rules. Values come from existing app data.
 - Floating resident navigation retains Home, Payments, Services and Me. Staff retains role-specific sidebar/drawer navigation.
 - Controls must support keyboard access and readable semantics. Validate large text and assistive technology before client acceptance; decorative imagery is excluded from semantics.
 - Keep animation limited to interaction feedback; no continuous decorative animation or paper texture.
@@ -298,7 +298,7 @@ Status is communicated with readable labels as well as color. Primary buttons us
 
 | Interface | Structure | Important behavior |
 |---|---|---|
-| Resident Home | Friendly greeting/house buddy, actionable summaries, stay card, service shortcuts and announcements | Show useful stay/status content above the fold; no large marketing hero |
+| Resident Home | Friendly greeting/house buddy, actionable summaries, stay card, service shortcuts and open requests | Show useful stay/status content above the fold; no large marketing hero |
 | Payments | Due/paid/deposit summary; charge list; payment submission and review timeline | Use exact states: Submitted, Under review, Verified, Rejected; avoid a premature Paid badge |
 | Services | Laundry, complaints/support, leave, cleanliness, guest history, FAQs | Keep service labels visible beside icons |
 | Me | Profile, guardian/emergency details, ID upload/status, fingerprint status, preferences/deletion | Explain who can see IDs and feedback |
