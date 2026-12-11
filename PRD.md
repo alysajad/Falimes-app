@@ -262,43 +262,43 @@ Client owns service accounts, source code, app-store accounts, and business data
 
 ### 6.1 Identity and reference
 
-The client requested a visual reset on 11 December 2026 using the supplied Duolingo-inspired language-learning concept. Adapt its lime/mint atmosphere, soft rounded typography, floating navigation, tactile buttons, white cards and forest-green feature panels to hostel living. Original Falimees house-buddy and hostel illustrations replace reference characters. No learning paths, points, streaks or rewards are added to the scope. See [design notes](docs/DESIGN.md).
+The current preview direction, requested on 11 December 2026, adapts the top-left screen in the client's latest reference collage: white surfaces, coral-orange accents, condensed display typography, a softly faceted showcase, and floating navigation. This supersedes the earlier green preview for this iteration. The client is reviewing the design; visual acceptance is not assumed. See [design notes](docs/DESIGN.md).
 
-Resident screens carry the strongest illustration and color. Staff screens share the type and components with calmer surfaces for operational information. V1 remains a light theme.
+The showcase represents actual resident information: My stay, Rent and Requests. Tabs, arrows and swipes move between these three views; each has an action to its existing destination. Original hostel imagery replaces the collectible art in the reference. No commerce, tokens or NFT functionality is added. Staff retains its operational navigation and calmer data surfaces. V1 remains light-theme only.
 
 ### 6.2 Tokens
 
 | Token | Value | Use |
 |---|---|---|
-| Background | `#EDF7E9` | Mint page base; lime gradient above |
-| Surface | `#FCFFF9` | Cards, forms and navigation |
-| Ink | `#18351A` | Text |
-| Forest | `#193B18` | Feature panels, selected controls |
-| Green | `#68C332` | Primary actions with Forest labels |
-| Deep green | `#307516` | Text links, focus, icons |
-| Lime tint | `#DDF0BA` | Selection and highlights |
-| Muted | `#637260` | Supporting text |
-| Line | `#DAE6D4` | Dividers and input borders |
-| Lavender / peach / blue | `#E9E0FA` / `#FFE8C7` / `#E0EDFF` | Service icon backgrounds |
-| Error | `#AD3442` | Error text; always explain recovery |
+| Background | `#F8F8F9` | Neutral page background |
+| Surface | `#FFFFFF` | Cards and navigation |
+| Ink | `#202024` | Main text |
+| Charcoal | `#25262D` | Financial summary panels, selected controls |
+| Accent | `#FF744F` | Coral primary actions with dark labels |
+| Accent ink | `#AA351C` | Text links, icons and focus |
+| Accent tint | `#FFE8DF` | Selection and highlights |
+| Muted | `#69696F` | Supporting text |
+| Line | `#DEDEE3` | Dividers and outlines |
+| Success | `#2C6341` on `#E5F0E9` | Confirmed positive states |
+| Error | `#AD3442` | Error text with recovery guidance |
 
-Status is communicated with readable labels as well as color. Primary buttons use dark labels on bright green; text links use deep green. Verify final contrast, focus and scaling during accessibility acceptance.
+Status remains labelled, not represented by color alone. Verify final contrast, focus and large-text behavior during accessibility acceptance.
 
 ### 6.3 Typography and layout
 
-- Bundle licensed **Nunito** for the rounded wordmark, headings, navigation and body. DM Sans remains available for data-specific typography. No runtime font downloads.
-- Sentence-case headings: 32 px screen, 26 px feature, 20 px section; body 14–16 px. Wordmark 28–40 px, with constrained scaling in tight layouts.
-- Surfaces use 24–28 px corners, inputs/buttons 18 px, soft shadows and generous spacing. Mobile gutters 20 px; desktop 32 px.
-- Resident home has three actionable summaries (room, amount due, open requests), a forest stay panel with original hostel artwork, four service shortcuts and open requests; notices and FAQs are available under Rules. Values come from existing app data.
-- Floating resident navigation retains Home, Payments, Services and Me. Staff retains role-specific sidebar/drawer navigation.
-- Controls must support keyboard access and readable semantics. Validate large text and assistive technology before client acceptance; decorative imagery is excluded from semantics.
-- Keep animation limited to interaction feedback; no continuous decorative animation or paper texture.
+- **Barlow Condensed ExtraBold** for the wordmark and display headings; **DM Sans** for body, actions and data. Bundle fonts and their licenses; no runtime font download.
+- Screen display 38 px, feature display 30 px, section 20 px, body 14–16 px. Use uppercase sparingly for the short home headline.
+- Resident home: greeting, three-view showcase, simplified icon shortcuts and open requests. Rules and FAQs remain under Rules only.
+- The showcase's hexagonal backdrop, softly angled selected tab and original architectural model provide the distinctive treatment. No fabricated carousel entries or inert arrows.
+- Rounded white surfaces use 24 px corners and subtle outlines/shadows. Mobile gutters 20 px; desktop 32 px. Financial information retains exact values and explicit statuses.
+- Home shortcuts keep icons, labels and small arrows with transparent outer surfaces. Resident navigation retains Home, Payments, Services and Me. Staff retains its sidebar/drawer.
+- Support keyboard focus and screen-reader labels. Showcase transitions respect reduced motion. Decorative artwork is excluded from semantics. Validate large text before client acceptance.
 
 ### 6.4 Navigation and representative screens
 
 | Interface | Structure | Important behavior |
 |---|---|---|
-| Resident Home | Friendly greeting/house buddy, actionable summaries, stay card, service shortcuts and open requests | Show useful stay/status content above the fold; no large marketing hero |
+| Resident Home | Greeting, My stay / Rent / Requests showcase, service shortcuts and open requests | Show useful stay/status content above the fold; no large marketing hero |
 | Payments | Due/paid/deposit summary; charge list; payment submission and review timeline | Use exact states: Submitted, Under review, Verified, Rejected; avoid a premature Paid badge |
 | Services | Laundry, complaints/support, leave, cleanliness, guest history, FAQs | Keep service labels visible beside icons |
 | Me | Profile, guardian/emergency details, ID upload/status, fingerprint status, preferences/deletion | Explain who can see IDs and feedback |

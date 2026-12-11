@@ -32,7 +32,16 @@ async function enter(page,label,value) {
 try{
  const resident=await open('resident',390,844);
  await resident.getByText('Hey, Ava!',{exact:true}).waitFor();
+ await resident.waitForTimeout(600);
  await resident.screenshot({path:'artifacts/screenshots/resident-home.png'});
+ await resident.getByRole('button',{name:'Rent',exact:true}).click();
+ await resident.getByRole('button',{name:'View payments',exact:true}).waitFor();
+ await resident.screenshot({path:'artifacts/screenshots/resident-rent-overview.png'});
+ await resident.getByRole('button',{name:'Next overview',exact:true}).click();
+ await resident.getByRole('button',{name:'View services',exact:true}).waitFor();
+ await resident.getByRole('button',{name:'My stay',exact:true}).click();
+ await resident.getByRole('button',{name:'View my stay',exact:true}).waitFor();
+ console.log('PASS resident showcase tabs and arrow navigation');
  await resident.getByRole('tab',{name:'Payments',exact:true}).click();
  await resident.getByRole('button',{name:'Send payment details',exact:true}).click();
  await resident.getByRole('textbox',{name:'Amount paid',exact:true}).click();
