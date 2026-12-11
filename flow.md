@@ -17,7 +17,7 @@ This document describes user journeys and state transitions for implementation. 
 | Entry | Welcome → accept invite → password/verification → admission | Accept invitation, verify email, complete profile |
 | Home | Animated greeting → curved white stay card with Due / Requests shortcuts → service shortcuts → open requests | Request accommodation, view room/bed, open a pending request |
 | Payments | Balance → charges/deposits → payment form → submission/receipt detail | Send payment details, correct requested information, view history |
-| Services | Laundry, complaints/support, leave, ratings, guest history, FAQs | Reserve slot, raise ticket, request leave, rate cleanliness |
+| Services | Swipeable service preview, labeled thumbnail strip and Open action | Swipe/scroll or select a thumbnail, then open laundry, support, leave, ratings, guests, rules, fingerprint status or transfers |
 | Me | Profile, guardian/emergency contacts, ID status, fingerprint status, settings | Update allowed fields, upload documents, request deletion, sign out |
 
 Before check-in, Home shows admission progress and booking status. Payments can show admin-created admission/deposit charges, but active-resident services remain unavailable. After check-out, the resident sees a former-resident state with own history, outstanding dues, support and deletion access.

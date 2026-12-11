@@ -49,7 +49,8 @@ try{
  await resident.getByRole('tab',{name:'Services',exact:true}).click();
  await resident.getByText('Everyday living',{exact:true}).waitFor();
  await resident.screenshot({path:'artifacts/screenshots/resident-services.png'});
- await resident.getByRole('button',{name:/Complaints & support Tell/}).click();
+ await resident.getByRole('button',{name:'Select Complaints & support',exact:true}).click();
+ await resident.getByRole('button',{name:'Open support',exact:true}).click();
  await resident.getByRole('button',{name:'New ticket',exact:true}).click();
  await enter(resident,'Title','Browser test leaking tap');
  await enter(resident,'Details','The washroom tap needs attention.');
@@ -59,7 +60,7 @@ try{
  assert.match(await resident.locator('body').ariaSnapshot(),/Browser test leaking tap/);
  console.log('PASS mobile navigation, payment submission and complaint creation');
  await resident.getByRole('tab',{name:'Services',exact:true}).click();
- await resident.getByRole('button',{name:/Laundry A fresh/}).click();
+ await resident.getByRole('button',{name:'Open laundry',exact:true}).click();
  await resident.getByText('Book your wash.',{exact:true}).waitFor();
  await resident.getByRole('button',{name:'Tomorrow',exact:true}).click();
  await resident.getByRole('button',{name:'10:00 AM, Booked',exact:true}).click();

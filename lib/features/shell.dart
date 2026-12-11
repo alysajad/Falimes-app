@@ -12,6 +12,7 @@ import 'laundry.dart';
 import 'property_hero.dart';
 import 'greeting_mascot.dart';
 import 'resident_navigation.dart';
+import 'services_carousel.dart';
 import '../shared/csv_export.dart';
 
 const serviceInfo = <String, (String, IconData, String)>{
@@ -899,6 +900,36 @@ class _AppShellState extends State<AppShell> {
             'fingerprint',
             'transfer',
           ];
+    if (!staff) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Everyday living',
+            style: Theme.of(context).textTheme.headlineSmall
+                ?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Choose a service for your stay.',
+            style: TextStyle(color: Palette.muted, fontSize: 13),
+          ),
+          const SizedBox(height: 16),
+          ServicesCarousel(
+            items: [
+              for (final kind in kinds)
+                ServiceChoice(kind, serviceInfo[kind]!.$1, switch (kind) {
+                  'ticket' => CupertinoIcons.chat_bubble,
+                  'leave' => CupertinoIcons.arrow_right_square,
+                  'content' => CupertinoIcons.book,
+                  _ => serviceInfo[kind]!.$2,
+                }, serviceInfo[kind]!.$3),
+            ],
+            onOpen: go,
+          ),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

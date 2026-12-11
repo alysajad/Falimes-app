@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:falimees/features/services_carousel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:falimees/data/store.dart';
 import 'package:falimees/data/models.dart';
@@ -138,6 +141,109 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       store.dispose();
+    },
+  );
+
+  testWidgets(
+    'service carousel supports swipe, wheel, keyboard and opening selection',
+    (tester) async {
+      String? opened;
+      const choices = [
+        ServiceChoice(
+          'laundry',
+          'Laundry',
+          Icons.local_laundry_service_outlined,
+          'Choose a wash slot.',
+        ),
+        ServiceChoice(
+          'ticket',
+          'Support',
+          Icons.chat_bubble_outline,
+          'Get help.',
+        ),
+        ServiceChoice(
+          'content',
+          'Rules',
+          Icons.menu_book_outlined,
+          'House rules.',
+        ),
+      ];
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: falimeesTheme(),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ServicesCarousel(
+                items: choices,
+                onOpen: (id) => opened = id,
+              ),
+            ),
+          ),
+        ),
+      );
+      final stage = find.byKey(const ValueKey('service-stage'));
+      await tester.drag(stage, const Offset(-400, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('Open support'), findsOneWidget);
+      await tester.sendEventToBinding(
+        PointerScrollEvent(
+          position: tester.getCenter(stage),
+          scrollDelta: const Offset(0, 100),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Open rules'), findsOneWidget);
+      await tester.tap(stage);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pumpAndSettle();
+      expect(find.text('Open support'), findsOneWidget);
+      await tester.ensureVisible(find.text('Open support'));
+      await tester.tap(find.text('Open support'));
+      expect(opened, 'ticket');
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'service previews select instantly with reduced motion at 320 pixels',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: falimeesTheme(),
+          home: MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: Scaffold(
+              body: SingleChildScrollView(
+                child: ServicesCarousel(
+                  items: const [
+                    ServiceChoice(
+                      'laundry',
+                      'Laundry',
+                      Icons.local_laundry_service_outlined,
+                      'Choose a wash slot.',
+                    ),
+                    ServiceChoice(
+                      'ticket',
+                      'Complaints & support',
+                      Icons.chat_bubble_outline,
+                      'Get help.',
+                    ),
+                  ],
+                  onOpen: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.bySemanticsLabel('Select Complaints & support'));
+      await tester.pumpAndSettle();
+      expect(find.text('Open support'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     },
   );
 
