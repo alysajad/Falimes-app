@@ -298,7 +298,7 @@ Status is communicated with readable labels as well as color. Primary buttons us
 
 | Interface | Structure | Important behavior |
 |---|---|---|
-| Resident Home | Curved white stay card first, greeting/house buddy, actionable summaries, service shortcuts and open requests | Show useful stay/status content above the fold; no large marketing hero |
+| Resident Home | Compact greeting/house buddy, curved white stay card, actionable summaries, service shortcuts and open requests | Show useful stay/status content above the fold; no large marketing hero |
 | Payments | Due/paid/deposit summary; charge list; payment submission and review timeline | Use exact states: Submitted, Under review, Verified, Rejected; avoid a premature Paid badge |
 | Services | Laundry, complaints/support, leave, cleanliness, guest history, FAQs | Keep service labels visible beside icons |
 | Me | Profile, guardian/emergency details, ID upload/status, fingerprint status, preferences/deletion | Explain who can see IDs and feedback |

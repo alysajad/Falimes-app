@@ -25,8 +25,6 @@ class PropertyHero extends StatelessWidget {
       final details = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Eyebrow('Your home', color: textColor),
-          const SizedBox(height: 10),
           Text(
             name,
             style: Theme.of(context).textTheme.headlineMedium
@@ -80,7 +78,13 @@ class PropertyHero extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(flex: 6, child: details),
+                Expanded(
+                  flex: 6,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 40),
+                    child: details,
+                  ),
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   flex: 5,

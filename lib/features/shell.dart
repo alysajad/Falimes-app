@@ -571,6 +571,29 @@ class _AppShellState extends State<AppShell> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Hey, ${'${profile['full_name'] ?? 'there'}'.split(' ').first}!',
+                    style: Theme.of(context).textTheme.headlineLarge
+                        ?.copyWith(fontSize: 24),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'A little more ease. A lot more home.',
+                    style: TextStyle(color: Palette.muted, fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
+            const FalimeesArt(mascot: true, height: 72, width: 72),
+          ],
+        ),
+        const SizedBox(height: 8),
         PropertyHero(
           name: '${hostel?['name'] ?? 'Find your place'}',
           subtitle: stay != null
@@ -582,28 +605,6 @@ class _AppShellState extends State<AppShell> {
           actionLabel: stay != null ? 'View my stay' : 'Request a bed',
           onAction: stay != null ? () => go('Me') : requestBooking,
           onCompleteProfile: stay == null ? () => go('Me') : null,
-        ),
-        const SizedBox(height: 24),
-        Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Hey, ${'${profile['full_name'] ?? 'there'}'.split(' ').first}!',
-                    style: Theme.of(context).textTheme.headlineLarge,
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'A little more ease. A lot more home.',
-                    style: TextStyle(color: Palette.muted),
-                  ),
-                ],
-              ),
-            ),
-            const FalimeesArt(mascot: true, height: 100, width: 96),
-          ],
         ),
         const SizedBox(height: 16),
         Row(
