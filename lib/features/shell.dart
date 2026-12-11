@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
@@ -680,10 +681,10 @@ class _AppShellState extends State<AppShell> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (final item in [
-              ('laundry', 'Laundry', Icons.local_laundry_service_rounded),
-              ('ticket', 'Support', Icons.chat_bubble_rounded),
-              ('leave', 'Leave', Icons.directions_walk_rounded),
-              ('content', 'Rules', Icons.menu_book_rounded),
+              ('laundry', 'Laundry', Icons.local_laundry_service_outlined),
+              ('ticket', 'Support', CupertinoIcons.chat_bubble),
+              ('leave', 'Leave', CupertinoIcons.arrow_right_square),
+              ('content', 'Rules', CupertinoIcons.book),
             ])
               Expanded(
                 child: Padding(
