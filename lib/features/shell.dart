@@ -659,20 +659,14 @@ class _AppShellState extends State<AppShell> {
             ),
           ],
         ),
-        const SizedBox(height: 8),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (final item in [
-              (
-                'laundry',
-                'Laundry',
-                Icons.local_laundry_service_rounded,
-                Palette.lavender,
-              ),
-              ('ticket', 'Support', Icons.chat_bubble_rounded, Palette.blue),
-              ('leave', 'Leave', Icons.directions_walk_rounded, Palette.peach),
-              ('content', 'Rules', Icons.menu_book_rounded, Palette.limeTint),
+              ('laundry', 'Laundry', Icons.local_laundry_service_rounded),
+              ('ticket', 'Support', Icons.chat_bubble_rounded),
+              ('leave', 'Leave', Icons.directions_walk_rounded),
+              ('content', 'Rules', Icons.menu_book_rounded),
             ])
               Expanded(
                 child: Padding(
@@ -684,10 +678,7 @@ class _AppShellState extends State<AppShell> {
                       onTap: () => go(item.$1),
                       borderRadius: BorderRadius.circular(24),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 10,
-                          horizontal: 0,
-                        ),
+                        padding: const EdgeInsets.only(top: 2, bottom: 10),
                         child: Column(
                           children: [
                             LayoutBuilder(
@@ -696,7 +687,7 @@ class _AppShellState extends State<AppShell> {
                                 children: [
                                   FeatureIcon(
                                     item.$3,
-                                    tint: item.$4,
+                                    tint: Colors.white,
                                     size: (constraints.maxWidth - 16)
                                         .clamp(0, 64)
                                         .toDouble(),
