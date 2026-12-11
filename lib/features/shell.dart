@@ -736,7 +736,7 @@ class _AppShellState extends State<AppShell> {
             ])
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  padding: const EdgeInsets.symmetric(horizontal: 1),
                   child: Material(
                     color: Colors.transparent,
                     borderRadius: BorderRadius.circular(24),
@@ -746,28 +746,36 @@ class _AppShellState extends State<AppShell> {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           vertical: 10,
-                          horizontal: 2,
+                          horizontal: 0,
                         ),
                         child: Column(
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                FeatureIcon(item.$3, tint: item.$4, size: 42),
-                                const SizedBox(width: 2),
-                                const Icon(
-                                  Icons.chevron_right_rounded,
-                                  size: 14,
-                                  color: Palette.deepGreen,
-                                ),
-                              ],
+                            LayoutBuilder(
+                              builder: (context, constraints) => Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  FeatureIcon(
+                                    item.$3,
+                                    tint: item.$4,
+                                    size: (constraints.maxWidth - 16)
+                                        .clamp(0, 64)
+                                        .toDouble(),
+                                  ),
+                                  const SizedBox(width: 2),
+                                  const Icon(
+                                    Icons.chevron_right_rounded,
+                                    size: 14,
+                                    color: Palette.deepGreen,
+                                  ),
+                                ],
+                              ),
                             ),
                             const SizedBox(height: 10),
                             Text(
                               item.$2,
                               style: const TextStyle(
                                 fontWeight: FontWeight.w700,
-                                fontSize: 12,
+                                fontSize: 14,
                               ),
                             ),
                           ],
@@ -811,20 +819,20 @@ class _AppShellState extends State<AppShell> {
     Color tint,
     VoidCallback tap,
   ) => Material(
-    color: Palette.surface,
+    color: Colors.transparent,
     borderRadius: BorderRadius.circular(26),
     child: InkWell(
       onTap: tap,
       borderRadius: BorderRadius.circular(26),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
         child: Column(
           children: [
-            FeatureIcon(icon, tint: tint, size: 42),
+            FeatureIcon(icon, tint: tint, size: 64),
             const SizedBox(height: 12),
             Text(
               title,
-              style: const TextStyle(color: Palette.muted, fontSize: 13),
+              style: const TextStyle(color: Palette.muted, fontSize: 14),
             ),
             const SizedBox(height: 3),
             FittedBox(
