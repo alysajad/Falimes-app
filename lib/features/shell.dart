@@ -7,6 +7,7 @@ import '../data/models.dart';
 import '../data/store.dart';
 import '../theme/falimees_theme.dart';
 import 'forms.dart';
+import 'laundry.dart';
 import '../shared/csv_export.dart';
 
 const serviceInfo = <String, (String, IconData, String)>{
@@ -1452,141 +1453,37 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
-  Widget laundry() {
-    final slots = rows('slots')
-        .where(
-          (s) =>
-              DateTime.tryParse(s['starts_at'])?.isAfter(DateTime.now()) ??
-              false,
-        )
-        .toList();
-    final days = slots
-        .map((s) => dateLabel(s['starts_at']))
-        .toSet()
-        .take(7)
-        .toList();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        heading(
-          'Fresh clothes. Clear plans.',
-          'Free 60-minute slots · one active reservation per day.',
-          action: staff
-              ? addButton(
-                  'Machine',
-                  () => form('Add washing machine', 'machine.create', [
-                    propertyField(),
-                    const FormFieldSpec('name', 'Machine name'),
-                    const FormFieldSpec(
-                      'start_hour',
-                      'Opens at hour (0–23)',
-                      type: 'number',
-                      initial: '7',
-                    ),
-                    const FormFieldSpec(
-                      'end_hour',
-                      'Closes at hour (1–24)',
-                      type: 'number',
-                      initial: '22',
-                    ),
-                  ]),
-                )
-              : null,
-        ),
-        if (!staff)
-          const Text(
-            'Cancel at least one hour before your slot. Contact staff for late changes.',
-          ),
-        const SizedBox(height: 20),
-        if (rows('reservations')
-            .where((r) => r['status'] == 'reserved')
-            .isNotEmpty) ...[
-          Text(
-            'YOUR RESERVATIONS',
-            style: Theme.of(context).textTheme.headlineMedium,
-          ),
-          for (final r in rows(
-            'reservations',
-          ).where((r) => r['status'] == 'reserved'))
-            rowTile(
-              data.find(
-                    'machines',
-                    data.find('slots', r['slot_id'])?['machine_id'],
-                  )?['name'] ??
-                  'Washing machine',
-              dateLabel(
-                data.find('slots', r['slot_id'])?['starts_at'],
-                time: true,
-              ),
-              r['status'],
-              () => detail('reservations', r),
-            ),
-          const Divider(height: 32),
-        ],
-        if (slots.isEmpty)
-          empty(
-            'No slots available',
-            'Your manager will publish washing-machine slots here.',
-          ),
-        for (final day in days) ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Eyebrow(day),
-          ),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (final s in slots.where(
-                (s) => dateLabel(s['starts_at']) == day,
-              ))
-                OutlinedButton(
-                  onPressed: s['available'] == true || staff
-                      ? () => staff
-                            ? confirmCommand(
-                                context,
-                                store,
-                                s['blocked'] == true
-                                    ? 'Unblock slot'
-                                    : 'Block for maintenance',
-                                'laundry.block',
-                                {'id': s['id']},
-                                reason: true,
-                              )
-                            : confirmCommand(
-                                context,
-                                store,
-                                'Reserve slot',
-                                'laundry.reserve',
-                                {'id': s['id']},
-                                description:
-                                    '${data.find('machines', s['machine_id'])?['name']} · ${dateLabel(s['starts_at'], time: true)}',
-                              )
-                      : null,
-                  child: Column(
-                    children: [
-                      Text(
-                        data.find('machines', s['machine_id'])?['name'] ??
-                            'Washer',
-                        style: const TextStyle(fontSize: 11),
-                      ),
-                      Text(
-                        dateLabel(s['starts_at'], time: true).split(', ').last,
-                      ),
-                      if (s['blocked'] == true)
-                        const Text(
-                          'Maintenance',
-                          style: TextStyle(fontSize: 10),
-                        ),
-                    ],
+  Widget laundry() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      heading(
+        'Book your wash.',
+        'Today or tomorrow · Free 60-minute slots.',
+        action: staff
+            ? addButton(
+                'Machine',
+                () => form('Add washing machine', 'machine.create', [
+                  propertyField(),
+                  const FormFieldSpec('name', 'Machine name'),
+                  const FormFieldSpec(
+                    'start_hour',
+                    'Opens at hour (0–23)',
+                    type: 'number',
+                    initial: '7',
                   ),
-                ),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
+                  const FormFieldSpec(
+                    'end_hour',
+                    'Closes at hour (1–24)',
+                    type: 'number',
+                    initial: '22',
+                  ),
+                ]),
+              )
+            : null,
+      ),
+      LaundryBooking(store: store, propertyId: property),
+    ],
+  );
 
   Widget me() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,

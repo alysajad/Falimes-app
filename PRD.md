@@ -184,7 +184,7 @@ Proposed default: one editable 1–5 cleanliness rating per active resident per 
 
 ### REQ-12: Laundry
 
-Managers configure machines, operating hours, slot duration, and maintenance blocks. Residents reserve only machines at their current hostel. Proposed defaults: 60-minute slots, seven-day booking window, one active reservation per resident per day, resident cancellation until one hour before start. Managers can cancel later with a reason and notification. Show these rules before booking.
+Managers configure machines, operating hours, slot duration, and maintenance blocks. Residents reserve only machines at their current hostel. Proposed defaults: 60-minute slots, today-and-tomorrow booking window (Asia/Kolkata), one active reservation per resident per day, resident cancellation until one hour before start. Managers can cancel later with a reason and notification. Show Today/Tomorrow tabs, one washer selector and an AM/PM clock. Mark available, booked, maintenance and own hours without exposing other residents’ names. Show the one-booking and cancellation rules before booking.
 
 Reserve atomically: one machine/slot can have one active booking. No waiting list, payment, device connection, or automatic proof of machine use. Mark elapsed reservations as elapsed, not proof of usage. Block maintenance overlaps; notify residents when staff cancel affected reservations.
 
@@ -323,7 +323,7 @@ These defaults make the draft implementable. Client approval can replace them be
 | Check-in requirements | Verified email, completed profile, admin-verified ID, required guardian admission consent; unpaid dues allowed | Admin policy |
 | Reservation expiry | 48 hours after approval; staff can explicitly extend | Manager/admin |
 | Due date | Billing anniversary; no automatic fine | Admin |
-| Laundry | 60 minutes; seven-day horizon; one active booking/day; cancellation until one hour before start | Manager/admin per property |
+| Laundry | 60 minutes; today and tomorrow only (Asia/Kolkata); one active booking/day; cancellation until one hour before start | Manager/admin per property |
 | Rating | One/resident/week; manager aggregates need five respondents | Admin |
 | Unacknowledged complaint flag | 24 hours; no auto-close | Admin |
 | Initial media limits | Images only; up to two ID images at 250 KB each; one payment proof at 200 KB; two ticket/task photos at 200 KB each | Admin may lower; increases need capacity review |

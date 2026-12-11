@@ -28,6 +28,19 @@ int parsePaise(String value) {
   return n;
 }
 
+// Hostel scheduling uses Indian local calendar days on every client device.
+DateTime hostelTime(DateTime instant) =>
+    instant.toUtc().add(const Duration(hours: 5, minutes: 30));
+DateTime hostelDay(DateTime instant) {
+  final local = hostelTime(instant);
+  return DateTime.utc(local.year, local.month, local.day);
+}
+
+bool laundryWithinWindow(DateTime start, DateTime now) =>
+    start.isAfter(now) &&
+    !hostelDay(start).isBefore(hostelDay(now)) &&
+    hostelDay(start).isBefore(hostelDay(now).add(const Duration(days: 2)));
+
 String dateLabel(dynamic value, {bool time = false}) {
   if (value == null || '$value'.isEmpty) return '—';
   final d = DateTime.tryParse('$value');

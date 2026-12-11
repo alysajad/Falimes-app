@@ -106,7 +106,7 @@ Use short content transitions, 150–200 ms, disabled when reduced motion is req
 | Operations | `task_templates`, `task_instances`, `task_log_events`, `maintenance_issues` | Unique recurring instance/template/due time; preserve actual and entered timestamps |
 | Support | `tickets`, `ticket_messages`, `ticket_events` | Property scope plus `admin_only` visibility; preserve transition history |
 | Ratings | `ratings`, `published_feedback` | Unique resident/week; raw table unavailable to managers; published text has no author linkage exposed |
-| Laundry | `machines`, `machine_slots`, `laundry_reservations` | Fixed generated slots cannot overlap for a machine; one active reservation/slot and resident/day |
+| Laundry | `machines`, `machine_slots`, `laundry_reservations` | Fixed generated slots cannot overlap for a machine; booking starts today or tomorrow in Asia/Kolkata; one active reservation/slot and resident/day |
 | Guests/leave | `guest_visits`, `leave_requests`, `leave_events` | Active resident validation; guardian event tied to request version before minor approval |
 | Other services | `fingerprint_status_events`, `content_items`, `content_versions` | No fingerprint payload; published content scope and revision retained |
 | Infrastructure | `attachments`, `upload_reservations`, `notifications`, `delivery_outbox`, `audit_events`, `command_results`, `deletion_requests`, `deletion_manifest` | Server-only audit/outbox fields; idempotency keys tied to caller + operation |
@@ -173,7 +173,7 @@ Responses use a consistent envelope: `data`, or `error { code, message, field_er
 | `approve_expense`, `confirm_disbursement`, `record_salary_payment` | Admin | record, decision/amount/reference / approved event | MFA; authorized remaining amount, duplicate prevention |
 | `record_task`, `transition_ticket` | Manager/admin; resident for own reply/reopen | record, version, status/notes / event | Allowed transition, scope, admin-only confidentiality |
 | `submit_rating` | Resident | week, score, optional comment / own rating | Active stay; correct property/date; unique resident/week |
-| `reserve_laundry`, `cancel_laundry` | Resident or scoped staff | slot/reservation, reason for staff cancellation / reservation | Lock slot, active stay, horizon, daily limit, cutoff, maintenance |
+| `reserve_laundry`, `cancel_laundry` | Resident or scoped staff | slot/reservation, reason for staff cancellation / reservation | Lock slot, active stay, today/tomorrow in Asia/Kolkata, daily limit, cutoff, maintenance |
 | `record_guest_event` | Manager/admin | host, guest details, entry/exit / visit | Active host and property; sensible times |
 | `decide_leave`, `record_leave_event` | Manager/admin | request version, decision, guardian confirmation or departure/return / updated state | Minor confirmation matches current times/version; admin cannot bypass |
 | `request_upload`, `complete_upload`, `get_media_access` (Edge) | Permitted record owner/staff | parent record/purpose, bytes/type/checksum / reservation or short-lived access | Authorize exact parent; byte reservation, MIME/size validation, ID/salary rules, audit |

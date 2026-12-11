@@ -8,7 +8,7 @@ The approved PRD is the scope baseline. This document distinguishes implemented 
 | Admission and stays | Profile/guardian/ID review, reservations, check-in, moves, transfers, checkout | Transactional command tests; multi-device concurrency and minor pilot cases required |
 | Finance | Integer paise, anniversary billing, partial evidence, manager review, admin verification/reversal, deposits/refunds, expenses/salaries | Database tests; reconcile against client bank examples and opening balances |
 | Operations | Complaints/escalation, recurring cleaning/waste tasks with actual completion, maintenance, guests, leave, fingerprint status, notices | Recurrence tests and UI flows; staff acceptance needed |
-| Laundry | Seven-day hourly slots, per-day limits, conflicts, cancellation and maintenance blocking | Database constraints tested; actual concurrent hosted requests still to test |
+| Laundry | Today/tomorrow hourly slots, per-day limits, conflicts, cancellation and maintenance blocking | Database constraints tested; actual concurrent hosted requests still to test |
 | Feedback/reports | Restricted authors, minimum-size manager summaries, redacted feedback publication, property finance and monthly operations, manager activity, CSV audit | Permission tests; no formal accounting, automated payroll or historical balance snapshots |
 | Private uploads | JPEG compression/normalization, private API reads, audited access, quota ceiling, rejected-ID replacement | Type-checked Edge code; live Storage/network-failure checks required |
 | Retention/deletion | Approved-policy settings, holds, ID deadlines, profile/Auth erasure jobs, deletion manifests, retryable media purge | PostgreSQL tests; hosted Auth/Storage erasure and restore rehearsal required |

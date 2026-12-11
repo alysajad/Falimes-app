@@ -56,4 +56,4 @@ Follow [deployment](docs/DEPLOYMENT.md) and [operations](docs/OPERATIONS.md) bef
 
 ## Preview
 
-[Resident home](docs/screenshots/resident-home.png) · [Administrator dashboard](docs/screenshots/admin-dashboard.png) · [Verification record](docs/VALIDATION.md)
+[Resident home](docs/screenshots/resident-home.png) · [Administrator dashboard](docs/screenshots/admin-dashboard.png) · [Laundry clock](docs/screenshots/resident-laundry-clock.png) · [Verification record](docs/VALIDATION.md)

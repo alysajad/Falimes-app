@@ -258,10 +258,10 @@ Empty ratings produce no score, not a zero-star result. Plain operational compla
 
 ## 12. F10: Laundry booking
 
-**Resident path:** Services → Laundry → day → machine/slot → review → Reserve slot.
+**Resident path:** Services → Laundry → Today/Tomorrow → washer → AM/PM clock hour → Book this hour → Confirm booking.
 
-1. Load active property's available slots and cancellation rules.
-2. Resident chooses a slot within the configured horizon.
+1. Load the active property's schedule for today and tomorrow. Show one washer at a time, with available, booked and own hours on the clock. Other residents' names are hidden.
+2. Resident chooses an available clock hour. Past and maintenance hours cannot be booked; an occupied hour explains its status.
 3. Server validates active stay, day limit, machine availability and conflict in one transaction.
 4. Show confirmed machine/date/time; resident can cancel before the cutoff.
 5. After slot end, label it elapsed. Do not claim actual machine use or completed washing without evidence.
@@ -275,7 +275,7 @@ Empty ratings produce no score, not a zero-star result. Plain operational compla
 | Available future slot | Maintenance blocked | Manager/admin configuration |
 | Reserved slot during new maintenance | Cancelled by staff, then blocked | Staff confirms affected reservations before applying |
 
-Defaults: 60 minutes, seven-day horizon, one active booking per resident/day, one-hour cancellation cutoff. Timeouts query the same request ID before retry. A newly unavailable slot shows alternatives without revealing the booking resident. No payment step or waitlist.
+Defaults: 60 minutes, today and tomorrow only (Asia/Kolkata), one active booking per resident/day, one-hour cancellation cutoff. Timeouts query the same request ID before retry. A newly unavailable slot shows alternatives without revealing the booking resident. No payment step or waitlist.
 
 ## 13. F11: Guest entry and exit
 

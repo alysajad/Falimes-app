@@ -267,31 +267,40 @@ class DemoDatabase {
         'active': true,
       },
     ]);
-    for (var day = 0; day < 7; day++) {
-      for (var h = 8; h < 20; h++) {
+    final hostelToday = hostelDay(DateTime.now());
+    for (var day = 0; day < 2; day++) {
+      for (var hour = 8; hour < 20; hour++) {
         for (var m = 1; m <= 2; m++) {
-          final start = DateTime.now()
-              .copyWith(
-                hour: h,
-                minute: 0,
-                second: 0,
-                millisecond: 0,
-                microsecond: 0,
-              )
-              .add(Duration(days: day));
-          if (start.isBefore(DateTime.now())) continue;
+          final start = hostelToday
+              .add(Duration(days: day, hours: hour))
+              .subtract(const Duration(hours: 5, minutes: 30));
+          final booked = m == 1
+              ? [10, 14].contains(hour)
+              : [11, 16].contains(hour);
+          final blocked = m == 2 && day == 1 && hour == 17;
+          final slotId = 'slot-$day-$hour-$m';
           rows('slots').add({
-            'id': 'slot-$day-$h-$m',
+            'id': slotId,
             'property_id': propertyId,
             'machine_id': 'washer-$m',
-            'starts_at': start.toUtc().toIso8601String(),
-            'ends_at': start
-                .add(const Duration(hours: 1))
-                .toUtc()
-                .toIso8601String(),
-            'blocked': false,
-            'available': true,
+            'starts_at': start.toIso8601String(),
+            'ends_at': start.add(const Duration(hours: 1)).toIso8601String(),
+            'blocked': blocked,
+            'available': !booked && !blocked,
           });
+          if (booked) {
+            rows('reservations').add({
+              'id': 'demo-reservation-$day-$hour-$m',
+              'slot_id': slotId,
+              'resident_id': 'isha',
+              'property_id': propertyId,
+              'local_day': dateInput(hostelToday.add(Duration(days: day))),
+              'status':
+                  start.add(const Duration(hours: 1)).isAfter(DateTime.now())
+                  ? 'reserved'
+                  : 'elapsed',
+            });
+          }
         }
       }
     }
@@ -691,10 +700,15 @@ class DemoDatabase {
         target = insert('machines', {...p, 'active': true});
       case 'laundry.reserve':
         final slot = find('slots', p['id']);
-        if (slot['available'] != true) {
+        if (slot['available'] != true ||
+            slot['blocked'] == true ||
+            !laundryWithinWindow(
+              DateTime.parse(slot['starts_at']),
+              DateTime.now(),
+            )) {
           throw Exception('This slot has been taken.');
         }
-        final day = '${slot['starts_at']}'.substring(0, 10);
+        final day = dateInput(hostelDay(DateTime.parse(slot['starts_at'])));
         if (rows('reservations').any(
           (r) =>
               r['resident_id'] == uid &&
@@ -713,11 +727,27 @@ class DemoDatabase {
         });
       case 'laundry.cancel':
         target = find('reservations', p['id']);
+        final reservedSlot = find('slots', target['slot_id']);
+        if (target['status'] != 'reserved' ||
+            (role == 'resident' &&
+                (target['resident_id'] != uid ||
+                    !DateTime.parse(
+                      reservedSlot['starts_at'],
+                    ).isAfter(DateTime.now().add(const Duration(hours: 1)))))) {
+          throw Exception(
+            'Cancel at least one hour before the start. Contact your hostel office for later changes.',
+          );
+        }
         target['status'] = 'cancelled';
         find('slots', target['slot_id'])['available'] = true;
       case 'laundry.block':
         staff();
         target = find('slots', p['id']);
+        for (final reservation in rows('reservations').where(
+          (r) => r['slot_id'] == target!['id'] && r['status'] == 'reserved',
+        )) {
+          reservation['status'] = 'cancelled';
+        }
         target['blocked'] = target['blocked'] != true;
         target['available'] = target['blocked'] != true;
       case 'expense.create':

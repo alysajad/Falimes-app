@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:falimees/data/store.dart';
 import 'package:falimees/data/models.dart';
 import 'package:falimees/features/shell.dart';
+import 'package:falimees/features/laundry.dart';
 import 'package:falimees/features/auth_screen.dart';
 import 'package:falimees/theme/falimees_theme.dart';
 import 'package:falimees/shared/csv_export.dart';
@@ -48,6 +49,78 @@ void main() {
     expect(tester.takeException(), isNull);
     store.dispose();
   });
+  test('laundry booking window ends at tomorrow midnight in hostel time', () {
+    final now = DateTime.parse('2026-12-11T18:00:00Z');
+    expect(
+      laundryWithinWindow(DateTime.parse('2026-12-12T18:29:00Z'), now),
+      isTrue,
+    );
+    expect(
+      laundryWithinWindow(DateTime.parse('2026-12-12T18:30:00Z'), now),
+      isFalse,
+    );
+    expect(laundryWithinWindow(now, now), isFalse);
+  });
+  testWidgets(
+    'laundry clock hides names, blocks occupied hours and books tomorrow',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final semantics = tester.ensureSemantics();
+      final store = FalimeesStore(null);
+      await store.enterDemo('resident');
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: falimeesTheme(),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: LaundryBooking(store: store),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tomorrow'));
+      await tester.pumpAndSettle();
+      final occupied = find.bySemanticsLabel('10:00 AM, Booked');
+      await tester.ensureVisible(occupied);
+      await tester.tap(occupied);
+      await tester.pumpAndSettle();
+      expect(find.text('BOOKED'), findsOneWidget);
+      expect(find.textContaining('Isha'), findsNothing);
+      final blocked = find.widgetWithText(FilledButton, 'Choose another hour');
+      expect(tester.widget<FilledButton>(blocked).onPressed, isNull);
+      final book = find.widgetWithText(FilledButton, 'Book this hour');
+      final free = find.bySemanticsLabel('9:00 AM, Available');
+      await tester.ensureVisible(free);
+      await tester.tap(free);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(book);
+      await tester.tap(book);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm booking'));
+      await tester.pumpAndSettle();
+      expect(
+        store.snapshot!
+            .rows('reservations')
+            .where(
+              (r) => r['resident_id'] == 'ava' && r['status'] == 'reserved',
+            )
+            .single['slot_id'],
+        'slot-1-9-1',
+      );
+      expect(find.text('Already booked tomorrow'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      semantics.dispose();
+      store.dispose();
+    },
+  );
   testWidgets('staff dashboard exposes review queues', (tester) async {
     tester.view.physicalSize = const Size(1440, 1000);
     tester.view.devicePixelRatio = 1;

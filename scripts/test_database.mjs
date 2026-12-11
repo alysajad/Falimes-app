@@ -64,7 +64,17 @@ try{
  await as('manager');await check('management complaint is hidden from manager',async()=>assert.equal((await db.query('select * from public.records where id=$1',[ticket])).rows.length,0));
  await denies('manager cannot reply to hidden complaint',()=>cmd('record.message',{id:ticket,body:'Unauthorized'}));
  await as('admin','aal2');await cmd('machine.create',{property_id:ids.p1,name:'Machine 1'});
- await as('resident');snap=(await db.query('select app_snapshot() data')).rows[0].data;const slot=snap.slots[0].id;
+ await as('resident');snap=(await db.query('select app_snapshot() data')).rows[0].data;const slot=snap.slots.find(s=>s.available).id;
+ await db.exec('reset role');
+ await check('laundry uses IST calendar days, including midnight boundaries',async()=>{
+  const r=(await db.query("select laundry_bookable_at('2026-12-12 18:29:00+00','2026-12-11 18:00:00+00') tomorrow, laundry_bookable_at('2026-12-12 18:30:00+00','2026-12-11 18:00:00+00') too_late, laundry_bookable_at('2026-12-11 18:00:00+00','2026-12-11 18:00:00+00') started")).rows[0];
+  assert.equal(r.tomorrow,true);assert.equal(r.too_late,false);assert.equal(r.started,false);
+ });
+ const distant=crypto.randomUUID();
+ await db.query("insert into public.laundry_slots(id,machine_id,property_id,starts_at,ends_at) select $1,machine_id,property_id,((now() at time zone 'Asia/Kolkata')::date+2+time '10:00') at time zone 'Asia/Kolkata',((now() at time zone 'Asia/Kolkata')::date+2+time '11:00') at time zone 'Asia/Kolkata' from public.laundry_slots where id=$2",[distant,slot]);
+ await as('resident');
+ await denies('server rejects a booking after tomorrow',()=>cmd('laundry.reserve',{id:distant}));
+ await check('schedule excludes unbooked hours beyond tomorrow',async()=>assert.equal((await db.query('select app_snapshot() d')).rows[0].d.slots.some(s=>s.id===distant),false));
  await cmd('laundry.reserve',{id:slot});await denies('slot double reservation prevented',()=>cmd('laundry.reserve',{id:slot}));
  await as('admin','aal2');await denies('last admin cannot be suspended',()=>cmd('profile.access',{id:ids.admin,status:'suspended'}));
  // Recurrence uses dated occurrences and catches up without duplicates.
