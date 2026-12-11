@@ -8,6 +8,7 @@ import '../data/store.dart';
 import '../theme/falimees_theme.dart';
 import 'forms.dart';
 import 'laundry.dart';
+import 'property_hero.dart';
 import '../shared/csv_export.dart';
 
 const serviceInfo = <String, (String, IconData, String)>{
@@ -570,6 +571,19 @@ class _AppShellState extends State<AppShell> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        PropertyHero(
+          name: '${hostel?['name'] ?? 'Find your place'}',
+          subtitle: stay != null
+              ? 'Room ${bed?['room'] ?? '—'} · Bed ${bed?['label'] ?? '—'}'
+              : '',
+          description: stay != null
+              ? 'Settled in since ${dateLabel(stay['started_at'])}'
+              : 'Your next chapter starts here.',
+          actionLabel: stay != null ? 'View my stay' : 'Request a bed',
+          onAction: stay != null ? () => go('Me') : requestBooking,
+          onCompleteProfile: stay == null ? () => go('Me') : null,
+        ),
+        const SizedBox(height: 24),
         Row(
           children: [
             Expanded(
@@ -627,69 +641,6 @@ class _AppShellState extends State<AppShell> {
           ],
         ),
         const SizedBox(height: 20),
-        SurfaceCard(
-          color: Palette.forest,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Eyebrow('Your home', color: Palette.limeTint),
-              const SizedBox(height: 10),
-              Text(
-                '${hostel?['name'] ?? 'Find your place'}',
-                style: Theme.of(context).textTheme.headlineMedium
-                    ?.copyWith(color: Palette.surface),
-              ),
-              if (stay != null) ...[
-                const SizedBox(height: 6),
-                Text(
-                  'Room ${bed?['room'] ?? '—'} · Bed ${bed?['label'] ?? '—'}',
-                  style: const TextStyle(color: Palette.limeTint),
-                ),
-              ],
-              const SizedBox(height: 4),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          stay != null
-                              ? 'Settled in since ${dateLabel(stay['started_at'])}'
-                              : 'Your next chapter starts here.',
-                          style: const TextStyle(
-                            color: Palette.surface,
-                            fontSize: 13,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        FilledButton(
-                          onPressed: stay != null
-                              ? () => go('Me')
-                              : requestBooking,
-                          child: Text(
-                            stay != null ? 'View my stay' : 'Request a bed',
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  const Expanded(child: FalimeesArt(height: 142)),
-                ],
-              ),
-              if (stay == null)
-                TextButton(
-                  onPressed: () => go('Me'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: Palette.limeTint,
-                  ),
-                  child: const Text('Complete profile'),
-                ),
-            ],
-          ),
-        ),
         if (stay == null) ...[
           for (final booking in data.rows('bookings'))
             Padding(

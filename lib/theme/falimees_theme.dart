@@ -359,10 +359,12 @@ class FalimeesArt extends StatelessWidget {
     this.mascot = false,
     this.height = 160,
     this.width,
+    this.alignment = Alignment.center,
   });
   final bool mascot;
   final double height;
   final double? width;
+  final Alignment alignment;
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: Image.asset(
@@ -370,6 +372,7 @@ class FalimeesArt extends StatelessWidget {
       height: height,
       width: width,
       fit: BoxFit.contain,
+      alignment: alignment,
       cacheWidth: mascot ? 384 : 768,
       filterQuality: FilterQuality.medium,
     ),
