@@ -750,20 +750,10 @@ class _AppShellState extends State<AppShell> {
                         ),
                         child: Column(
                           children: [
-                            FeatureIcon(item.$3, tint: item.$4, size: 42),
-                            const SizedBox(height: 10),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Flexible(
-                                  child: Text(
-                                    item.$2,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ),
+                                FeatureIcon(item.$3, tint: item.$4, size: 42),
                                 const SizedBox(width: 2),
                                 const Icon(
                                   Icons.chevron_right_rounded,
@@ -771,6 +761,14 @@ class _AppShellState extends State<AppShell> {
                                   color: Palette.deepGreen,
                                 ),
                               ],
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              item.$2,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12,
+                              ),
                             ),
                           ],
                         ),
