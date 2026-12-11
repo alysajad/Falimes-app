@@ -10,6 +10,7 @@ import 'forms.dart';
 import 'laundry.dart';
 import 'property_hero.dart';
 import 'greeting_mascot.dart';
+import 'resident_navigation.dart';
 import '../shared/csv_export.dart';
 
 const serviceInfo = <String, (String, IconData, String)>{
@@ -382,71 +383,100 @@ class _AppShellState extends State<AppShell> {
                         color: Palette.forest,
                       ),
                     Expanded(
-                      child: RefreshIndicator(
-                        onRefresh: store.refresh,
-                        child: SingleChildScrollView(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: EdgeInsets.fromLTRB(
-                            wide ? 32 : 20,
-                            wide ? 20 : 16,
-                            wide ? 32 : 20,
-                            32,
-                          ),
-                          child: Align(
-                            alignment: Alignment.topCenter,
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                maxWidth: staff ? 1200 : 760,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  if (staff &&
-                                      data.rows('properties').isNotEmpty) ...[
-                                    Align(
-                                      alignment: Alignment.centerRight,
-                                      child: ConstrainedBox(
-                                        constraints: const BoxConstraints(
-                                          maxWidth: 280,
-                                        ),
-                                        child: DropdownButtonFormField<String>(
-                                          initialValue: propertyFilter ?? '',
-                                          isExpanded: true,
-                                          decoration: const InputDecoration(
-                                            labelText: 'Property',
-                                            contentPadding:
-                                                EdgeInsets.symmetric(
-                                                  horizontal: 14,
-                                                  vertical: 10,
-                                                ),
-                                          ),
-                                          items: [
-                                            const DropdownMenuItem(
-                                              value: '',
-                                              child: Text(
-                                                'All assigned properties',
-                                              ),
-                                            ),
-                                            for (final p in data.rows(
-                                              'properties',
-                                            ))
-                                              DropdownMenuItem(
-                                                value: p['id'],
-                                                child: Text(p['name']),
-                                              ),
-                                          ],
-                                          onChanged: (v) => setState(
-                                            () => propertyFilter = v == ''
-                                                ? null
-                                                : v,
-                                          ),
-                                        ),
+                      child: AnimatedSwitcher(
+                        duration:
+                            staff || MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : const Duration(milliseconds: 220),
+                        switchInCurve: Curves.easeOutCubic,
+                        switchOutCurve: Curves.easeInCubic,
+                        layoutBuilder: (currentChild, previousChildren) =>
+                            Stack(
+                              alignment: Alignment.topCenter,
+                              children: [
+                                for (final child in previousChildren)
+                                  ExcludeSemantics(
+                                    child: IgnorePointer(
+                                      child: TickerMode(
+                                        enabled: false,
+                                        child: child,
                                       ),
                                     ),
-                                    const SizedBox(height: 24),
+                                  ),
+                                ?currentChild,
+                              ],
+                            ),
+                        child: RefreshIndicator(
+                          key: ValueKey('${store.role}:$current'),
+                          onRefresh: store.refresh,
+                          child: SingleChildScrollView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: EdgeInsets.fromLTRB(
+                              wide ? 32 : 20,
+                              wide ? 20 : 16,
+                              wide ? 32 : 20,
+                              32,
+                            ),
+                            child: Align(
+                              alignment: Alignment.topCenter,
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxWidth: staff ? 1200 : 760,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    if (staff &&
+                                        data.rows('properties').isNotEmpty) ...[
+                                      Align(
+                                        alignment: Alignment.centerRight,
+                                        child: ConstrainedBox(
+                                          constraints: const BoxConstraints(
+                                            maxWidth: 280,
+                                          ),
+                                          child:
+                                              DropdownButtonFormField<String>(
+                                                initialValue:
+                                                    propertyFilter ?? '',
+                                                isExpanded: true,
+                                                decoration:
+                                                    const InputDecoration(
+                                                      labelText: 'Property',
+                                                      contentPadding:
+                                                          EdgeInsets.symmetric(
+                                                            horizontal: 14,
+                                                            vertical: 10,
+                                                          ),
+                                                    ),
+                                                items: [
+                                                  const DropdownMenuItem(
+                                                    value: '',
+                                                    child: Text(
+                                                      'All assigned properties',
+                                                    ),
+                                                  ),
+                                                  for (final p in data.rows(
+                                                    'properties',
+                                                  ))
+                                                    DropdownMenuItem(
+                                                      value: p['id'],
+                                                      child: Text(p['name']),
+                                                    ),
+                                                ],
+                                                onChanged: (v) => setState(
+                                                  () => propertyFilter = v == ''
+                                                      ? null
+                                                      : v,
+                                                ),
+                                              ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 24),
+                                    ],
+                                    buildPage(),
                                   ],
-                                  buildPage(),
-                                ],
+                                ),
                               ),
                             ),
                           ),
@@ -460,22 +490,9 @@ class _AppShellState extends State<AppShell> {
           ),
         ),
         bottomNavigationBar: !staff
-            ? Padding(
-                padding: const EdgeInsets.fromLTRB(14, 6, 14, 12),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(28),
-                  child: NavigationBar(
-                    selectedIndex: selected,
-                    onDestinationSelected: (i) => go(navigation[i]),
-                    destinations: [
-                      for (final n in navigation)
-                        NavigationDestination(
-                          icon: Icon(_navIcon(n)),
-                          label: n,
-                        ),
-                    ],
-                  ),
-                ),
+            ? ResidentNavigation(
+                selectedIndex: selected,
+                onSelected: (i) => go(navigation[i]),
               )
             : null,
       ),

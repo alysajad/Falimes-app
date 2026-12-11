@@ -5,7 +5,7 @@ Local verification on 11 December 2026, Flutter 3.47.7 / Dart 3.13.5, Linux, Nod
 | Check | Result |
 | --- | --- |
 | `flutter analyze` | Passed, no issues |
-| `flutter test` | 9 tests passed: exact paise parsing, CSV formula escaping, resident navigation/embedded dues, continuous mascot/property animation and reduced motion, IST laundry-window boundaries, clock booking/privacy at 320 px, manager dashboard, narrow sign-in |
+| `flutter test` | 11 tests passed: exact paise parsing, CSV formula escaping, resident navigation/embedded dues, Android navigation clearance and rapid tab changes, continuous mascot/property animation and reduced motion, IST laundry-window boundaries, clock booking/privacy at 320 px, manager dashboard, narrow sign-in |
 | `npm run test:db` | 44 PostgreSQL checks passed using PGlite and mocked Auth claims |
 | Deno check for `api` and `jobs` | Passed |
 | `flutter build web --release --no-wasm-dry-run --dart-define-from-file=config/local.json` | Passed |
@@ -26,3 +26,5 @@ Updated visual examples: [home](screenshots/resident-home.png), [login](screensh
 Mascot and property-summary revision: static analysis and all 8 Flutter tests passed, including wave/hop movement, reduced-motion handling and the embedded Due shortcut. The mascot test additionally verified tap-to-replay. Browser checks passed at 320/390/880 px for Due/Requests navigation and removal of the duplicate Room summary. Four captured replay frames differed, and the browser reduced-motion preference exposed the static mascot. Web release and Android debug builds passed. The room/bed information remains in the stay details; backend behavior was not changed.
 
 Compact stay-card revision: static analysis and all 9 Flutter tests passed. Browser smoke checks passed at 320/390/880 px for the right-aligned stay button, Due and Requests navigation, with no uncaught browser errors. Reviewed phone screenshots for the smaller mint button/chevron, tighter room/date spacing and smaller summaries. Mascot motion now repeats continuously and property artwork gently floats; both stop for reduced motion, backgrounding or disabled tickers. Web release and Android debug builds passed; the APK was installed over USB and launched successfully.
+
+Floating navigation revision: static analysis and all 11 Flutter tests passed, including a 320-pixel layout with a simulated 34-pixel Android bottom inset and rapid tab changes/scroll reset. Browser navigation smoke checks passed at 320/390/880 pixels. Web release and Android debug builds passed; installed and launched on the USB phone, then inspected a device screenshot to confirm the white capsule clears the system navigation controls.

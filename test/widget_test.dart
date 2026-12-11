@@ -7,6 +7,7 @@ import 'package:falimees/features/laundry.dart';
 import 'package:falimees/features/auth_screen.dart';
 import 'package:falimees/features/greeting_mascot.dart';
 import 'package:falimees/features/animated_property_art.dart';
+import 'package:falimees/features/resident_navigation.dart';
 import 'package:falimees/theme/falimees_theme.dart';
 import 'package:falimees/shared/csv_export.dart';
 
@@ -67,6 +68,79 @@ void main() {
     expect(tester.takeException(), isNull);
     store.dispose();
   });
+  testWidgets('floating navigation clears Android system controls', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 700);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(bottom: 34);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPadding);
+    var selected = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: falimeesTheme(),
+        home: StatefulBuilder(
+          builder: (context, update) => Scaffold(
+            bottomNavigationBar: ResidentNavigation(
+              selectedIndex: selected,
+              onSelected: (value) => update(() => selected = value),
+            ),
+          ),
+        ),
+      ),
+    );
+    final surface = tester.getRect(
+      find.byKey(const ValueKey('resident-nav-surface')),
+    );
+    expect(surface.left, 24);
+    expect(surface.right, 296);
+    expect(surface.bottom, 654);
+    expect(surface.height, 68);
+    await tester.tap(find.text('Me'));
+    await tester.pumpAndSettle();
+    expect(selected, 3);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'resident transitions reset scrolling and handle quick tab changes',
+    (tester) async {
+      final store = FalimeesStore(null);
+      await store.enterDemo('resident');
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: falimeesTheme(),
+          home: AppShell(store: store),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.drag(
+        find.byType(SingleChildScrollView).first,
+        const Offset(0, -200),
+      );
+      await tester.tap(find.text('Payments').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Your rent, at a glance.'), findsOneWidget);
+      final scroll = tester.state<ScrollableState>(
+        find.byType(Scrollable).first,
+      );
+      expect(scroll.position.pixels, 0);
+      await tester.tap(find.text('Services').last);
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(find.text('Me').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Your stay'), findsOneWidget);
+      expect(find.text('Everyday living'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      store.dispose();
+    },
+  );
+
   testWidgets('mascot waves and hops, and respects reduced motion', (
     tester,
   ) async {
