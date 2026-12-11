@@ -53,7 +53,7 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     final login = widget.mode == 'login', mfa = widget.mode == 'mfa';
-    final form = PaperCard(
+    final form = SurfaceCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -67,10 +67,10 @@ class _AuthScreenState extends State<AuthScreen> {
           const SizedBox(height: 12),
           Text(
             mfa
-                ? 'VERIFY IT’S YOU'
+                ? 'Verify it’s you'
                 : login
-                ? 'MAKE YOURSELF\nAT HOME.'
-                : 'SET YOUR PASSWORD',
+                ? 'Welcome home'
+                : 'Set your password',
             style: Theme.of(context).textTheme.headlineLarge,
           ),
           const SizedBox(height: 12),
@@ -198,86 +198,89 @@ class _AuthScreenState extends State<AuthScreen> {
         ],
       ),
     );
-    return Scaffold(
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final wide = constraints.maxWidth >= 900;
-            return Center(
-              child: SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1180),
-                  child: Padding(
-                    padding: EdgeInsets.all(wide ? 48 : 24),
-                    child: Flex(
-                      direction: wide ? Axis.horizontal : Axis.vertical,
-                      crossAxisAlignment: wide
-                          ? CrossAxisAlignment.center
-                          : CrossAxisAlignment.stretch,
-                      children: [
-                        if (wide)
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.only(right: 72),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Wordmark(size: 90),
-                                  const SizedBox(height: 20),
-                                  const Eyebrow('A place to belong'),
-                                  const SizedBox(height: 24),
-                                  Text(
-                                    'YOUR LITTLE\nCORNER OF HOME.',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .headlineLarge
-                                        ?.copyWith(fontSize: 74),
-                                  ),
-                                  const SizedBox(height: 24),
-                                  const HostelDrawing(height: 260),
-                                  const SizedBox(height: 20),
-                                  const Text(
-                                    'Your stay, shared spaces and everyday moments.\nA little more organized. A lot more home.',
-                                  ),
-                                ],
+    return FreshBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final wide = constraints.maxWidth >= 900;
+              return Center(
+                child: SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1180),
+                    child: Padding(
+                      padding: EdgeInsets.all(wide ? 48 : 24),
+                      child: Flex(
+                        direction: wide ? Axis.horizontal : Axis.vertical,
+                        crossAxisAlignment: wide
+                            ? CrossAxisAlignment.center
+                            : CrossAxisAlignment.stretch,
+                        children: [
+                          if (wide)
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.only(right: 48),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Wordmark(size: 40),
+                                    const SizedBox(height: 20),
+                                    const Eyebrow('A place to belong'),
+                                    const SizedBox(height: 24),
+                                    Text(
+                                      'Your home,\naway from home.',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .headlineLarge
+                                          ?.copyWith(fontSize: 46),
+                                    ),
+                                    const SizedBox(height: 24),
+                                    const FalimeesArt(height: 300),
+                                    const SizedBox(height: 20),
+                                    const Text(
+                                      'Your stay, shared spaces and everyday moments.\nA little more organized. A lot more home.',
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                        if (!wide) ...[
-                          const Wordmark(size: 64),
-                          const SizedBox(height: 8),
-                          const Eyebrow('A place to belong'),
-                          const HostelDrawing(height: 145),
+                          if (!wide) ...[
+                            const Wordmark(size: 32),
+                            const SizedBox(height: 8),
+                            const Eyebrow('A place to belong'),
+                            const FalimeesArt(height: 165),
+                          ],
+                          SizedBox(width: wide ? 420 : null, child: form),
                         ],
-                        SizedBox(width: wide ? 420 : null, child: form),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
-      ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 20,
-          children: [
-            TextButton(
-              onPressed: () => context.go('/privacy'),
-              child: const Text('Privacy'),
-            ),
-            TextButton(
-              onPressed: () => context.go('/support'),
-              child: const Text('Support'),
-            ),
-            TextButton(
-              onPressed: () => context.go('/delete-account'),
-              child: const Text('Account deletion'),
-            ),
-          ],
+        bottomNavigationBar: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 20,
+            children: [
+              TextButton(
+                onPressed: () => context.go('/privacy'),
+                child: const Text('Privacy'),
+              ),
+              TextButton(
+                onPressed: () => context.go('/support'),
+                child: const Text('Support'),
+              ),
+              TextButton(
+                onPressed: () => context.go('/delete-account'),
+                child: const Text('Account deletion'),
+              ),
+            ],
+          ),
         ),
       ),
     );

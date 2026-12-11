@@ -18,7 +18,7 @@ This document records the project owner's choices from requirements discovery. T
 1. Project-owner decisions recorded in this document take precedence over conflicting source material.
 2. The [original requirements image](<WhatsApp Image 2026-11-24 at 9.01.12 PM.jpeg>) describes the broader product.
 3. `Falimees_App_Cost_Estimate.pdf` (client-supplied source, kept outside Git) describes a narrower original release and its commercial assumptions.
-4. The visual reference supplied by the client (kept outside Git) defines the requested design direction. It does not add coffee-related functionality.
+4. The visual reference supplied by the client (kept outside Git) defines the requested design direction. The revised green reference supersedes the original coffee-journal styling; it does not add language-learning or reward functionality.
 
 The travel quotation in this folder is unrelated and is not a requirements source.
 
@@ -252,7 +252,7 @@ Free hosting cannot guarantee uninterrupted service or unlimited history. Keep a
 
 ### REQ-23: Design and accessibility
 
-Implement section 6 across resident and staff interfaces. Honor role visibility, readable text scaling, keyboard/screen-reader use, touch targets, contrast, and reduced motion. Never make a decorative folder shape the only label for an action.
+Implement section 6 across resident and staff interfaces. Honor role visibility, readable text scaling, keyboard/screen-reader use, touch targets, contrast, and reduced motion. Never make an icon or illustration the only label for an action.
 
 ### REQ-24: Delivery and ownership
 
@@ -262,46 +262,43 @@ Client owns service accounts, source code, app-store accounts, and business data
 
 ### 6.1 Identity and reference
 
-Use the supplied visual reference as a close style adaptation: warm paper, pink/green printing, expressive lettering, layered folder cards, and hand-drawn illustrations. Create original Falimees artwork around hostel buildings, keys, plants, laundry, and shared living. Do not reuse the coffee brand name, coffee labels, or reference artwork as product assets.
+The client requested a visual reset on 11 December 2026 using the supplied Duolingo-inspired language-learning concept. Adapt its lime/mint atmosphere, soft rounded typography, floating navigation, tactile buttons, white cards and forest-green feature panels to hostel living. Original Falimees house-buddy and hostel illustrations replace reference characters. No learning paths, points, streaks or rewards are added to the scope. See [design notes](docs/DESIGN.md).
 
-The resident app carries the strongest visual expression. Staff screens keep the palette and heading style with clean tables, calmer surfaces, and sparse illustration. V1 uses a light theme; dark mode is deferred.
+Resident screens carry the strongest illustration and color. Staff screens share the type and components with calmer surfaces for operational information. V1 remains a light theme.
 
 ### 6.2 Tokens
 
 | Token | Value | Use |
 |---|---|---|
-| Paper | `#F4EEDD` | Page background |
-| Card | `#FBF7EE` | Cards, inputs, table panels |
-| Ink | `#1E211C` | Main text, icons |
-| Pink | `#EC4D89` | Brand shapes and filled primary actions with Ink labels |
-| Forest | `#356447` | Secondary action, illustration, outline |
-| Blush | `#EBC8CC` | Folder back layers and highlights |
-| Dark pink | `#AA2458` | Text links and selected navigation text |
-| Muted ink | `#606357` | Supporting readable text |
-| Divider | `#D8CEBC` | Noninteractive separators |
-| Success | `#285D3C` on `#E7EFE5` | Label + icon |
-| Pending/warning | `#785014` on `#F7EAC8` | Label + icon; distinguish by wording |
-| Error | `#A52D36` on `#FAE6E4` | Error label + recovery action |
+| Background | `#EDF7E9` | Mint page base; lime gradient above |
+| Surface | `#FCFFF9` | Cards, forms and navigation |
+| Ink | `#18351A` | Text |
+| Forest | `#193B18` | Feature panels, selected controls |
+| Green | `#68C332` | Primary actions with Forest labels |
+| Deep green | `#307516` | Text links, focus, icons |
+| Lime tint | `#DDF0BA` | Selection and highlights |
+| Muted | `#637260` | Supporting text |
+| Line | `#DAE6D4` | Dividers and input borders |
+| Lavender / peach / blue | `#E9E0FA` / `#FFE8C7` / `#E0EDFF` | Service icon backgrounds |
+| Error | `#AD3442` | Error text; always explain recovery |
 
-Bright Pink text on Paper is not suitable for normal-size body text; use Dark pink. Ink on Pink has approximately 4.64:1 contrast. Verify all final enabled, disabled, hover, focus, and status combinations during implementation. Dividers are not substitutes for visible input boundaries or keyboard focus.
+Status is communicated with readable labels as well as color. Primary buttons use dark labels on bright green; text links use deep green. Verify final contrast, focus and scaling during accessibility acceptance.
 
 ### 6.3 Typography and layout
 
-- Wordmark: **Fraunces Black Italic**, pink with restrained forest offset; use only for Falimees branding.
-- Headings: **Barlow Condensed ExtraBold**; short headings may use uppercase.
-- Body, inputs, navigation, tables: **DM Sans**, regular/medium/semibold as needed; tabular numerals for money and columns.
-- Bundle font files with licenses. Font sources: [Fraunces](https://fonts.google.com/specimen/Fraunces), [Barlow Condensed](https://fonts.google.com/specimen/Barlow+Condensed), [DM Sans](https://fonts.google.com/specimen/DM+Sans).
-- Scale in logical pixels: wordmark 40–52, screen heading 30–36, section 22–26, body/input 16, supporting labels 14, nonessential captions 12. Avoid truncating monetary amounts or validation text.
-- Spacing scale: 4, 8, 12, 16, 24, 32, 48. Mobile gutter 16; tablet/desktop 24–32. Normal card radius 16; inputs/buttons 12. Folder tabs use a custom outline around ordinary accessible tab controls.
-- Minimum interactive target 48 × 48. Support 200% text scaling, visible focus, keyboard traversal, and screen readers. Use an opaque dark focus outline with a contrasting gap on filled controls.
-- Paper grain is a low-opacity bundled texture on noncritical backgrounds only. Forms and dense tables use clean Card surfaces.
-- Motion: 150–200 ms for tabs and state feedback; no continuous animation. Respect reduced motion and preserve scroll position.
+- Bundle licensed **Nunito** for the rounded wordmark, headings, navigation and body. DM Sans remains available for data-specific typography. No runtime font downloads.
+- Sentence-case headings: 32 px screen, 26 px feature, 20 px section; body 14–16 px. Wordmark 28–40 px, with constrained scaling in tight layouts.
+- Surfaces use 24–28 px corners, inputs/buttons 18 px, soft shadows and generous spacing. Mobile gutters 20 px; desktop 32 px.
+- Resident home has three actionable summaries (room, amount due, open requests), a forest stay panel with original hostel artwork, four service shortcuts, announcements and open requests. Values come from existing app data.
+- Floating resident navigation retains Home, Payments, Services and Me. Staff retains role-specific sidebar/drawer navigation.
+- Controls must support keyboard access and readable semantics. Validate large text and assistive technology before client acceptance; decorative imagery is excluded from semantics.
+- Keep animation limited to interaction feedback; no continuous decorative animation or paper texture.
 
 ### 6.4 Navigation and representative screens
 
 | Interface | Structure | Important behavior |
 |---|---|---|
-| Resident Home | Compact wordmark/hostel illustration; My stay / Rent / Requests folder tabs; announcements | Show useful stay/status content above the fold; no large marketing hero |
+| Resident Home | Friendly greeting/house buddy, actionable summaries, stay card, service shortcuts and announcements | Show useful stay/status content above the fold; no large marketing hero |
 | Payments | Due/paid/deposit summary; charge list; payment submission and review timeline | Use exact states: Submitted, Under review, Verified, Rejected; avoid a premature Paid badge |
 | Services | Laundry, complaints/support, leave, cleanliness, guest history, FAQs | Keep service labels visible beside icons |
 | Me | Profile, guardian/emergency details, ID upload/status, fingerprint status, preferences/deletion | Explain who can see IDs and feedback |
@@ -312,7 +309,7 @@ Resident bottom navigation: **Home / Payments / Services / Me**. Accommodation r
 
 Staff navigation: **Dashboard / Properties / Residents / Bookings / Finance / Operations / Reports / Settings**. Use a sidebar at widths of 1024+ logical pixels and a drawer below. Finance contains role-permitted sections; Salary is admin-only. Mobile staff tables prioritize essential columns, with record detail for the rest; avoid horizontal page scrolling.
 
-Build reusable folder cards, status badges, rent summaries, room cards, machine slots, complaint timelines, approval panels, private upload fields, and responsive tables. Each supports loading, empty, error, offline, permission-denied, and quota states. Button labels describe the action: "Send payment details", "Verify payment", "Approve leave".
+Build reusable rounded surface cards, status badges, rent summaries, room cards, machine slots, complaint timelines, approval panels, private upload fields, and responsive tables. Each supports loading, empty, error, offline, permission-denied, and quota states. Button labels describe the action: "Send payment details", "Verify payment", "Approve leave".
 
 ## 7. Proposed configurable defaults
 

@@ -59,15 +59,12 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/illustrations/
   fonts:
-    - family: Fraunces
+    - family: Nunito
       fonts:
-        - asset: assets/fonts/Fraunces-Italic.ttf
-          style: italic
-    - family: BarlowCondensed
-      fonts:
-        - asset: assets/fonts/BarlowCondensed-ExtraBold.ttf
-          weight: 800
+        - asset: assets/fonts/Nunito.ttf
     - family: DMSans
       fonts:
         - asset: assets/fonts/DMSans.ttf

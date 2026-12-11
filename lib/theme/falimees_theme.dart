@@ -1,162 +1,280 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 abstract final class Palette {
-  static const paper = Color(0xFFF4EEDD), card = Color(0xFFFBF7EE);
-  static const ink = Color(0xFF1E211C), pink = Color(0xFFEC4D89);
-  static const forest = Color(0xFF356447), blush = Color(0xFFEBC8CC);
-  static const darkPink = Color(0xFFAA2458), muted = Color(0xFF606357);
-  static const line = Color(0xFFD8CEBC), error = Color(0xFFA52D36);
+  static const background = Color(0xFFEDF7E9), surface = Color(0xFFFCFFF9);
+  static const ink = Color(0xFF18351A), forest = Color(0xFF193B18);
+  static const green = Color(0xFF68C332), deepGreen = Color(0xFF307516);
+  static const limeTint = Color(0xFFDDF0BA), mint = Color(0xFFE4F3E6);
+  static const lavender = Color(0xFFE9E0FA), peach = Color(0xFFFFE8C7);
+  static const blue = Color(0xFFE0EDFF), muted = Color(0xFF637260);
+  static const line = Color(0xFFDAE6D4), error = Color(0xFFAD3442);
 }
 
 ThemeData falimeesTheme() {
   final base = ThemeData(
     useMaterial3: true,
-    fontFamily: 'DMSans',
+    fontFamily: 'Nunito',
     colorScheme: ColorScheme.fromSeed(
-      seedColor: Palette.forest,
-      surface: Palette.paper,
+      seedColor: Palette.deepGreen,
+      surface: Palette.surface,
     ),
   );
   return base.copyWith(
-    scaffoldBackgroundColor: Palette.paper,
+    scaffoldBackgroundColor: Palette.background,
     textTheme: base.textTheme
         .apply(bodyColor: Palette.ink, displayColor: Palette.ink)
         .copyWith(
           headlineLarge: const TextStyle(
-            fontFamily: 'BarlowCondensed',
+            fontFamily: 'Nunito',
             fontWeight: FontWeight.w800,
-            fontSize: 44,
-            height: 1.0,
+            fontSize: 32,
+            height: 1.12,
             color: Palette.ink,
           ),
           headlineMedium: const TextStyle(
-            fontFamily: 'BarlowCondensed',
+            fontFamily: 'Nunito',
             fontWeight: FontWeight.w800,
-            fontSize: 32,
+            fontSize: 26,
+            height: 1.18,
             color: Palette.ink,
           ),
           titleLarge: const TextStyle(
-            fontFamily: 'BarlowCondensed',
+            fontFamily: 'Nunito',
             fontWeight: FontWeight.w800,
-            fontSize: 25,
+            fontSize: 20,
+            height: 1.2,
             color: Palette.ink,
           ),
           bodyLarge: const TextStyle(
-            fontFamily: 'DMSans',
+            fontFamily: 'Nunito',
+            fontWeight: FontWeight.w500,
             fontSize: 16,
-            height: 1.5,
+            height: 1.45,
             color: Palette.ink,
           ),
           bodyMedium: const TextStyle(
-            fontFamily: 'DMSans',
+            fontFamily: 'Nunito',
+            fontWeight: FontWeight.w500,
             fontSize: 14,
             height: 1.45,
             color: Palette.ink,
           ),
         ),
     appBarTheme: const AppBarTheme(
-      backgroundColor: Palette.paper,
+      backgroundColor: Colors.transparent,
       foregroundColor: Palette.ink,
       elevation: 0,
+      scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
     ),
     dividerColor: Palette.line,
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: Palette.card,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      fillColor: Palette.surface,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Palette.muted),
+        borderRadius: BorderRadius.circular(18),
+        borderSide: const BorderSide(color: Palette.line),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Palette.forest, width: 2),
+        borderRadius: BorderRadius.circular(18),
+        borderSide: const BorderSide(color: Palette.deepGreen, width: 2),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        backgroundColor: Palette.pink,
-        foregroundColor: Palette.ink,
-        minimumSize: const Size(48, 50),
-        textStyle: const TextStyle(
-          fontFamily: 'DMSans',
-          fontWeight: FontWeight.w700,
-          fontSize: 15,
-        ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
+      style:
+          FilledButton.styleFrom(
+            backgroundColor: Palette.green,
+            foregroundColor: Palette.forest,
+            disabledBackgroundColor: Palette.line,
+            disabledForegroundColor: Palette.muted,
+            minimumSize: const Size(48, 50),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            textStyle: const TextStyle(
+              fontFamily: 'Nunito',
+              fontWeight: FontWeight.w800,
+              fontSize: 15,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+            ),
+            shadowColor: Palette.deepGreen.withValues(alpha: .3),
+          ).copyWith(
+            elevation: WidgetStateProperty.resolveWith(
+              (states) =>
+                  states.contains(WidgetState.pressed) ||
+                      states.contains(WidgetState.disabled)
+                  ? 0
+                  : 3,
+            ),
+          ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: Palette.forest,
+        backgroundColor: Palette.surface.withValues(alpha: .7),
         minimumSize: const Size(48, 48),
-        side: const BorderSide(color: Palette.forest),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        side: const BorderSide(color: Palette.line),
+        textStyle: const TextStyle(
+          fontFamily: 'Nunito',
+          fontWeight: FontWeight.w700,
+          fontSize: 14,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: Palette.darkPink,
-        minimumSize: const Size(48, 48),
-      ),
-    ),
-    navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: Palette.paper,
-      indicatorColor: Palette.blush,
-      labelTextStyle: WidgetStateProperty.resolveWith(
-        (s) => TextStyle(
-          fontFamily: 'DMSans',
-          fontWeight: FontWeight.w600,
-          color: s.contains(WidgetState.selected)
-              ? Palette.darkPink
-              : Palette.ink,
+        foregroundColor: Palette.deepGreen,
+        minimumSize: const Size(44, 44),
+        textStyle: const TextStyle(
+          fontFamily: 'Nunito',
+          fontWeight: FontWeight.w700,
+          fontSize: 14,
         ),
       ),
     ),
-    dialogTheme: DialogThemeData(
-      backgroundColor: Palette.card,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(
+        foregroundColor: Palette.forest,
+        backgroundColor: Palette.surface.withValues(alpha: .72),
+        padding: const EdgeInsets.all(12),
+      ),
     ),
-    snackBarTheme: const SnackBarThemeData(
-      backgroundColor: Palette.ink,
-      contentTextStyle: TextStyle(color: Palette.card),
+    navigationBarTheme: NavigationBarThemeData(
+      height: 70,
+      backgroundColor: Palette.surface,
+      indicatorColor: Palette.limeTint,
+      surfaceTintColor: Colors.transparent,
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (s) => TextStyle(
+          fontFamily: 'Nunito',
+          fontSize: 12,
+          fontWeight: s.contains(WidgetState.selected)
+              ? FontWeight.w800
+              : FontWeight.w600,
+          color: s.contains(WidgetState.selected)
+              ? Palette.forest
+              : Palette.muted,
+        ),
+      ),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? Palette.forest
+              : Palette.surface.withValues(alpha: .8),
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? Palette.surface
+              : Palette.forest,
+        ),
+        side: const WidgetStatePropertyAll(BorderSide(color: Palette.line)),
+        textStyle: const WidgetStatePropertyAll(
+          TextStyle(
+            fontFamily: 'Nunito',
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    ),
+    chipTheme: base.chipTheme.copyWith(
+      backgroundColor: Palette.surface,
+      selectedColor: Palette.limeTint,
+      side: BorderSide.none,
+      shape: const StadiumBorder(),
+      labelStyle: const TextStyle(
+        fontFamily: 'Nunito',
+        fontWeight: FontWeight.w700,
+        color: Palette.ink,
+      ),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: Palette.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: Palette.forest,
+      contentTextStyle: const TextStyle(
+        color: Palette.surface,
+        fontFamily: 'Nunito',
+      ),
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
     ),
   );
 }
 
+class FreshBackdrop extends StatelessWidget {
+  const FreshBackdrop({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFFDDEFAD), Color(0xFFEAF5DF), Palette.background],
+        stops: [0, .42, 1],
+      ),
+    ),
+    child: child,
+  );
+}
+
 class Wordmark extends StatelessWidget {
-  const Wordmark({super.key, this.size = 50});
+  const Wordmark({super.key, this.size = 34});
   final double size;
   @override
   Widget build(BuildContext context) => Semantics(
     label: 'Falimees',
     excludeSemantics: true,
-    child: Text(
-      'falimees',
-      maxLines: 1,
-      style: TextStyle(
-        fontFamily: 'Fraunces',
-        fontStyle: FontStyle.italic,
-        fontWeight: FontWeight.w900,
-        fontSize: size,
-        height: 1.1,
-        color: Palette.pink,
-        letterSpacing: -2,
-        shadows: const [Shadow(color: Palette.forest, offset: Offset(2, 3))],
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(7),
+            decoration: BoxDecoration(
+              color: Palette.green,
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Icon(
+              Icons.home_rounded,
+              color: Palette.forest,
+              size: size * .65,
+            ),
+          ),
+          const SizedBox(width: 9),
+          Text(
+            'falimees',
+            maxLines: 1,
+            style: TextStyle(
+              fontFamily: 'Nunito',
+              fontWeight: FontWeight.w900,
+              fontSize: size,
+              height: 1.1,
+              color: Palette.forest,
+              letterSpacing: -1.2,
+            ),
+          ),
+        ],
       ),
     ),
   );
 }
 
-class PaperCard extends StatelessWidget {
-  const PaperCard({
+class SurfaceCard extends StatelessWidget {
+  const SurfaceCard({
     super.key,
     required this.child,
-    this.color = Palette.card,
+    this.color = Palette.surface,
     this.padding = const EdgeInsets.all(20),
   });
   final Widget child;
@@ -167,13 +285,17 @@ class PaperCard extends StatelessWidget {
     padding: padding,
     decoration: BoxDecoration(
       color: color,
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: Palette.line),
-      boxShadow: const [
+      borderRadius: BorderRadius.circular(28),
+      border: Border.all(
+        color: color == Palette.forest
+            ? Palette.forest
+            : Colors.white.withValues(alpha: .65),
+      ),
+      boxShadow: [
         BoxShadow(
-          color: Color(0x0D1E211C),
-          offset: Offset(0, 3),
-          blurRadius: 0,
+          color: Palette.forest.withValues(alpha: .035),
+          offset: const Offset(0, 5),
+          blurRadius: 18,
         ),
       ],
     ),
@@ -182,17 +304,74 @@ class PaperCard extends StatelessWidget {
 }
 
 class Eyebrow extends StatelessWidget {
-  const Eyebrow(this.text, {super.key, this.color = Palette.forest});
+  const Eyebrow(this.text, {super.key, this.color = Palette.muted});
   final String text;
   final Color color;
   @override
   Widget build(BuildContext context) => Text(
-    text.toUpperCase(),
+    text,
     style: TextStyle(
-      fontSize: 11,
+      fontFamily: 'Nunito',
+      fontSize: 12,
       fontWeight: FontWeight.w700,
-      letterSpacing: 2,
       color: color,
+    ),
+  );
+}
+
+class FeatureIcon extends StatelessWidget {
+  const FeatureIcon(
+    this.icon, {
+    super.key,
+    this.tint = Palette.limeTint,
+    this.color = Palette.deepGreen,
+    this.size = 52,
+  });
+  final IconData icon;
+  final Color tint, color;
+  final double size;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color.lerp(Colors.white, tint, .45)!, tint],
+      ),
+      borderRadius: BorderRadius.circular(size * .3),
+      boxShadow: [
+        BoxShadow(
+          color: color.withValues(alpha: .12),
+          offset: const Offset(0, 3),
+          blurRadius: 0,
+        ),
+      ],
+    ),
+    child: Icon(icon, color: color, size: size * .52),
+  );
+}
+
+class FalimeesArt extends StatelessWidget {
+  const FalimeesArt({
+    super.key,
+    this.mascot = false,
+    this.height = 160,
+    this.width,
+  });
+  final bool mascot;
+  final double height;
+  final double? width;
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Image.asset(
+      'assets/illustrations/${mascot ? 'house-buddy' : 'green-hostel'}.png',
+      height: height,
+      width: width,
+      fit: BoxFit.contain,
+      cacheWidth: mascot ? 384 : 768,
+      filterQuality: FilterQuality.medium,
     ),
   );
 }
@@ -222,130 +401,27 @@ class StatusBadge extends StatelessWidget {
       'reversed',
     ].contains(status);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
       decoration: BoxDecoration(
         color: bad
-            ? const Color(0xFFFAE6E4)
+            ? const Color(0xFFFFE7E8)
             : good
-            ? const Color(0xFFE7EFE5)
-            : const Color(0xFFF7EAC8),
-        borderRadius: BorderRadius.circular(8),
+            ? Palette.mint
+            : Palette.peach,
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
         status.replaceAll('_', ' '),
         style: TextStyle(
           fontSize: 12,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
           color: bad
               ? Palette.error
               : good
-              ? Palette.forest
-              : const Color(0xFF785014),
+              ? Palette.deepGreen
+              : const Color(0xFF79530A),
         ),
       ),
     );
   }
-}
-
-/// Original vector illustration: a small courtyard hostel, plants and sunshine.
-/// No reference-image pixels or runtime asset requests are used.
-class HostelDrawing extends StatelessWidget {
-  const HostelDrawing({super.key, this.height = 160});
-  final double height;
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: SizedBox(
-      height: height,
-      width: double.infinity,
-      child: CustomPaint(painter: _HostelPainter()),
-    ),
-  );
-}
-
-class _HostelPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.scale(size.width / 380, size.height / 170);
-    final pen = Paint()
-      ..color = Palette.forest
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    final fill = Paint()..color = Palette.card;
-    canvas.drawCircle(const Offset(306, 36), 23, Paint()..color = Palette.pink);
-    final building = Path()
-      ..moveTo(90, 155)
-      ..lineTo(90, 59)
-      ..lineTo(172, 24)
-      ..lineTo(254, 59)
-      ..lineTo(254, 155)
-      ..close();
-    canvas.drawPath(building, fill);
-    canvas.drawPath(building, pen);
-    canvas.drawLine(const Offset(82, 61), const Offset(172, 21), pen);
-    canvas.drawLine(const Offset(172, 21), const Offset(263, 61), pen);
-    canvas.drawRect(const Rect.fromLTWH(109, 65, 126, 89), pen);
-    for (var floor = 0; floor < 2; floor++) {
-      for (var col = 0; col < 4; col++) {
-        final x = 116.0 + col * 29, y = 73.0 + floor * 38;
-        canvas.drawRect(
-          Rect.fromLTWH(x, y, 17, 24),
-          Paint()
-            ..color = col == 2 && floor == 1
-                ? Palette.blush
-                : const Color(0xFFDCE4D6),
-        );
-        canvas.drawRect(Rect.fromLTWH(x, y, 17, 24), pen);
-        canvas.drawLine(Offset(x + 8, y), Offset(x + 8, y + 24), pen);
-        canvas.drawLine(Offset(x, y + 12), Offset(x + 17, y + 12), pen);
-      }
-    }
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(163, 116, 24, 39),
-        const Radius.circular(12),
-      ),
-      Paint()..color = Palette.forest,
-    );
-    for (var i = 0; i < 8; i++) {
-      canvas.drawLine(
-        Offset(94 + i * 10, 56 - i * 4.1),
-        Offset(94 + i * 10, 149),
-        pen..color = Palette.forest.withValues(alpha: .18),
-      );
-    }
-    pen.color = Palette.forest;
-    canvas.drawLine(const Offset(35, 156), const Offset(350, 156), pen);
-    for (final x in [51.0, 68.0, 281.0, 307.0, 326.0]) {
-      final h = 25 + (x % 4) * 9;
-      canvas.drawLine(Offset(x, 155), Offset(x - 4, 155 - h), pen);
-      for (var j = 0; j < 3; j++) {
-        final y = 147 - j * 9.0;
-        final path = Path()
-          ..moveTo(x, y)
-          ..quadraticBezierTo(x - 20, y - 18, x - 15, y - 21)
-          ..quadraticBezierTo(x, y - 20, x, y)
-          ..moveTo(x, y - 4)
-          ..quadraticBezierTo(x + 20, y - 23, x + 13, y - 24)
-          ..quadraticBezierTo(x, y - 18, x, y - 4);
-        canvas.drawPath(
-          path,
-          Paint()..color = Palette.forest.withValues(alpha: .18),
-        );
-        canvas.drawPath(path, pen);
-      }
-    }
-    final random = math.Random(9);
-    for (var i = 0; i < 80; i++) {
-      canvas.drawCircle(
-        Offset(random.nextDouble() * 380, random.nextDouble() * 170),
-        .4,
-        Paint()..color = Palette.forest.withValues(alpha: .14),
-      );
-    }
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

@@ -81,7 +81,7 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
-  String page = '', folder = 'My stay', financeTab = 'Payments', search = '';
+  String page = '', financeTab = 'Payments', search = '';
   String? propertyFilter;
   FalimeesStore get store => widget.store;
   Snapshot get data => store.snapshot!;
@@ -191,7 +191,7 @@ class _AppShellState extends State<AppShell> {
       children: [
         const Padding(
           padding: EdgeInsets.fromLTRB(24, 24, 20, 10),
-          child: Wordmark(size: 40),
+          child: Wordmark(size: 30),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(26, 0, 16, 24),
@@ -212,7 +212,7 @@ class _AppShellState extends State<AppShell> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     selected: selected == i,
-                    selectedTileColor: Palette.blush,
+                    selectedTileColor: Palette.limeTint,
                     selectedColor: Palette.ink,
                     leading: Icon(_navIcon(navigation[i])),
                     title: Text(navigation[i]),
@@ -235,215 +235,248 @@ class _AppShellState extends State<AppShell> {
         ),
       ],
     );
-    return Scaffold(
-      appBar: wide
-          ? null
-          : AppBar(
-              title: const Wordmark(size: 34),
-              actions: [
-                IconButton(
-                  tooltip: 'Notifications',
-                  onPressed: showNotifications,
-                  icon: const Icon(Icons.notifications_none),
-                ),
-                IconButton(
-                  tooltip: 'Refresh',
-                  onPressed: store.loading ? null : store.refresh,
-                  icon: const Icon(Icons.refresh),
-                ),
-              ],
-            ),
-      drawer: staff && !wide
-          ? Drawer(
-              backgroundColor: Palette.paper,
-              child: SafeArea(child: sidebar),
-            )
-          : null,
-      body: SafeArea(
-        child: Row(
-          children: [
-            if (wide)
-              Container(
-                width: 236,
-                decoration: const BoxDecoration(
-                  border: Border(right: BorderSide(color: Palette.line)),
-                ),
-                child: sidebar,
-              ),
-            Expanded(
-              child: Column(
-                children: [
-                  if (store.demo)
-                    Container(
-                      color: Palette.blush,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 4,
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.science_outlined, size: 17),
-                          const SizedBox(width: 8),
-                          const Expanded(
-                            child: Text(
-                              'Demo workspace · sample data only',
-                              style: TextStyle(fontSize: 12),
-                            ),
-                          ),
-                          PopupMenuButton<String>(
-                            tooltip: 'Switch demo role',
-                            initialValue: store.demoRole,
-                            onSelected: (role) async {
-                              setState(() {
-                                page = '';
-                                propertyFilter = null;
-                              });
-                              await store.enterDemo(role);
-                            },
-                            itemBuilder: (_) => [
-                              for (final r in ['resident', 'manager', 'admin'])
-                                PopupMenuItem(
-                                  value: r,
-                                  child: Text('${label(r)} demo'),
-                                ),
-                            ],
-                            child: Padding(
-                              padding: const EdgeInsets.all(10),
-                              child: Text(
-                                '${label(store.role)} ▾',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  if (wide)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 32,
-                        vertical: 12,
-                      ),
-                      child: Row(
-                        children: [
-                          const Eyebrow('Falimees / your daily overview'),
-                          const Spacer(),
-                          IconButton(
-                            tooltip: 'Notifications',
-                            onPressed: showNotifications,
-                            icon: const Icon(Icons.notifications_none),
-                          ),
-                          IconButton(
-                            tooltip: 'Refresh',
-                            onPressed: store.loading ? null : store.refresh,
-                            icon: const Icon(Icons.refresh),
-                          ),
-                          const SizedBox(width: 8),
-                          CircleAvatar(
-                            backgroundColor: Palette.forest,
-                            foregroundColor: Palette.card,
-                            child: Text(
-                              '${profile['full_name'] ?? 'F'}'.substring(0, 1),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  if (store.loading)
-                    const LinearProgressIndicator(
-                      minHeight: 2,
-                      color: Palette.forest,
-                    ),
-                  Expanded(
-                    child: RefreshIndicator(
-                      onRefresh: store.refresh,
-                      child: SingleChildScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: EdgeInsets.fromLTRB(
-                          wide ? 32 : 20,
-                          wide ? 20 : 16,
-                          wide ? 32 : 20,
-                          32,
-                        ),
-                        child: Align(
-                          alignment: Alignment.topCenter,
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxWidth: staff ? 1200 : 760,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                if (staff &&
-                                    data.rows('properties').isNotEmpty) ...[
-                                  Align(
-                                    alignment: Alignment.centerRight,
-                                    child: ConstrainedBox(
-                                      constraints: const BoxConstraints(
-                                        maxWidth: 280,
-                                      ),
-                                      child: DropdownButtonFormField<String>(
-                                        initialValue: propertyFilter ?? '',
-                                        isExpanded: true,
-                                        decoration: const InputDecoration(
-                                          labelText: 'Property',
-                                          contentPadding: EdgeInsets.symmetric(
-                                            horizontal: 14,
-                                            vertical: 10,
-                                          ),
-                                        ),
-                                        items: [
-                                          const DropdownMenuItem(
-                                            value: '',
-                                            child: Text(
-                                              'All assigned properties',
-                                            ),
-                                          ),
-                                          for (final p in data.rows(
-                                            'properties',
-                                          ))
-                                            DropdownMenuItem(
-                                              value: p['id'],
-                                              child: Text(p['name']),
-                                            ),
-                                        ],
-                                        onChanged: (v) => setState(
-                                          () => propertyFilter = v == ''
-                                              ? null
-                                              : v,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 24),
-                                ],
-                                buildPage(),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+    return FreshBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: wide
+            ? null
+            : AppBar(
+                title: const Wordmark(size: 28),
+                actions: [
+                  IconButton(
+                    tooltip: 'Notifications',
+                    onPressed: showNotifications,
+                    icon: const Icon(Icons.notifications_none),
+                  ),
+                  IconButton(
+                    tooltip: 'Refresh',
+                    onPressed: store.loading ? null : store.refresh,
+                    icon: const Icon(Icons.refresh),
                   ),
                 ],
               ),
-            ),
-          ],
+        drawer: staff && !wide
+            ? Drawer(
+                backgroundColor: Palette.background,
+                child: SafeArea(child: sidebar),
+              )
+            : null,
+        body: SafeArea(
+          child: Row(
+            children: [
+              if (wide)
+                Container(
+                  width: 236,
+                  decoration: const BoxDecoration(
+                    color: Palette.surface,
+                    border: Border(right: BorderSide(color: Palette.line)),
+                  ),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: sidebar,
+                  ),
+                ),
+              Expanded(
+                child: Column(
+                  children: [
+                    if (store.demo)
+                      Container(
+                        color: Palette.limeTint,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 4,
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.science_outlined, size: 17),
+                            const SizedBox(width: 8),
+                            const Expanded(
+                              child: Text(
+                                'Demo workspace · sample data only',
+                                style: TextStyle(fontSize: 12),
+                              ),
+                            ),
+                            PopupMenuButton<String>(
+                              tooltip: 'Switch demo role',
+                              initialValue: store.demoRole,
+                              onSelected: (role) async {
+                                setState(() {
+                                  page = '';
+                                  propertyFilter = null;
+                                });
+                                await store.enterDemo(role);
+                              },
+                              itemBuilder: (_) => [
+                                for (final r in [
+                                  'resident',
+                                  'manager',
+                                  'admin',
+                                ])
+                                  PopupMenuItem(
+                                    value: r,
+                                    child: Text('${label(r)} demo'),
+                                  ),
+                              ],
+                              child: Padding(
+                                padding: const EdgeInsets.all(10),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      label(store.role),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                    const Icon(
+                                      Icons.expand_more_rounded,
+                                      size: 16,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    if (wide)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 32,
+                          vertical: 12,
+                        ),
+                        child: Row(
+                          children: [
+                            const Eyebrow('Falimees / your daily overview'),
+                            const Spacer(),
+                            IconButton(
+                              tooltip: 'Notifications',
+                              onPressed: showNotifications,
+                              icon: const Icon(Icons.notifications_none),
+                            ),
+                            IconButton(
+                              tooltip: 'Refresh',
+                              onPressed: store.loading ? null : store.refresh,
+                              icon: const Icon(Icons.refresh),
+                            ),
+                            const SizedBox(width: 8),
+                            CircleAvatar(
+                              backgroundColor: Palette.forest,
+                              foregroundColor: Palette.surface,
+                              child: Text(
+                                '${profile['full_name'] ?? 'F'}'.substring(
+                                  0,
+                                  1,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    if (store.loading)
+                      const LinearProgressIndicator(
+                        minHeight: 2,
+                        color: Palette.forest,
+                      ),
+                    Expanded(
+                      child: RefreshIndicator(
+                        onRefresh: store.refresh,
+                        child: SingleChildScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: EdgeInsets.fromLTRB(
+                            wide ? 32 : 20,
+                            wide ? 20 : 16,
+                            wide ? 32 : 20,
+                            32,
+                          ),
+                          child: Align(
+                            alignment: Alignment.topCenter,
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: staff ? 1200 : 760,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (staff &&
+                                      data.rows('properties').isNotEmpty) ...[
+                                    Align(
+                                      alignment: Alignment.centerRight,
+                                      child: ConstrainedBox(
+                                        constraints: const BoxConstraints(
+                                          maxWidth: 280,
+                                        ),
+                                        child: DropdownButtonFormField<String>(
+                                          initialValue: propertyFilter ?? '',
+                                          isExpanded: true,
+                                          decoration: const InputDecoration(
+                                            labelText: 'Property',
+                                            contentPadding:
+                                                EdgeInsets.symmetric(
+                                                  horizontal: 14,
+                                                  vertical: 10,
+                                                ),
+                                          ),
+                                          items: [
+                                            const DropdownMenuItem(
+                                              value: '',
+                                              child: Text(
+                                                'All assigned properties',
+                                              ),
+                                            ),
+                                            for (final p in data.rows(
+                                              'properties',
+                                            ))
+                                              DropdownMenuItem(
+                                                value: p['id'],
+                                                child: Text(p['name']),
+                                              ),
+                                          ],
+                                          onChanged: (v) => setState(
+                                            () => propertyFilter = v == ''
+                                                ? null
+                                                : v,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 24),
+                                  ],
+                                  buildPage(),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
+        bottomNavigationBar: !staff
+            ? Padding(
+                padding: const EdgeInsets.fromLTRB(14, 6, 14, 12),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(28),
+                  child: NavigationBar(
+                    selectedIndex: selected,
+                    onDestinationSelected: (i) => go(navigation[i]),
+                    destinations: [
+                      for (final n in navigation)
+                        NavigationDestination(
+                          icon: Icon(_navIcon(n)),
+                          label: n,
+                        ),
+                    ],
+                  ),
+                ),
+              )
+            : null,
       ),
-      bottomNavigationBar: !staff
-          ? NavigationBar(
-              selectedIndex: selected,
-              onDestinationSelected: (i) => go(navigation[i]),
-              destinations: [
-                for (final n in navigation)
-                  NavigationDestination(icon: Icon(_navIcon(n)), label: n),
-              ],
-            )
-          : null,
     );
   }
 
@@ -467,7 +500,7 @@ class _AppShellState extends State<AppShell> {
           children: [
             Expanded(
               child: Text(
-                title.toUpperCase(),
+                title,
                 style: Theme.of(context).textTheme.headlineLarge,
               ),
             ),
@@ -484,7 +517,7 @@ class _AppShellState extends State<AppShell> {
     icon: const Icon(Icons.add, size: 18),
     label: Text(label),
   );
-  Widget empty(String title, String text) => PaperCard(
+  Widget empty(String title, String text) => SurfaceCard(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -543,259 +576,201 @@ class _AppShellState extends State<AppShell> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Eyebrow('Your place. Your people.'),
-                  const SizedBox(height: 10),
                   Text(
-                    'Hello, ${'${profile['full_name'] ?? 'there'}'.split(' ').first}.',
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    'Hey, ${'${profile['full_name'] ?? 'there'}'.split(' ').first}!',
+                    style: Theme.of(context).textTheme.headlineLarge,
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'A little more ease. A lot more home.',
+                    style: TextStyle(color: Palette.muted),
                   ),
                 ],
               ),
             ),
-            Transform.rotate(
-              angle: -.12,
-              child: Container(
-                width: 76,
-                height: 76,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Palette.forest, width: 1.4),
-                ),
-                child: const Center(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'MAKE ROOM',
-                          style: TextStyle(fontSize: 8, letterSpacing: 1.2),
-                        ),
-                        Icon(
-                          Icons.local_florist_outlined,
-                          color: Palette.forest,
-                          size: 29,
-                        ),
-                        Text(
-                          'FOR LIVING',
-                          style: TextStyle(fontSize: 8, letterSpacing: 1.2),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+            const FalimeesArt(mascot: true, height: 100, width: 96),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: homeStat(
+                'Room',
+                '${bed?['room'] ?? '—'}',
+                Icons.bed_rounded,
+                Palette.lavender,
+                () => go('Me'),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: homeStat(
+                'Due',
+                money(data.due),
+                Icons.account_balance_wallet_rounded,
+                Palette.peach,
+                () => go('Payments'),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: homeStat(
+                'Requests',
+                '${requests.length}',
+                Icons.chat_bubble_rounded,
+                Palette.blue,
+                () => go('ticket'),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 12),
-        const HostelDrawing(height: 165),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            for (final tab in ['My stay', 'Rent', 'Requests'])
-              Expanded(
-                child: Semantics(
-                  selected: folder == tab,
-                  button: true,
-                  child: InkWell(
-                    onTap: () => setState(() => folder = tab),
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(14),
-                    ),
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 2),
-                      padding: EdgeInsets.symmetric(
-                        vertical: folder == tab ? 17 : 13,
-                      ),
-                      decoration: BoxDecoration(
-                        color: folder == tab
-                            ? Palette.card
-                            : tab == 'Rent'
-                            ? Palette.blush
-                            : const Color(0xFFE6DFC9),
-                        border: Border.all(color: Palette.line),
-                        borderRadius: const BorderRadius.vertical(
-                          top: Radius.circular(16),
-                        ),
-                      ),
-                      child: Center(
-                        child: Text(
-                          tab.toUpperCase(),
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
+        const SizedBox(height: 20),
+        SurfaceCard(
+          color: Palette.forest,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Eyebrow('Your home', color: Palette.limeTint),
+              const SizedBox(height: 10),
+              Text(
+                '${hostel?['name'] ?? 'Find your place'}',
+                style: Theme.of(context).textTheme.headlineMedium
+                    ?.copyWith(color: Palette.surface),
+              ),
+              if (stay != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  'Room ${bed?['room'] ?? '—'} · Bed ${bed?['label'] ?? '—'}',
+                  style: const TextStyle(color: Palette.limeTint),
+                ),
+              ],
+              const SizedBox(height: 4),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          stay != null
+                              ? 'Settled in since ${dateLabel(stay['started_at'])}'
+                              : 'Your next chapter starts here.',
+                          style: const TextStyle(
+                            color: Palette.surface,
                             fontSize: 13,
-                            letterSpacing: 1,
-                            color: folder == tab ? Palette.ink : Palette.muted,
                           ),
                         ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-        PaperCard(
-          child: folder == 'My stay'
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Eyebrow(hostel?['locality'] ?? 'Your hostel'),
+                        const SizedBox(height: 14),
+                        FilledButton(
+                          onPressed: stay != null
+                              ? () => go('Me')
+                              : requestBooking,
+                          child: Text(
+                            stay != null ? 'View my stay' : 'Request a bed',
+                          ),
                         ),
-                        StatusBadge(stay == null ? 'not_checked_in' : 'active'),
                       ],
                     ),
-                    const SizedBox(height: 16),
-                    Text(
-                      '${hostel?['name'] ?? 'YOUR NEXT HOME'}'.toUpperCase(),
-                      style: Theme.of(context).textTheme.headlineLarge
-                          ?.copyWith(fontSize: 52),
-                    ),
-                    const SizedBox(height: 20),
-                    if (stay != null) ...[
-                      Wrap(
-                        spacing: 36,
-                        runSpacing: 16,
-                        children: [
-                          _fact('ROOM', bed?['room'] ?? '—'),
-                          _fact('BED', bed?['label'] ?? '—'),
-                          _fact('SINCE', dateLabel(stay['started_at'])),
-                        ],
-                      ),
-                      const Divider(height: 32),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.check_circle_outline,
-                            color: Palette.forest,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 8),
-                          const Expanded(
-                            child: Text(
-                              'You’re all settled in. Make yourself at home.',
-                            ),
-                          ),
-                        ],
-                      ),
-                    ] else ...[
-                      const Text(
-                        'Complete your profile and request accommodation to get started.',
-                      ),
-                      const SizedBox(height: 16),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          FilledButton(
-                            onPressed: requestBooking,
-                            child: const Text('Request a bed'),
-                          ),
-                          OutlinedButton(
-                            onPressed: () => go('Me'),
-                            child: const Text('Complete profile'),
-                          ),
-                        ],
-                      ),
-                      for (final b in data.rows('bookings'))
-                        Padding(
-                          padding: const EdgeInsets.only(top: 12),
-                          child: rowTile(
-                            'Accommodation request',
-                            dateLabel(b['preferred_date']),
-                            b['status'],
-                            () => detail('bookings', b),
-                          ),
-                        ),
-                    ],
-                  ],
-                )
-              : folder == 'Rent'
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Eyebrow('A clear picture'),
-                    const SizedBox(height: 12),
-                    Text(
-                      money(data.due),
-                      style: Theme.of(context).textTheme.headlineLarge
-                          ?.copyWith(fontSize: 58),
-                    ),
-                    const Text(
-                      'Outstanding balance · pending payments stay due',
-                    ),
-                    const SizedBox(height: 24),
-                    FilledButton(
-                      onPressed: () => go('Payments'),
-                      child: const Text('View dues & payments'),
-                    ),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'YOUR REQUESTS',
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: 12),
-                    if (requests.isEmpty)
-                      const Text(
-                        'No open requests. We’re here when you need a hand.',
-                      ),
-                    for (final r in requests.take(3))
-                      rowTile(
-                        r['title'],
-                        label(r['kind']),
-                        r['status'],
-                        () => detail('records', r),
-                      ),
-                    TextButton(
-                      onPressed: () => go('ticket'),
-                      child: const Text('Complaints & support →'),
-                    ),
-                  ],
+                  ),
+                  const SizedBox(width: 4),
+                  const Expanded(child: FalimeesArt(height: 142)),
+                ],
+              ),
+              if (stay == null)
+                TextButton(
+                  onPressed: () => go('Me'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Palette.limeTint,
+                  ),
+                  child: const Text('Complete profile'),
                 ),
+            ],
+          ),
         ),
-        const SizedBox(height: 28),
+        if (stay == null) ...[
+          for (final booking in data.rows('bookings'))
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: SurfaceCard(
+                child: rowTile(
+                  'Accommodation request',
+                  dateLabel(booking['preferred_date']),
+                  booking['status'],
+                  () => detail('bookings', booking),
+                ),
+              ),
+            ),
+        ],
+        const SizedBox(height: 20),
         Row(
           children: [
             Expanded(
               child: Text(
-                'A LITTLE EVERYDAY EASE',
+                'Everyday essentials',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
-            const Icon(Icons.auto_awesome_outlined, color: Palette.darkPink),
+            TextButton(
+              onPressed: () => go('Services'),
+              child: const Text('See all'),
+            ),
           ],
         ),
-        const SizedBox(height: 14),
-        LayoutBuilder(
-          builder: (_, constraints) => Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              SizedBox(
-                width: (constraints.maxWidth - 12) / 2,
-                child: serviceCard('laundry', color: Palette.blush),
+        const SizedBox(height: 8),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final item in [
+              (
+                'laundry',
+                'Laundry',
+                Icons.local_laundry_service_rounded,
+                Palette.lavender,
               ),
-              SizedBox(
-                width: (constraints.maxWidth - 12) / 2,
-                child: serviceCard('ticket', color: const Color(0xFFE3EAD9)),
+              ('ticket', 'Support', Icons.chat_bubble_rounded, Palette.blue),
+              ('leave', 'Leave', Icons.directions_walk_rounded, Palette.peach),
+              ('content', 'Rules', Icons.menu_book_rounded, Palette.limeTint),
+            ])
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: Material(
+                    color: Palette.surface,
+                    borderRadius: BorderRadius.circular(24),
+                    child: InkWell(
+                      onTap: () => go(item.$1),
+                      borderRadius: BorderRadius.circular(24),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 16,
+                          horizontal: 2,
+                        ),
+                        child: Column(
+                          children: [
+                            FeatureIcon(item.$3, tint: item.$4, size: 42),
+                            const SizedBox(height: 12),
+                            Text(
+                              item.$2,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
-            ],
-          ),
+          ],
         ),
-        const SizedBox(height: 28),
-        const Eyebrow('On the noticeboard'),
-        const SizedBox(height: 12),
+        const SizedBox(height: 26),
+        Text('Around your home', style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 14),
         for (final r
             in data
                 .records('content')
@@ -803,17 +778,28 @@ class _AppShellState extends State<AppShell> {
                 .take(2))
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: PaperCard(
+            child: SurfaceCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    r['title'],
-                    style: Theme.of(context).textTheme.titleLarge,
+                  Row(
+                    children: [
+                      const FeatureIcon(
+                        Icons.campaign_rounded,
+                        tint: Palette.peach,
+                        size: 42,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          r['title'],
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 12),
                   Text('${r['details']?['body'] ?? ''}'),
-                  const SizedBox(height: 10),
                   TextButton(
                     onPressed: () => go('content'),
                     child: const Text('Read notices →'),
@@ -822,21 +808,70 @@ class _AppShellState extends State<AppShell> {
               ),
             ),
           ),
+        if (requests.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Text(
+            'Your open requests',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 12),
+          SurfaceCard(
+            child: Column(
+              children: [
+                for (final r in requests.take(3))
+                  rowTile(
+                    r['title'],
+                    label(r['kind']),
+                    r['status'],
+                    () => detail('records', r),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }
 
-  Widget _fact(String label, String value) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Eyebrow(label, color: Palette.muted),
-      const SizedBox(height: 5),
-      Text(
-        value,
-        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 18),
+  Widget homeStat(
+    String title,
+    String value,
+    IconData icon,
+    Color tint,
+    VoidCallback tap,
+  ) => Material(
+    color: Palette.surface,
+    borderRadius: BorderRadius.circular(26),
+    child: InkWell(
+      onTap: tap,
+      borderRadius: BorderRadius.circular(26),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+        child: Column(
+          children: [
+            FeatureIcon(icon, tint: tint, size: 42),
+            const SizedBox(height: 12),
+            Text(
+              title,
+              style: const TextStyle(color: Palette.muted, fontSize: 13),
+            ),
+            const SizedBox(height: 3),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
-    ],
+    ),
   );
+
   Widget rowTile(
     String title,
     String subtitle,
@@ -851,19 +886,28 @@ class _AppShellState extends State<AppShell> {
         : StatusBadge(status),
     onTap: tap,
   );
-  Widget serviceCard(String kind, {Color color = Palette.card}) {
+  Widget serviceCard(String kind, {Color color = Palette.surface}) {
     final info = serviceInfo[kind]!;
     return Material(
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
         onTap: () => go(kind),
-        child: PaperCard(
+        child: SurfaceCard(
           color: color,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(info.$2, color: Palette.forest, size: 30),
+              FeatureIcon(
+                info.$2,
+                tint: kind == 'laundry'
+                    ? Palette.lavender
+                    : kind == 'ticket'
+                    ? Palette.blue
+                    : kind == 'leave'
+                    ? Palette.peach
+                    : Palette.limeTint,
+              ),
               const SizedBox(height: 18),
               Text(info.$1, style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 6),
@@ -948,7 +992,7 @@ class _AppShellState extends State<AppShell> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         heading(
-          'A house in good hands.',
+          'Your house, at a glance.',
           admin
               ? 'Your properties, people and approvals.'
               : 'Here’s what needs your attention today.',
@@ -977,7 +1021,7 @@ class _AppShellState extends State<AppShell> {
               ])
                 SizedBox(
                   width: c.maxWidth > 750 ? (c.maxWidth - 28) / 3 : c.maxWidth,
-                  child: PaperCard(
+                  child: SurfaceCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -997,7 +1041,7 @@ class _AppShellState extends State<AppShell> {
         ),
         const SizedBox(height: 30),
         Text(
-          'THE APPROVAL DESK',
+          'Approval desk',
           style: Theme.of(context).textTheme.headlineMedium,
         ),
         const SizedBox(height: 12),
@@ -1006,7 +1050,7 @@ class _AppShellState extends State<AppShell> {
         for (final p in pending.take(5))
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: PaperCard(
+            child: SurfaceCard(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
               child: rowTile(
                 '${data.person(p['resident_id'])} · ${money(p['amount'])}',
@@ -1018,12 +1062,12 @@ class _AppShellState extends State<AppShell> {
           ),
         const SizedBox(height: 24),
         Text(
-          'AROUND THE HOUSE',
+          'Around the house',
           style: Theme.of(context).textTheme.headlineMedium,
         ),
         const SizedBox(height: 12),
         for (final r in records('task').take(3))
-          PaperCard(
+          SurfaceCard(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
             child: rowTile(
               r['title'],
@@ -1102,7 +1146,7 @@ class _AppShellState extends State<AppShell> {
         for (final r in filtered)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: PaperCard(
+            child: SurfaceCard(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
               child: rowTile(
                 titleOf?.call(r) ??
@@ -1127,35 +1171,35 @@ class _AppShellState extends State<AppShell> {
         'Your rent, at a glance.',
         'A clear record of dues, deposits and payments.',
       ),
-      PaperCard(
+      SurfaceCard(
         color: Palette.forest,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Eyebrow('Outstanding balance', color: Palette.paper),
+            const Eyebrow('Outstanding balance', color: Palette.background),
             const SizedBox(height: 12),
             Text(
               money(data.due),
               style: Theme.of(context).textTheme.headlineLarge
-                  ?.copyWith(fontSize: 56, color: Palette.paper),
+                  ?.copyWith(fontSize: 56, color: Palette.background),
             ),
             const SizedBox(height: 12),
             const Text(
               'A payment counts as paid after administrator verification.',
-              style: TextStyle(color: Palette.paper),
+              style: TextStyle(color: Palette.background),
             ),
           ],
         ),
       ),
       const SizedBox(height: 24),
       Text(
-        'CHARGES & DEPOSITS',
+        'Charges & deposits',
         style: Theme.of(context).textTheme.headlineMedium,
       ),
       for (final c in data.rows('charges'))
         Padding(
           padding: const EdgeInsets.only(top: 12),
-          child: PaperCard(
+          child: SurfaceCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1193,7 +1237,7 @@ class _AppShellState extends State<AppShell> {
         ),
       const SizedBox(height: 24),
       Text(
-        'PAYMENT HISTORY',
+        'Payment history',
         style: Theme.of(context).textTheme.headlineMedium,
       ),
       if (data.rows('payments').isEmpty)
@@ -1304,7 +1348,7 @@ class _AppShellState extends State<AppShell> {
         children: [
           Expanded(
             child: Text(
-              'ROOMS & BEDS',
+              'Rooms & beds',
               style: Theme.of(context).textTheme.headlineMedium,
             ),
           ),
@@ -1329,10 +1373,10 @@ class _AppShellState extends State<AppShell> {
               width: 135,
               child: InkWell(
                 onTap: () => detail('beds', b),
-                child: PaperCard(
+                child: SurfaceCard(
                   color: b['occupancy'] == 'occupied'
                       ? const Color(0xFFE3EAD9)
-                      : Palette.card,
+                      : Palette.surface,
                   padding: const EdgeInsets.all(12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1378,7 +1422,7 @@ class _AppShellState extends State<AppShell> {
       ),
       const SizedBox(height: 24),
       Text(
-        'CURRENT ALLOCATIONS',
+        'Current allocations',
         style: Theme.of(context).textTheme.headlineMedium,
       ),
       for (final s in rows(
@@ -1403,7 +1447,7 @@ class _AppShellState extends State<AppShell> {
             'Managers see privacy-protected summaries. Administrators see authors.',
           ),
           for (final rating in data.rows('ratings'))
-            PaperCard(
+            SurfaceCard(
               child: Text(
                 '${data.property(rating['property_id'])} · ${rating['score']} / 5 · ${rating['responses']} responses',
               ),
@@ -1492,13 +1536,39 @@ class _AppShellState extends State<AppShell> {
         'A little about you.',
         'Your details, documents and preferences.',
       ),
-      PaperCard(
+      if (data.activeStay case final stay?) ...[
+        SurfaceCard(
+          color: Palette.limeTint,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Eyebrow('Your stay'),
+              const SizedBox(height: 8),
+              Text(
+                '${data.find('properties', stay['property_id'])?['name'] ?? 'Your hostel'}',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Room ${data.find('beds', stay['bed_id'])?['room'] ?? '—'} · Bed ${data.find('beds', stay['bed_id'])?['label'] ?? '—'}',
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Checked in ${dateLabel(stay['started_at'])}',
+                style: const TextStyle(color: Palette.muted),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+      ],
+      SurfaceCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             CircleAvatar(
               radius: 30,
-              backgroundColor: Palette.blush,
+              backgroundColor: Palette.limeTint,
               foregroundColor: Palette.ink,
               child: Text(
                 '${profile['full_name'] ?? 'F'}'.substring(0, 1),
@@ -1521,7 +1591,7 @@ class _AppShellState extends State<AppShell> {
         ),
       ),
       const SizedBox(height: 20),
-      PaperCard(
+      SurfaceCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1529,7 +1599,7 @@ class _AppShellState extends State<AppShell> {
               children: [
                 Expanded(
                   child: Text(
-                    'IDENTITY DOCUMENTS',
+                    'Identity documents',
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
@@ -1551,7 +1621,7 @@ class _AppShellState extends State<AppShell> {
         ),
       ),
       const SizedBox(height: 20),
-      PaperCard(
+      SurfaceCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -1631,12 +1701,12 @@ class _AppShellState extends State<AppShell> {
         'Keep the house in order.',
         'Account access and operating controls.',
       ),
-      PaperCard(
+      SurfaceCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'STAFF & ACCESS',
+              'Staff & access',
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 16),
@@ -1683,7 +1753,7 @@ class _AppShellState extends State<AppShell> {
               ),
               const SizedBox(height: 20),
               Text(
-                'PRIVATE STORAGE',
+                'Private storage',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               Text(
@@ -2290,7 +2360,7 @@ class _AppShellState extends State<AppShell> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Palette.card,
+      backgroundColor: Palette.surface,
       constraints: const BoxConstraints(maxWidth: 760),
       builder: (context) => DraggableScrollableSheet(
         expand: false,
@@ -2830,7 +2900,7 @@ class _AppShellState extends State<AppShell> {
           actions.add(
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: PaperCard(
+              child: SurfaceCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -3068,14 +3138,14 @@ class _AppShellState extends State<AppShell> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Palette.card,
+      backgroundColor: Palette.surface,
       builder: (context) => SizedBox(
         height: MediaQuery.sizeOf(context).height * .65,
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
             Text(
-              'YOUR UPDATES',
+              'Your updates',
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 16),
@@ -3089,7 +3159,7 @@ class _AppShellState extends State<AppShell> {
                   '${n['body']}\n${dateLabel(n['created_at'], time: true)}',
                 ),
                 trailing: n['read_at'] == null
-                    ? const Icon(Icons.circle, size: 9, color: Palette.pink)
+                    ? const Icon(Icons.circle, size: 9, color: Palette.green)
                     : null,
                 onTap: () async {
                   await store.command('notification.read', {'id': n['id']});
@@ -3146,7 +3216,7 @@ class _ReportsViewState extends State<ReportsView> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Text(
-        'A CLEARER PICTURE',
+        'A clearer picture',
         style: Theme.of(context).textTheme.headlineLarge,
       ),
       const SizedBox(height: 8),
@@ -3191,7 +3261,7 @@ class _ReportsViewState extends State<ReportsView> {
         future: report,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return PaperCard(child: Text(readableError(snapshot.error!)));
+            return SurfaceCard(child: Text(readableError(snapshot.error!)));
           }
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
@@ -3238,7 +3308,7 @@ class _ReportsViewState extends State<ReportsView> {
               for (final r in rows)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 20),
-                  child: PaperCard(
+                  child: SurfaceCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -3301,7 +3371,7 @@ class _ReportsViewState extends State<ReportsView> {
                       for (final m in activityData['months'] ?? [])
                         Padding(
                           padding: const EdgeInsets.only(bottom: 12),
-                          child: PaperCard(
+                          child: SurfaceCard(
                             child: Text(
                               '${m['property']} · ${m['month']}\nMaintenance opened: ${m['maintenance_opened']} · Tasks completed late: ${m['tasks_completed_late']} · Tasks still missed: ${m['tasks_missed']}',
                             ),

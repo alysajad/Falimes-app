@@ -38,14 +38,19 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Hello, Ava.'), findsOneWidget);
+    expect(find.text('Hey, Ava!'), findsOneWidget);
+    await tester.ensureVisible(find.text('View my stay'));
+    await tester.tap(find.text('View my stay'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your stay'), findsOneWidget);
+    expect(find.text('Room 101 · Bed A'), findsOneWidget);
     await tester.tap(find.text('Payments').last);
     await tester.pumpAndSettle();
-    expect(find.text('YOUR RENT, AT A GLANCE.'), findsOneWidget);
+    expect(find.text('Your rent, at a glance.'), findsOneWidget);
     expect(find.text('Send payment details'), findsOneWidget);
     await tester.tap(find.text('Services').last);
     await tester.pumpAndSettle();
-    expect(find.text('EVERYDAY LIVING'), findsOneWidget);
+    expect(find.text('Everyday living'), findsOneWidget);
     expect(tester.takeException(), isNull);
     store.dispose();
   });
@@ -135,7 +140,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('THE APPROVAL DESK'), findsOneWidget);
+    expect(find.text('Approval desk'), findsOneWidget);
     expect(find.text('Salaries'), findsNothing);
     expect(tester.takeException(), isNull);
     store.dispose();

@@ -56,7 +56,7 @@ lib/
   theme/               tokens, typography, ThemeExtension, component styles
   shared/              validated value types, widgets, errors, pagination
   features/            auth, admission, stays, payments, operations, services, reports
-assets/                fonts + licenses, original illustrations, paper texture
+assets/                fonts + licenses, original 3D illustrations
 supabase/
   migrations/          schema, constraints, grants, policies, functions, seed fixtures
   functions/           privileged integrations and delivery workers
@@ -68,11 +68,11 @@ Implement feature-local screens/controllers with shared data services for reused
 
 ### Theme and assets (REQ-23)
 
-Implement the PRD palette and typography as semantic tokens: background, surface, text, muted text, primary, primary label, secondary, divider, focus, success, warning, pending and error. Use `ThemeExtension` for folder layers, paper texture, and custom status components. Avoid per-screen hard-coded color variants.
+Implement the PRD palette and typography as semantic tokens: background, surface, text, muted text, primary, primary label, secondary, divider, focus, success, warning, pending and error. Use the shared `Palette`, `FreshBackdrop`, `SurfaceCard`, `FeatureIcon` and `StatusBadge` components. Avoid per-screen hard-coded color variants.
 
-Bundle Fraunces Black Italic for the wordmark, Barlow Condensed ExtraBold for headings, and the required DM Sans weights for UI text. Keep licenses with fonts. Do not fetch fonts or decoration from external URLs at runtime. Original hostel illustrations may be bundled SVG/vector assets; the supplied reference remains documentation-only.
+Bundle Nunito for the rounded wordmark, headings and UI text, with DM Sans available for data typography. Keep licenses with fonts. Do not fetch fonts or decoration from external URLs at runtime. Original generated hostel and house-buddy illustrations are bundled PNG assets; the supplied reference remains documentation-only.
 
-Build `FolderTabs`, `PaperCard`, `MoneySummary`, `StatusBadge`, `ApprovalPanel`, `PrivateImageField`, `Timeline`, `SlotPicker`, and `AdaptiveDataTable`. Components expose semantics, loading/error states, focus and disabled states. Use real tab buttons/semantics under the custom folder outline. The decorative wordmark gets one readable accessibility label.
+Use `SurfaceCard`, `FeatureIcon`, `FalimeesArt`, `MoneySummary`, `StatusBadge`, `ApprovalPanel`, `PrivateImageField`, `Timeline`, `SlotPicker`, and `AdaptiveDataTable`. Components expose semantics, loading/error states, focus and disabled states. Use ordinary accessible navigation controls under the floating resident bar. The decorative wordmark gets one readable accessibility label.
 
 At widths below 600, use a single content column. Between 600–1023, use wider cards/two columns only where reading order remains clear. Staff sidebar starts at 1024. Text scaling can force layouts back to a single column; never require fixed-height text containers. Resident bottom navigation remains labelled and visible across tab destinations.
 
@@ -264,7 +264,7 @@ Restore drill: create an isolated target → restore schema/configuration/data/A
 | SQL unit/integration | Constraints, concurrent allocation, financial conservation, anniversary/leap-year billing, refund bounds, idempotent retries |
 | RLS and storage | Resident A/B, manager assigned/unassigned/removed, admin aal1/aal2, disabled users, applicant/former-resident states, direct URL/API and report attacks |
 | Edge Functions | Scope/role validation despite service role, malformed file uploads, quota races, secret-safe errors, replay handling |
-| Flutter unit/widget | Money/date formatting, role-aware routing, disabled controls, folder semantics, all error/empty states, text scaling |
+| Flutter unit/widget | Money/date formatting, role-aware routing, disabled controls, navigation semantics, all error/empty states, text scaling |
 | End-to-end | PRD AT-01 through AT-24 on Android, iOS, desktop and narrow staff web |
 | Design review | Home, Payments, laundry, complaint detail, manager Dashboard, admin payment approval; supplied style with original content |
 | Operations | Email throttling, FCM failure, paused/exhausted service behavior, full restore, deletion-after-restore, last-admin/MFA recovery |

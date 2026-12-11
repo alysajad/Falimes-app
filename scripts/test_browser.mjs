@@ -31,7 +31,7 @@ async function enter(page,label,value) {
 }
 try{
  const resident=await open('resident',390,844);
- await resident.getByText('Hello, Ava.',{exact:true}).waitFor();
+ await resident.getByText('Hey, Ava!',{exact:true}).waitFor();
  await resident.screenshot({path:'artifacts/screenshots/resident-home.png'});
  await resident.getByRole('tab',{name:'Payments',exact:true}).click();
  await resident.getByRole('button',{name:'Send payment details',exact:true}).click();
@@ -47,7 +47,7 @@ try{
  assert.match(await resident.locator('body').ariaSnapshot(),/DEMO123456789/);
  await resident.screenshot({path:'artifacts/screenshots/resident-payments.png'});
  await resident.getByRole('tab',{name:'Services',exact:true}).click();
- await resident.getByText('EVERYDAY LIVING',{exact:true}).waitFor();
+ await resident.getByText('Everyday living',{exact:true}).waitFor();
  await resident.screenshot({path:'artifacts/screenshots/resident-services.png'});
  await resident.getByRole('button',{name:/Complaints & support Tell/}).click();
  await resident.getByRole('button',{name:'New ticket',exact:true}).click();
@@ -60,7 +60,7 @@ try{
  console.log('PASS mobile navigation, payment submission and complaint creation');
  await resident.getByRole('tab',{name:'Services',exact:true}).click();
  await resident.getByRole('button',{name:/Laundry A fresh/}).click();
- await resident.getByText('BOOK YOUR WASH.',{exact:true}).waitFor();
+ await resident.getByText('Book your wash.',{exact:true}).waitFor();
  await resident.getByRole('button',{name:'Tomorrow',exact:true}).click();
  await resident.getByRole('button',{name:'10:00 AM, Booked',exact:true}).click();
  await resident.getByRole('button',{name:'Choose another hour',exact:true}).waitFor();
@@ -86,14 +86,14 @@ try{
  console.log('PASS two-day laundry clock, occupied-hour privacy, booking and cancellation');
 
  const manager=await open('manager',1440,1000);
- await manager.getByText('THE APPROVAL DESK',{exact:true}).waitFor();
+ await manager.getByText('Approval desk',{exact:true}).waitFor();
  await manager.screenshot({path:'artifacts/screenshots/manager-dashboard.png'});
  await manager.getByRole('button',{name:'Finance',exact:true}).click();
  await manager.waitForTimeout(300);
  assert.doesNotMatch(await manager.locator('body').ariaSnapshot(),/Salaries/);
  console.log('PASS manager dashboard and finance visibility');
  const admin=await open('admin',1440,1000);
- await admin.getByText('THE APPROVAL DESK',{exact:true}).waitFor();
+ await admin.getByText('Approval desk',{exact:true}).waitFor();
  await admin.screenshot({path:'artifacts/screenshots/admin-dashboard.png'});
  await admin.getByRole('button',{name:'Finance',exact:true}).click();
  await admin.waitForTimeout(300);

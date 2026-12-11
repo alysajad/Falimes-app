@@ -63,7 +63,7 @@ class _LaundryBookingState extends State<LaundryBooking> {
           )
           .toList();
       if (machines.isEmpty) {
-        return const PaperCard(
+        return const SurfaceCard(
           child: Text(
             'No washers are available yet. Your hostel manager can add one.',
           ),
@@ -261,7 +261,7 @@ class _LaundryBookingState extends State<LaundryBooking> {
             }),
           ),
           const SizedBox(height: 16),
-          PaperCard(
+          SurfaceCard(
             padding: const EdgeInsets.all(18),
             child: Column(
               children: [
@@ -315,7 +315,7 @@ class _LaundryBookingState extends State<LaundryBooking> {
                           children: [
                             _ClockLegend('Available', Palette.forest),
                             _ClockLegend('Booked', Palette.muted),
-                            _ClockLegend('Yours', Palette.darkPink),
+                            _ClockLegend('Yours', Palette.deepGreen),
                           ],
                         ),
                       ],
@@ -361,7 +361,7 @@ class _LaundryBookingState extends State<LaundryBooking> {
                       .firstOrNull;
                   return Padding(
                     padding: const EdgeInsets.only(top: 10),
-                    child: PaperCard(
+                    child: SurfaceCard(
                       padding: const EdgeInsets.all(14),
                       child: Row(
                         children: [
@@ -487,7 +487,7 @@ class LaundryClock extends StatelessWidget {
                             final status = state(s);
                             final chosen = s['id'] == selectedId;
                             final color = status == 'Yours'
-                                ? Palette.darkPink
+                                ? Palette.deepGreen
                                 : status == 'Available'
                                 ? Palette.forest
                                 : Palette.muted;
@@ -505,12 +505,12 @@ class LaundryClock extends StatelessWidget {
                                   backgroundColor: chosen
                                       ? Palette.forest
                                       : status == 'Yours'
-                                      ? Palette.blush
+                                      ? Palette.limeTint
                                       : status == 'Available'
                                       ? const Color(0xFFE7EFE5)
-                                      : Palette.paper,
+                                      : Palette.background,
                                   foregroundColor: chosen
-                                      ? Palette.card
+                                      ? Palette.surface
                                       : color,
                                   shape: const CircleBorder(),
                                   side: chosen || status == 'Yours'
@@ -538,7 +538,7 @@ class LaundryClock extends StatelessWidget {
                 child: Container(
                   width: size * .43,
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  color: Palette.card,
+                  color: Palette.surface,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [

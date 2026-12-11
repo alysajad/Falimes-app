@@ -15,14 +15,14 @@ This document describes user journeys and state transitions for implementation. 
 | Destination | Screens / routes | Primary actions |
 |---|---|---|
 | Entry | Welcome → accept invite → password/verification → admission | Accept invitation, verify email, complete profile |
-| Home | Hostel header → My stay / Rent / Requests folder tabs → announcements | Request accommodation, view room/bed, open a pending request |
+| Home | Greeting → room/dues/request summaries → stay card → service shortcuts → announcements | Request accommodation, view room/bed, open a pending request |
 | Payments | Balance → charges/deposits → payment form → submission/receipt detail | Send payment details, correct requested information, view history |
 | Services | Laundry, complaints/support, leave, ratings, guest history, FAQs | Reserve slot, raise ticket, request leave, rate cleanliness |
 | Me | Profile, guardian/emergency contacts, ID status, fingerprint status, settings | Update allowed fields, upload documents, request deletion, sign out |
 
 Before check-in, Home shows admission progress and booking status. Payments can show admin-created admission/deposit charges, but active-resident services remain unavailable. After check-out, the resident sees a former-resident state with own history, outstanding dues, support and deletion access.
 
-Keep the resident bottom navigation at Home / Payments / Services / Me. Use a compact brand/illustration header and folder tabs on Home. Use clean Card surfaces for form fields and financial details. Preserve amounts, dates, labels and reading order when text scales.
+Keep the resident bottom navigation at Home / Payments / Services / Me. Use a friendly greeting, original hostel illustrations, actionable summaries and a forest stay card on Home. Use rounded white surfaces for form fields and financial details. Preserve amounts, dates, labels and reading order when text scales.
 
 ### Staff web
 
@@ -374,7 +374,7 @@ In-app results after restoration must not invent lost payment confirmations. Sta
 
 Review six representative screens with synthetic hostel data:
 
-1. Resident Home with folder tabs and one important pending action.
+1. Resident Home with actionable summaries, stay card, shortcuts and open requests.
 2. Payments with partial dues and awaiting-admin status.
 3. Laundry with available/reserved/maintenance slots.
 4. Complaint detail with replies and reopening.

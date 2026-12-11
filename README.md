@@ -1,6 +1,6 @@
 # Falimees
 
-Flutter resident app and responsive staff portal backed by Supabase Postgres, Auth, private Storage and Edge Functions. Firebase is used only for optional mobile push. Warm paper, pink and forest green, bundled fonts and original hostel artwork follow the approved design direction.
+Flutter resident app and responsive staff portal backed by Supabase Postgres, Auth, private Storage and Edge Functions. Firebase is used only for optional mobile push. The revised UI uses lime/mint backgrounds, rounded Nunito typography, forest feature cards and original 3D hostel artwork. See [the design notes](docs/DESIGN.md).
 
 **Status:** implemented V1 workspace with a working isolated demo and local verification. Production database deployment, email delivery, Firebase/APNs setup, release signing and client acceptance remain deployment tasks. Demo success does not establish live integration readiness.
 

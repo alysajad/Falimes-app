@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-<rect width="512" height="512" rx="110" fill="#F4EEDD"/>
-<circle cx="382" cy="128" r="36" fill="#EC4D89"/>
-<path d="M104 239L256 113L408 239" fill="none" stroke="#356447" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M131 223V397H381V223L256 121Z" fill="#FBF7EE" stroke="#356447" stroke-width="16" stroke-linejoin="round"/>
-<path d="M226 397V320C226 279 286 279 286 320V397" fill="#EC4D89" stroke="#356447" stroke-width="12"/>
-<g fill="#EBC8CC" stroke="#356447" stroke-width="11"><rect x="175" y="219" width="39" height="47"/><rect x="298" y="219" width="39" height="47"/></g>
-<path d="M103 401H409" stroke="#356447" stroke-width="14" stroke-linecap="round"/>
+<defs><linearGradient id="bg" x2=".8" y2="1"><stop stop-color="#DDEFAD"/><stop offset="1" stop-color="#68C332"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<path d="M116 245L256 126L396 245V370Q396 408 358 408H154Q116 408 116 370Z" fill="#307516"/>
+<path d="M116 229L256 110L396 229V354Q396 392 358 392H154Q116 392 116 354Z" fill="#FCFFF9"/>
+<path d="M99 235L256 102L413 235" fill="none" stroke="#193B18" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M218 392V308Q218 270 256 270Q294 270 294 308V392Z" fill="#68C332"/>
+<rect x="155" y="236" width="42" height="48" rx="14" fill="#DDF0BA"/><rect x="315" y="236" width="42" height="48" rx="14" fill="#DDF0BA"/>
+<circle cx="276" cy="335" r="6" fill="#193B18"/>
+<path d="M340 117Q334 65 387 69Q390 115 340 117Z" fill="#307516"/>
 </svg>
