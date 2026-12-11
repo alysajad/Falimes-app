@@ -11,10 +11,12 @@ class PropertyHero extends StatelessWidget {
     required this.description,
     required this.actionLabel,
     required this.onAction,
+    required this.summaryActions,
     this.onCompleteProfile,
   });
   final String name, subtitle, description, actionLabel;
   final VoidCallback onAction;
+  final Widget summaryActions;
   final VoidCallback? onCompleteProfile;
   static const textColor = Color(0xFF202020);
 
@@ -75,27 +77,50 @@ class PropertyHero extends StatelessWidget {
               wide ? 24 : 12,
               28,
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Column(
               children: [
-                Expanded(
-                  flex: 6,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 40),
-                    child: details,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  flex: 5,
-                  child: Transform.translate(
-                    offset: const Offset(0, -64),
-                    child: FalimeesArt(
-                      height: wide ? 210 : 128,
-                      alignment: Alignment.topCenter,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 6,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 40),
+                        child: details,
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 5,
+                      child: Column(
+                        children: [
+                          SizedBox(
+                            height: wide ? 160 : 128,
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Positioned(
+                                  top: -64,
+                                  left: 0,
+                                  right: 0,
+                                  child: FalimeesArt(
+                                    height: wide ? 210 : 128,
+                                    alignment: Alignment.topCenter,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (wide) ...[
+                            const SizedBox(height: 8),
+                            summaryActions,
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
+                if (!wide) ...[const SizedBox(height: 12), summaryActions],
               ],
             ),
           ),

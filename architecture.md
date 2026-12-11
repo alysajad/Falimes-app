@@ -72,7 +72,7 @@ Implement the PRD palette and typography as semantic tokens: background, surface
 
 Bundle Nunito for the rounded wordmark, headings and UI text, with DM Sans available for data typography. Keep licenses with fonts. Do not fetch fonts or decoration from external URLs at runtime. Original generated hostel and house-buddy illustrations are bundled PNG assets; the supplied reference remains documentation-only.
 
-Use `SurfaceCard`, `FeatureIcon`, `FalimeesArt`, `MoneySummary`, `StatusBadge`, `ApprovalPanel`, `PrivateImageField`, `Timeline`, `SlotPicker`, and `AdaptiveDataTable`. Components expose semantics, loading/error states, focus and disabled states. Use ordinary accessible navigation controls under the floating resident bar. The decorative wordmark gets one readable accessibility label.
+Use `GreetingMascot`, `PropertyHero`, `SurfaceCard`, `FeatureIcon`, `FalimeesArt`, `MoneySummary`, `StatusBadge`, `ApprovalPanel`, `PrivateImageField`, `Timeline`, `SlotPicker`, and `AdaptiveDataTable`. Components expose semantics, loading/error states, focus and disabled states. Use ordinary accessible navigation controls under the floating resident bar. The decorative wordmark gets one readable accessibility label.
 
 At widths below 600, use a single content column. Between 600–1023, use wider cards/two columns only where reading order remains clear. Staff sidebar starts at 1024. Text scaling can force layouts back to a single column; never require fixed-height text containers. Resident bottom navigation remains labelled and visible across tab destinations.
 

@@ -5,7 +5,7 @@ Local verification on 11 December 2026, Flutter 3.47.7 / Dart 3.13.5, Linux, Nod
 | Check | Result |
 | --- | --- |
 | `flutter analyze` | Passed, no issues |
-| `flutter test` | 7 tests passed: exact paise parsing, CSV formula escaping, resident navigation, IST laundry-window boundaries, clock booking/privacy at 320 px, manager dashboard, narrow sign-in |
+| `flutter test` | 8 tests passed: exact paise parsing, CSV formula escaping, resident navigation/embedded dues, mascot waving/hopping and reduced motion, IST laundry-window boundaries, clock booking/privacy at 320 px, manager dashboard, narrow sign-in |
 | `npm run test:db` | 44 PostgreSQL checks passed using PGlite and mocked Auth claims |
 | Deno check for `api` and `jobs` | Passed |
 | `flutter build web --release --no-wasm-dry-run --dart-define-from-file=config/local.json` | Passed |
@@ -22,3 +22,5 @@ Laundry revision: only today and tomorrow in hostel time, with a washer selector
 Visual revision: replaced the paper/pink direction with the lime/mint theme, bundled Nunito, original 3D hostel/house-buddy artwork, rounded surfaces and floating resident navigation. Static analysis and all 7 Flutter tests passed, including the new stay-summary shortcut assertion. The browser suite passed resident payment/support/laundry flows and manager/admin visibility. A final-build smoke check also passed the stay shortcut and payments screen. Reviewed phone layouts at 320 and 390 px and desktop screenshots. Web release and Android debug builds passed; the redesigned APK was installed successfully over USB. This revision did not change the database, Edge Functions or production deployment; their earlier validation results above were not rerun for cosmetic changes.
 
 Updated visual examples: [home](screenshots/resident-home.png), [login](screenshots/login-desktop.png), [services](screenshots/resident-services.png), [payments](screenshots/resident-payments.png), [profile/stay](screenshots/resident-profile.png), [manager](screenshots/manager-dashboard.png). Client visual approval and full assistive-technology acceptance remain outstanding.
+
+Mascot and property-summary revision: static analysis and all 8 Flutter tests passed, including wave/hop movement, reduced-motion handling and the embedded Due shortcut. The mascot test additionally verified tap-to-replay. Browser checks passed at 320/390/880 px for Due/Requests navigation and removal of the duplicate Room summary. Four captured replay frames differed, and the browser reduced-motion preference exposed the static mascot. Web release and Android debug builds passed. The room/bed information remains in the stay details; backend behavior was not changed.

@@ -5,6 +5,7 @@ import 'package:falimees/data/models.dart';
 import 'package:falimees/features/shell.dart';
 import 'package:falimees/features/laundry.dart';
 import 'package:falimees/features/auth_screen.dart';
+import 'package:falimees/features/greeting_mascot.dart';
 import 'package:falimees/theme/falimees_theme.dart';
 import 'package:falimees/shared/csv_export.dart';
 
@@ -39,6 +40,13 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Hey, Ava!'), findsOneWidget);
+    expect(find.text('Room'), findsNothing);
+    await tester.ensureVisible(find.text('Due'));
+    await tester.tap(find.text('Due'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your rent, at a glance.'), findsOneWidget);
+    await tester.tap(find.text('Home').last);
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('View my stay'));
     await tester.tap(find.text('View my stay'));
     await tester.pumpAndSettle();
@@ -54,6 +62,40 @@ void main() {
     expect(tester.takeException(), isNull);
     store.dispose();
   });
+  testWidgets('mascot waves and hops, and respects reduced motion', (
+    tester,
+  ) async {
+    Widget scene(bool reduced) => MaterialApp(
+      theme: falimeesTheme(),
+      home: MediaQuery(
+        data: MediaQueryData(disableAnimations: reduced),
+        child: const Scaffold(body: GreetingMascot()),
+      ),
+    );
+    await tester.pumpWidget(scene(false));
+    await tester.pump(const Duration(milliseconds: 450));
+    Transform hop() =>
+        tester.widget<Transform>(find.byKey(const ValueKey('mascot-hop')));
+    Transform wave() =>
+        tester.widget<Transform>(find.byKey(const ValueKey('mascot-wave')));
+    expect(hop().transform.getTranslation().y, lessThan(0));
+    expect(wave().transform.storage[1], isNot(closeTo(0, .001)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(GreetingMascot));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(hop().transform.getTranslation().y, lessThan(0));
+    await tester.pumpWidget(scene(true));
+    await tester.pumpAndSettle();
+    expect(hop().transform.getTranslation().y, 0);
+    expect(wave().transform.storage[1], 0);
+    await tester.pump(const Duration(seconds: 10));
+    expect(hop().transform.getTranslation().y, 0);
+    expect(tester.binding.transientCallbackCount, 0);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(tester.takeException(), isNull);
+  });
+
   test('laundry booking window ends at tomorrow midnight in hostel time', () {
     final now = DateTime.parse('2026-12-11T18:00:00Z');
     expect(

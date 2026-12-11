@@ -289,10 +289,10 @@ Status is communicated with readable labels as well as color. Primary buttons us
 - Bundle licensed **Nunito** for the rounded wordmark, headings, navigation and body. DM Sans remains available for data-specific typography. No runtime font downloads.
 - Sentence-case headings: 32 px screen, 26 px feature, 20 px section; body 14–16 px. Wordmark 28–40 px, with constrained scaling in tight layouts.
 - Surfaces use 24–28 px corners, inputs/buttons 18 px, soft shadows and generous spacing. Mobile gutters 20 px; desktop 32 px.
-- Resident home has three actionable summaries (room, amount due, open requests), a white stay panel at the top with a curved upper edge, dark text and original hostel artwork on the right, four service shortcuts and open requests; notices and FAQs are available under Rules. Values come from existing app data.
+- Resident home has a compact greeting with an animated house buddy, a curved white stay panel with dark details and hostel artwork, two actionable summaries (amount due and open requests) inside that panel, four service shortcuts and open requests; notices and FAQs are available under Rules. Values come from existing app data.
 - Floating resident navigation retains Home, Payments, Services and Me. Staff retains role-specific sidebar/drawer navigation.
 - Controls must support keyboard access and readable semantics. Validate large text and assistive technology before client acceptance; decorative imagery is excluded from semantics.
-- Keep animation limited to interaction feedback; no continuous decorative animation or paper texture.
+- The mascot plays a short waving/hopping greeting on entry, on tap, and after six-second rests. Disable motion for reduced-motion users and pause it when the app is backgrounded or its ticker is disabled. No paper texture.
 
 ### 6.4 Navigation and representative screens
 

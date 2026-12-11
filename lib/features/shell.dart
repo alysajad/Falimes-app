@@ -9,6 +9,7 @@ import '../theme/falimees_theme.dart';
 import 'forms.dart';
 import 'laundry.dart';
 import 'property_hero.dart';
+import 'greeting_mascot.dart';
 import '../shared/csv_export.dart';
 
 const serviceInfo = <String, (String, IconData, String)>{
@@ -590,7 +591,7 @@ class _AppShellState extends State<AppShell> {
                 ],
               ),
             ),
-            const FalimeesArt(mascot: true, height: 72, width: 72),
+            const GreetingMascot(),
           ],
         ),
         const SizedBox(height: 8),
@@ -605,43 +606,30 @@ class _AppShellState extends State<AppShell> {
           actionLabel: stay != null ? 'View my stay' : 'Request a bed',
           onAction: stay != null ? () => go('Me') : requestBooking,
           onCompleteProfile: stay == null ? () => go('Me') : null,
+          summaryActions: Row(
+            children: [
+              Expanded(
+                child: homeStat(
+                  'Due',
+                  money(data.due),
+                  Icons.account_balance_wallet_rounded,
+                  Palette.peach,
+                  () => go('Payments'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: homeStat(
+                  'Requests',
+                  '${requests.length}',
+                  Icons.chat_bubble_rounded,
+                  Palette.blue,
+                  () => go('ticket'),
+                ),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 16),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: homeStat(
-                'Room',
-                '${bed?['room'] ?? '—'}',
-                Icons.bed_rounded,
-                Palette.lavender,
-                () => go('Me'),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: homeStat(
-                'Due',
-                money(data.due),
-                Icons.account_balance_wallet_rounded,
-                Palette.peach,
-                () => go('Payments'),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: homeStat(
-                'Requests',
-                '${requests.length}',
-                Icons.chat_bubble_rounded,
-                Palette.blue,
-                () => go('ticket'),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 20),
         if (stay == null) ...[
           for (final booking in data.rows('bookings'))
             Padding(
@@ -770,37 +758,57 @@ class _AppShellState extends State<AppShell> {
     IconData icon,
     Color tint,
     VoidCallback tap,
-  ) => Material(
-    color: Colors.transparent,
-    borderRadius: BorderRadius.circular(26),
-    child: InkWell(
-      onTap: tap,
-      borderRadius: BorderRadius.circular(26),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-        child: Column(
-          children: [
-            FeatureIcon(icon, tint: tint, size: 64),
-            const SizedBox(height: 12),
-            Text(
-              title,
-              style: const TextStyle(color: Palette.muted, fontSize: 14),
+  ) => LayoutBuilder(
+    builder: (context, constraints) {
+      final horizontal =
+          constraints.maxWidth >= 150 &&
+          MediaQuery.textScalerOf(context).scale(14) <= 18;
+      final text = Column(
+        crossAxisAlignment: horizontal
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.center,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(color: Palette.muted, fontSize: 14),
+          ),
+          const SizedBox(height: 3),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
             ),
-            const SizedBox(height: 3),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-          ],
+          ),
+        ],
+      );
+      return Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(22),
+        child: InkWell(
+          onTap: tap,
+          borderRadius: BorderRadius.circular(22),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            child: horizontal
+                ? Row(
+                    children: [
+                      FeatureIcon(icon, tint: tint, size: 64),
+                      const SizedBox(width: 8),
+                      Expanded(child: text),
+                    ],
+                  )
+                : Column(
+                    children: [
+                      FeatureIcon(icon, tint: tint, size: 64),
+                      const SizedBox(height: 8),
+                      text,
+                    ],
+                  ),
+          ),
         ),
-      ),
-    ),
+      );
+    },
   );
 
   Widget rowTile(

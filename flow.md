@@ -15,7 +15,7 @@ This document describes user journeys and state transitions for implementation. 
 | Destination | Screens / routes | Primary actions |
 |---|---|---|
 | Entry | Welcome → accept invite → password/verification → admission | Accept invitation, verify email, complete profile |
-| Home | Compact greeting → curved white stay card → room/dues/request summaries → service shortcuts → open requests | Request accommodation, view room/bed, open a pending request |
+| Home | Animated greeting → curved white stay card with Due / Requests shortcuts → service shortcuts → open requests | Request accommodation, view room/bed, open a pending request |
 | Payments | Balance → charges/deposits → payment form → submission/receipt detail | Send payment details, correct requested information, view history |
 | Services | Laundry, complaints/support, leave, ratings, guest history, FAQs | Reserve slot, raise ticket, request leave, rate cleanliness |
 | Me | Profile, guardian/emergency contacts, ID status, fingerprint status, settings | Update allowed fields, upload documents, request deletion, sign out |
