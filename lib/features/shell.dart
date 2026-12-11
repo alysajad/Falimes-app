@@ -738,26 +738,39 @@ class _AppShellState extends State<AppShell> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 3),
                   child: Material(
-                    color: Palette.surface,
+                    color: Colors.transparent,
                     borderRadius: BorderRadius.circular(24),
                     child: InkWell(
                       onTap: () => go(item.$1),
                       borderRadius: BorderRadius.circular(24),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
-                          vertical: 16,
+                          vertical: 10,
                           horizontal: 2,
                         ),
                         child: Column(
                           children: [
                             FeatureIcon(item.$3, tint: item.$4, size: 42),
-                            const SizedBox(height: 12),
-                            Text(
-                              item.$2,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 12,
-                              ),
+                            const SizedBox(height: 10),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    item.$2,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 2),
+                                const Icon(
+                                  Icons.chevron_right_rounded,
+                                  size: 14,
+                                  color: Palette.deepGreen,
+                                ),
+                              ],
                             ),
                           ],
                         ),
