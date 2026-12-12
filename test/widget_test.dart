@@ -704,11 +704,58 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Approval desk'), findsOneWidget);
+    expect(find.text('Needs attention'), findsOneWidget);
     expect(find.text('Salaries'), findsNothing);
     expect(tester.takeException(), isNull);
     store.dispose();
   });
+  testWidgets(
+    'manager mobile navigation keeps work and account tools reachable',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 740);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final store = FalimeesStore(null);
+      await store.enterDemo('manager');
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: falimeesTheme(),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              disableAnimations: true,
+              textScaler: const TextScaler.linear(1.4),
+            ),
+            child: child!,
+          ),
+          home: AppShell(store: store),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Needs attention'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Tasks'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cleaning & waste'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Evening waste collection'));
+      await tester.pumpAndSettle();
+      expect(find.text('Record details'), findsOneWidget);
+      expect(find.text('Mark completed'), findsOneWidget);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('More'));
+      await tester.pumpAndSettle();
+      expect(find.text('Finance'), findsOneWidget);
+      await tester.tap(find.text('Finance'));
+      await tester.pumpAndSettle();
+      expect(find.text('Payment desk'), findsOneWidget);
+      expect(find.text('Salaries'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      store.dispose();
+    },
+  );
   testWidgets('login at narrow width has an explicit demo boundary', (
     tester,
   ) async {

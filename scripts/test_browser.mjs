@@ -87,7 +87,7 @@ try{
  console.log('PASS two-day laundry clock, occupied-hour privacy, booking and cancellation');
 
  const manager=await open('manager',1440,1000);
- await manager.getByText('Approval desk',{exact:true}).waitFor();
+ await manager.getByText('Needs attention',{exact:true}).waitFor();
  await manager.screenshot({path:'artifacts/screenshots/manager-dashboard.png'});
  await manager.getByRole('button',{name:'Finance',exact:true}).click();
  await manager.waitForTimeout(300);

@@ -9,10 +9,12 @@ class ResidentNavigation extends StatelessWidget {
     super.key,
     required this.selectedIndex,
     required this.onSelected,
+    this.manager = false,
   });
 
   final int selectedIndex;
   final ValueChanged<int> onSelected;
+  final bool manager;
 
   @override
   Widget build(BuildContext context) => SafeArea(
@@ -51,24 +53,52 @@ class ResidentNavigation extends StatelessWidget {
                 selectedIndex: selectedIndex,
                 onDestinationSelected: onSelected,
                 destinations: [
-                  for (final item in const [
-                    ('Home', CupertinoIcons.house, CupertinoIcons.house_fill),
-                    (
-                      'Payments',
-                      CupertinoIcons.creditcard,
-                      CupertinoIcons.creditcard_fill,
-                    ),
-                    (
-                      'Services',
-                      CupertinoIcons.square_grid_2x2,
-                      CupertinoIcons.square_grid_2x2_fill,
-                    ),
-                    (
-                      'Me',
-                      CupertinoIcons.person_crop_circle,
-                      CupertinoIcons.person_crop_circle_fill,
-                    ),
-                  ])
+                  for (final item
+                      in manager
+                          ? const [
+                              (
+                                'Today',
+                                CupertinoIcons.house,
+                                CupertinoIcons.house_fill,
+                              ),
+                              (
+                                'Residents',
+                                CupertinoIcons.person_2,
+                                CupertinoIcons.person_2_fill,
+                              ),
+                              (
+                                'Tasks',
+                                CupertinoIcons.square_grid_2x2,
+                                CupertinoIcons.square_grid_2x2_fill,
+                              ),
+                              (
+                                'More',
+                                CupertinoIcons.ellipsis_circle,
+                                CupertinoIcons.ellipsis_circle_fill,
+                              ),
+                            ]
+                          : const [
+                              (
+                                'Home',
+                                CupertinoIcons.house,
+                                CupertinoIcons.house_fill,
+                              ),
+                              (
+                                'Payments',
+                                CupertinoIcons.creditcard,
+                                CupertinoIcons.creditcard_fill,
+                              ),
+                              (
+                                'Services',
+                                CupertinoIcons.square_grid_2x2,
+                                CupertinoIcons.square_grid_2x2_fill,
+                              ),
+                              (
+                                'Me',
+                                CupertinoIcons.person_crop_circle,
+                                CupertinoIcons.person_crop_circle_fill,
+                              ),
+                            ])
                     NavigationDestination(
                       icon: Icon(item.$2, size: 23, color: Palette.muted),
                       selectedIcon: Icon(
