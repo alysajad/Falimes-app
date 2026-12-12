@@ -123,8 +123,8 @@ class _ProfileEditorState extends State<ProfileEditor> {
         ? 'man'
         : 'neutral';
     final ids = [
-      recommendation,
-      ...profileAvatars.keys.where((id) => id != recommendation),
+      ...profileAvatars.keys.where((id) => id.startsWith(recommendation)),
+      ...profileAvatars.keys.where((id) => !id.startsWith(recommendation)),
     ];
     final choice = await showModalBottomSheet<String>(
       context: context,
@@ -132,67 +132,109 @@ class _ProfileEditorState extends State<ProfileEditor> {
       backgroundColor: Colors.white,
       showDragHandle: true,
       builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  'Your profile picture',
-                  style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Choose any avatar, or upload your own photo.',
-                  style: TextStyle(fontSize: 12, color: Palette.muted),
-                ),
-                const SizedBox(height: 18),
-                Row(
-                  children: [
-                    for (final id in ids)
-                      Expanded(
-                        child: Semantics(
-                          selected:
-                              avatar == id && photoId == null && photo == null,
-                          child: TextButton(
-                            onPressed: () => Navigator.pop(context, id),
-                            child: Column(
-                              children: [
-                                SizedBox(
-                                  height: 80,
-                                  child: Image.asset(
-                                    'assets/illustrations/avatars/$id.png',
-                                    fit: BoxFit.contain,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * .8,
+          ),
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'Your profile picture',
+                    style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Choose any avatar, or upload your own photo.',
+                    style: TextStyle(fontSize: 12, color: Palette.muted),
+                  ),
+                  const SizedBox(height: 18),
+                  LayoutBuilder(
+                    builder: (context, bounds) {
+                      final columns =
+                          MediaQuery.textScalerOf(context).scale(11) > 15
+                          ? 2
+                          : 3;
+                      final width =
+                          (bounds.maxWidth - (columns - 1) * 8) / columns;
+                      return Wrap(
+                        spacing: 8,
+                        runSpacing: 10,
+                        children: [
+                          for (final id in ids)
+                            SizedBox(
+                              width: width,
+                              child: Semantics(
+                                selected:
+                                    avatar == id &&
+                                    photoId == null &&
+                                    photo == null,
+                                child: TextButton(
+                                  style: TextButton.styleFrom(
+                                    padding: const EdgeInsets.all(6),
+                                    backgroundColor:
+                                        avatar == id &&
+                                            photoId == null &&
+                                            photo == null
+                                        ? Palette.mint
+                                        : Colors.transparent,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                      side: BorderSide(
+                                        color:
+                                            avatar == id &&
+                                                photoId == null &&
+                                                photo == null
+                                            ? Palette.deepGreen
+                                            : Colors.transparent,
+                                      ),
+                                    ),
+                                  ),
+                                  onPressed: () => Navigator.pop(context, id),
+                                  child: Column(
+                                    children: [
+                                      SizedBox(
+                                        height: 76,
+                                        child: Image.asset(
+                                          'assets/illustrations/avatars/$id.png',
+                                          fit: BoxFit.contain,
+                                          cacheWidth: 256,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        '${profileAvatars[id]} avatar',
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(fontSize: 11),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                Text(
-                                  '${profileAvatars[id]} avatar',
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(fontSize: 11),
-                                ),
-                              ],
+                              ),
                             ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                OutlinedButton.icon(
-                  onPressed: () => Navigator.pop(context, 'photo'),
-                  icon: const Icon(
-                    Icons.add_photo_alternate_outlined,
-                    size: 19,
+                        ],
+                      );
+                    },
                   ),
-                  label: const Text('Upload photo'),
-                ),
-                TextButton(
-                  onPressed: () => Navigator.pop(context, 'initials'),
-                  child: const Text('Use initials'),
-                ),
-              ],
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: () => Navigator.pop(context, 'photo'),
+                    icon: const Icon(
+                      Icons.add_photo_alternate_outlined,
+                      size: 19,
+                    ),
+                    label: const Text('Upload photo'),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pop(context, 'initials'),
+                    child: const Text('Use initials'),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

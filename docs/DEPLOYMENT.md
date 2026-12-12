@@ -77,6 +77,8 @@ References: [Supabase authorization](https://supabase.com/docs/guides/functions/
 
 ### Profile appearance update
 
+The expanded nine-avatar picker also requires `202612120010_more_profile_avatars.sql`, which extends both the profile constraint and the command's approved avatar IDs. Apply it after the appearance migration before enabling the new choices for live users.
+
 Apply `supabase/migrations/202612120009_profile_appearance.sql` and redeploy the `api` Edge Function before using live profile-photo uploads or the new profile editor. This change adds gender, avatar selection, private photo references and split emergency-contact fields. It validates international phone format on the server as well as the client, normalizes formatting, and preserves the verified-birth-date and guardian-review rules. Format checks do not confirm phone ownership or whether a number is allocated.
 
 Profile photos use the existing `private-media` bucket (150 KB cap), own-user upload authorization, and existing authorized media reads. Replaced photos are immediately unreadable and queued in `deletion_manifest` for the existing privacy worker. Abandoned photos expire after one day. Confirm the privacy worker runs and exercise Auth/Storage upload/read/replacement on staging. The migration is additive; old combined emergency contacts remain readable, and the editor asks for an explicit country code instead of guessing one.

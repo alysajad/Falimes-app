@@ -31,6 +31,12 @@ try{
   const p=(await db.query('select app_snapshot() d')).rows[0].d.profile;
   assert.equal(p.gender,'male');assert.equal(p.avatar_id,'man');assert.equal(p.phone,'+447700900123');assert.equal(p.emergency_phone,'+12025550123');
  });
+ await check('all six additional avatars can be saved',async()=>{
+  for(const avatar_id of ['woman_bun','woman_bob','man_curls','man_beard','neutral_crop','neutral_wrap']) {
+   await cmd('profile.update',{...profilePayload,avatar_id});
+   assert.equal((await db.query('select app_snapshot() d')).rows[0].d.profile.avatar_id,avatar_id);
+  }
+ });
  await denies('profile rejects local phone without country code',()=>cmd('profile.update',{...profilePayload,phone:'9876543210'}));
  await denies('profile rejects invalid emergency number',()=>cmd('profile.update',{...profilePayload,emergency_phone:'+0abc'}));
  await denies('profile validates optional guardian number when supplied',()=>cmd('profile.update',{...profilePayload,guardian_name:'Parent',guardian_phone:'123'}));

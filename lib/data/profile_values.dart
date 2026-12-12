@@ -1,4 +1,14 @@
-const profileAvatars = {'woman': 'Woman', 'man': 'Man', 'neutral': 'Neutral'};
+const profileAvatars = {
+  'woman': 'Woman',
+  'woman_bun': 'High bun',
+  'woman_bob': 'Short bob',
+  'man': 'Man',
+  'man_curls': 'Curly hair',
+  'man_beard': 'Beard',
+  'neutral': 'Neutral',
+  'neutral_crop': 'Pixie cut',
+  'neutral_wrap': 'Headwrap',
+};
 const profileGenders = {
   'female': 'Female',
   'male': 'Male',

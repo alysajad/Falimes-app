@@ -52,7 +52,8 @@ void main() {
       await tester.ensureVisible(find.text('Change picture'));
       await tester.tap(find.text('Change picture'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Neutral avatar'));
+      await tester.ensureVisible(find.text('Headwrap avatar'));
+      await tester.tap(find.text('Headwrap avatar'));
       await tester.pumpAndSettle();
       expect(store.snapshot!.profile['avatar_id'], 'woman');
       expect(store.snapshot!.profile['phone'], '+919000000000');

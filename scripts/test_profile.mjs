@@ -38,7 +38,7 @@ try {
    await page.getByRole('button',{name:'Change picture',exact:true}).click();
    await page.waitForTimeout(1000);
    await page.screenshot({path:'artifacts/screenshots/profile-avatar-picker.png'});
-   await page.getByRole('button',{name:'Neutral avatar',exact:true}).click();
+   await page.getByRole('button',{name:'Headwrap avatar',exact:true}).click();
    await page.getByRole('button',{name:'Save',exact:true}).click();
    await page.getByRole('button',{name:'Edit profile',exact:true}).waitFor();
    await page.getByRole('button',{name:'Edit profile',exact:true}).click();
