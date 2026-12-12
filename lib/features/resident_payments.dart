@@ -37,7 +37,7 @@ class ResidentPayments extends StatelessWidget {
             style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24),
+            padding: const EdgeInsets.symmetric(vertical: 12),
             child: Row(
               children: [
                 Expanded(
@@ -95,7 +95,7 @@ class ResidentPayments extends StatelessWidget {
               label: const Text('How payments work'),
             ),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 16),
           const Text('Charges & deposits', style: section),
           if (charges.isEmpty)
             const Padding(
@@ -106,7 +106,7 @@ class ResidentPayments extends StatelessWidget {
               ),
             ),
           for (final charge in charges) _charge(context, charge),
-          const SizedBox(height: 28),
+          const SizedBox(height: 16),
           const Text('Payment history', style: section),
           const SizedBox(height: 4),
           if (payments.isEmpty)
@@ -126,7 +126,7 @@ class ResidentPayments extends StatelessWidget {
   Widget _charge(BuildContext context, JsonRow charge) {
     final unpaid = integer(charge['balance']) > 0;
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 18),
+      padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: Palette.line)),
       ),
@@ -161,7 +161,7 @@ class ResidentPayments extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: 3),
           if (unpaid) Text('Due ${dateLabel(charge['due_on'])}', style: muted),
           Align(
             alignment: Alignment.centerLeft,
@@ -252,7 +252,7 @@ class ResidentPayments extends StatelessWidget {
         onTap: () => onOpenPayment(payment),
         borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 14),
+          padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
             children: [
               Expanded(
