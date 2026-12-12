@@ -272,7 +272,7 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
                     constraints: const BoxConstraints(maxWidth: 440),
                     child: LayoutBuilder(
                       builder: (context, bounds) => SizedBox(
-                        height: 116,
+                        height: 128,
                         child: NotificationListener<ScrollNotification>(
                           onNotification: previewScroll,
                           child: ScrollConfiguration(
@@ -340,8 +340,8 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
                                                   opacity: active ? 1 : .85,
                                                   duration: duration,
                                                   child: SizedBox(
-                                                    height: 48,
-                                                    width: 56,
+                                                    height: 56,
+                                                    width: 64,
                                                     child: ServiceArtwork(
                                                       id: choice.id,
                                                       cacheWidth: 192,
