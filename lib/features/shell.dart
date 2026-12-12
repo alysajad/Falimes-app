@@ -174,6 +174,7 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 1024 && staff;
+    final whiteServices = !staff && current == 'Services';
     final navigation = staff
         ? [
             'Dashboard',
@@ -242,10 +243,13 @@ class _AppShellState extends State<AppShell> {
     );
     return FreshBackdrop(
       child: Scaffold(
-        backgroundColor: Colors.transparent,
+        backgroundColor: whiteServices ? Colors.white : Colors.transparent,
         appBar: wide
             ? null
             : AppBar(
+                backgroundColor: whiteServices
+                    ? Colors.white
+                    : Colors.transparent,
                 title: const Wordmark(size: 28),
                 actions: [
                   IconButton(
@@ -286,7 +290,7 @@ class _AppShellState extends State<AppShell> {
                   children: [
                     if (store.demo)
                       Container(
-                        color: Palette.limeTint,
+                        color: whiteServices ? Colors.white : Palette.limeTint,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 4,
@@ -408,81 +412,100 @@ class _AppShellState extends State<AppShell> {
                                 ?currentChild,
                               ],
                             ),
-                        child: RefreshIndicator(
-                          key: ValueKey('${store.role}:$current'),
-                          onRefresh: store.refresh,
-                          child: SingleChildScrollView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: EdgeInsets.fromLTRB(
-                              wide ? 32 : 20,
-                              wide ? 20 : 16,
-                              wide ? 32 : 20,
-                              32,
-                            ),
-                            child: Align(
-                              alignment: Alignment.topCenter,
-                              child: ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  maxWidth: staff ? 1200 : 760,
-                                ),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    if (staff &&
-                                        data.rows('properties').isNotEmpty) ...[
-                                      Align(
-                                        alignment: Alignment.centerRight,
-                                        child: ConstrainedBox(
-                                          constraints: const BoxConstraints(
-                                            maxWidth: 280,
-                                          ),
-                                          child:
-                                              DropdownButtonFormField<String>(
-                                                initialValue:
-                                                    propertyFilter ?? '',
-                                                isExpanded: true,
-                                                decoration:
-                                                    const InputDecoration(
-                                                      labelText: 'Property',
-                                                      contentPadding:
-                                                          EdgeInsets.symmetric(
-                                                            horizontal: 14,
-                                                            vertical: 10,
+                        child: whiteServices
+                            ? KeyedSubtree(
+                                key: const ValueKey('full-screen-services'),
+                                child: services(),
+                              )
+                            : RefreshIndicator(
+                                key: ValueKey('${store.role}:$current'),
+                                onRefresh: store.refresh,
+                                child: SingleChildScrollView(
+                                  physics:
+                                      const AlwaysScrollableScrollPhysics(),
+                                  padding: EdgeInsets.fromLTRB(
+                                    wide ? 32 : 20,
+                                    wide ? 20 : 16,
+                                    wide ? 32 : 20,
+                                    32,
+                                  ),
+                                  child: Align(
+                                    alignment: Alignment.topCenter,
+                                    child: ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                        maxWidth: staff ? 1200 : 760,
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          if (staff &&
+                                              data
+                                                  .rows('properties')
+                                                  .isNotEmpty) ...[
+                                            Align(
+                                              alignment: Alignment.centerRight,
+                                              child: ConstrainedBox(
+                                                constraints:
+                                                    const BoxConstraints(
+                                                      maxWidth: 280,
+                                                    ),
+                                                child:
+                                                    DropdownButtonFormField<
+                                                      String
+                                                    >(
+                                                      initialValue:
+                                                          propertyFilter ?? '',
+                                                      isExpanded: true,
+                                                      decoration:
+                                                          const InputDecoration(
+                                                            labelText:
+                                                                'Property',
+                                                            contentPadding:
+                                                                EdgeInsets.symmetric(
+                                                                  horizontal:
+                                                                      14,
+                                                                  vertical: 10,
+                                                                ),
+                                                          ),
+                                                      items: [
+                                                        const DropdownMenuItem(
+                                                          value: '',
+                                                          child: Text(
+                                                            'All assigned properties',
+                                                          ),
+                                                        ),
+                                                        for (final p
+                                                            in data.rows(
+                                                              'properties',
+                                                            ))
+                                                          DropdownMenuItem(
+                                                            value: p['id'],
+                                                            child: Text(
+                                                              p['name'],
+                                                            ),
+                                                          ),
+                                                      ],
+                                                      onChanged: (v) =>
+                                                          setState(
+                                                            () =>
+                                                                propertyFilter =
+                                                                    v == ''
+                                                                    ? null
+                                                                    : v,
                                                           ),
                                                     ),
-                                                items: [
-                                                  const DropdownMenuItem(
-                                                    value: '',
-                                                    child: Text(
-                                                      'All assigned properties',
-                                                    ),
-                                                  ),
-                                                  for (final p in data.rows(
-                                                    'properties',
-                                                  ))
-                                                    DropdownMenuItem(
-                                                      value: p['id'],
-                                                      child: Text(p['name']),
-                                                    ),
-                                                ],
-                                                onChanged: (v) => setState(
-                                                  () => propertyFilter = v == ''
-                                                      ? null
-                                                      : v,
-                                                ),
                                               ),
-                                        ),
+                                            ),
+                                            const SizedBox(height: 24),
+                                          ],
+                                          buildPage(),
+                                        ],
                                       ),
-                                      const SizedBox(height: 24),
-                                    ],
-                                    buildPage(),
-                                  ],
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
-                        ),
                       ),
                     ),
                   ],
@@ -901,33 +924,17 @@ class _AppShellState extends State<AppShell> {
             'transfer',
           ];
     if (!staff) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Everyday living',
-            style: Theme.of(context).textTheme.headlineSmall
-                ?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            'Choose a service for your stay.',
-            style: TextStyle(color: Palette.muted, fontSize: 13),
-          ),
-          const SizedBox(height: 16),
-          ServicesCarousel(
-            items: [
-              for (final kind in kinds)
-                ServiceChoice(kind, serviceInfo[kind]!.$1, switch (kind) {
-                  'ticket' => CupertinoIcons.chat_bubble,
-                  'leave' => CupertinoIcons.arrow_right_square,
-                  'content' => CupertinoIcons.book,
-                  _ => serviceInfo[kind]!.$2,
-                }, serviceInfo[kind]!.$3),
-            ],
-            onOpen: go,
-          ),
+      return ServicesCarousel(
+        items: [
+          for (final kind in kinds)
+            ServiceChoice(
+              kind,
+              serviceInfo[kind]!.$1,
+              serviceInfo[kind]!.$2,
+              serviceInfo[kind]!.$3,
+            ),
         ],
+        onOpen: go,
       );
     }
     return Column(

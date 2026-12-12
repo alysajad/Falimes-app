@@ -61,6 +61,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/illustrations/
+    - assets/illustrations/services/
   fonts:
     - family: Nunito
       fonts:

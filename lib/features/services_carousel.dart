@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,7 +12,7 @@ class ServiceChoice {
   final IconData icon;
 }
 
-/// A focused service picker: swipe the stage or choose a smaller preview.
+/// An edge-to-edge service gallery with synchronized artwork and copy.
 class ServicesCarousel extends StatefulWidget {
   const ServicesCarousel({
     super.key,
@@ -25,14 +27,14 @@ class ServicesCarousel extends StatefulWidget {
 }
 
 class _ServicesCarouselState extends State<ServicesCarousel> {
-  final pages = PageController(viewportFraction: .82);
+  final pages = PageController();
   final thumbnails = ScrollController();
   final focus = FocusNode();
   int selected = 0;
   DateTime lastWheel = DateTime.fromMillisecondsSinceEpoch(0);
   bool get reduced => MediaQuery.disableAnimationsOf(context);
   Duration get duration =>
-      reduced ? Duration.zero : const Duration(milliseconds: 320);
+      reduced ? Duration.zero : const Duration(milliseconds: 420);
 
   void select(int index) {
     if (index < 0 || index >= widget.items.length || !pages.hasClients) return;
@@ -42,7 +44,7 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
       pages.animateToPage(
         index,
         duration: duration,
-        curve: Curves.easeOutCubic,
+        curve: Curves.easeInOutCubic,
       );
     }
   }
@@ -51,7 +53,7 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
     setState(() => selected = index);
     if (thumbnails.hasClients) {
       final target =
-          (index * 84 - (thumbnails.position.viewportDimension - 84) / 2).clamp(
+          (index * 80 - (thumbnails.position.viewportDimension - 80) / 2).clamp(
             0.0,
             thumbnails.position.maxScrollExtent,
           );
@@ -77,7 +79,7 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
     if (next < 0 || next >= widget.items.length) return;
     GestureBinding.instance.pointerSignalResolver.register(event, (_) {
       final now = DateTime.now();
-      if (now.difference(lastWheel).inMilliseconds < 340) return;
+      if (now.difference(lastWheel).inMilliseconds < 450) return;
       lastWheel = now;
       select(next);
     });
@@ -92,286 +94,307 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final item = widget.items[selected];
-    return Align(
-      alignment: Alignment.topCenter,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: .82),
-            borderRadius: BorderRadius.circular(36),
-            boxShadow: [
-              BoxShadow(
-                color: Palette.forest.withValues(alpha: .06),
-                blurRadius: 28,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
+  Widget build(BuildContext context) => ColoredBox(
+    key: const ValueKey('services-white-screen'),
+    color: Colors.white,
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+        final minimumHeight = 530.0 + math.max(0.0, textScale - 1) * 160;
+        final height = math.max(
+          constraints.hasBoundedHeight ? constraints.maxHeight : 620.0,
+          minimumHeight,
+        );
+        return SingleChildScrollView(
+          child: SizedBox(
+            height: height,
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                   child: Row(
                     children: [
-                      IconButton(
-                        tooltip: 'Previous service',
-                        onPressed: selected == 0
-                            ? null
-                            : () => select(selected - 1),
-                        icon: const Icon(Icons.chevron_left_rounded),
+                      _arrow(
+                        'Previous service',
+                        Icons.chevron_left_rounded,
+                        selected > 0 ? () => select(selected - 1) : null,
                       ),
                       Expanded(
                         child: Text(
-                          'Explore services',
+                          'Everyday living',
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w800),
+                              ?.copyWith(
+                                color: const Color(0xFF202820),
+                                fontWeight: FontWeight.w700,
+                              ),
                         ),
                       ),
-                      IconButton(
-                        tooltip: 'Next service',
-                        onPressed: selected == widget.items.length - 1
-                            ? null
-                            : () => select(selected + 1),
-                        icon: const Icon(Icons.chevron_right_rounded),
+                      _arrow(
+                        'Next service',
+                        Icons.chevron_right_rounded,
+                        selected < widget.items.length - 1
+                            ? () => select(selected + 1)
+                            : null,
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 8),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final height = (constraints.maxWidth * .60).clamp(
-                      160.0,
-                      220.0,
-                    );
-                    return CallbackShortcuts(
-                      bindings: {
-                        const SingleActivator(
-                          LogicalKeyboardKey.arrowLeft,
-                        ): () =>
-                            select(selected - 1),
-                        const SingleActivator(
-                          LogicalKeyboardKey.arrowRight,
-                        ): () =>
-                            select(selected + 1),
-                      },
-                      child: Focus(
-                        focusNode: focus,
-                        child: Listener(
-                          onPointerDown: (_) => focus.requestFocus(),
-                          onPointerSignal: scroll,
-                          child: SizedBox(
-                            height: height,
-                            child: ScrollConfiguration(
-                              behavior: ScrollConfiguration.of(context)
-                                  .copyWith(
-                                    dragDevices: {
-                                      PointerDeviceKind.touch,
-                                      PointerDeviceKind.mouse,
-                                      PointerDeviceKind.stylus,
-                                      PointerDeviceKind.trackpad,
-                                    },
-                                  ),
-                              child: PageView.builder(
-                                key: const ValueKey('service-stage'),
-                                controller: pages,
-                                itemCount: widget.items.length,
-                                onPageChanged: changed,
-                                itemBuilder: (context, index) =>
-                                    AnimatedBuilder(
-                                      animation: pages,
-                                      builder: (context, _) {
-                                        final page =
-                                            pages.hasClients &&
-                                                pages
-                                                    .position
-                                                    .hasContentDimensions
-                                            ? pages.page ?? selected.toDouble()
-                                            : selected.toDouble();
-                                        final distance = (page - index)
-                                            .abs()
-                                            .clamp(0.0, 1.0);
-                                        return Transform.scale(
-                                          scale: 1 - distance * .22,
-                                          child: Opacity(
-                                            opacity: 1 - distance * .65,
-                                            child: ExcludeSemantics(
-                                              child: _ServiceMedallion(
-                                                icon: widget.items[index].icon,
-                                              ),
+                Expanded(
+                  child: CallbackShortcuts(
+                    bindings: {
+                      const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
+                          select(selected - 1),
+                      const SingleActivator(
+                        LogicalKeyboardKey.arrowRight,
+                      ): () =>
+                          select(selected + 1),
+                    },
+                    child: Focus(
+                      focusNode: focus,
+                      child: Listener(
+                        onPointerDown: (_) => focus.requestFocus(),
+                        onPointerSignal: scroll,
+                        child: ScrollConfiguration(
+                          behavior: ScrollConfiguration.of(context).copyWith(
+                            dragDevices: {
+                              PointerDeviceKind.touch,
+                              PointerDeviceKind.mouse,
+                              PointerDeviceKind.stylus,
+                              PointerDeviceKind.trackpad,
+                            },
+                          ),
+                          child: PageView.builder(
+                            key: const ValueKey('service-stage'),
+                            controller: pages,
+                            onPageChanged: changed,
+                            itemCount: widget.items.length,
+                            itemBuilder: (context, index) {
+                              final item = widget.items[index];
+                              return AnimatedBuilder(
+                                animation: pages,
+                                builder: (context, child) {
+                                  final page =
+                                      pages.hasClients &&
+                                          pages.position.hasContentDimensions
+                                      ? pages.page ?? selected.toDouble()
+                                      : selected.toDouble();
+                                  final distance = (page - index).abs().clamp(
+                                    0.0,
+                                    1.0,
+                                  );
+                                  return Opacity(
+                                    opacity: reduced ? 1 : 1 - distance * .65,
+                                    child: child,
+                                  );
+                                },
+                                child: LayoutBuilder(
+                                  builder: (context, pageConstraints) =>
+                                      SingleChildScrollView(
+                                        child: ConstrainedBox(
+                                          constraints: BoxConstraints(
+                                            minHeight:
+                                                pageConstraints.maxHeight,
+                                          ),
+                                          child: Padding(
+                                            padding: const EdgeInsets.fromLTRB(
+                                              28,
+                                              8,
+                                              28,
+                                              20,
+                                            ),
+                                            child: Column(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                SizedBox(
+                                                  height:
+                                                      (pageConstraints
+                                                                  .maxHeight -
+                                                              140)
+                                                          .clamp(140.0, 360.0),
+                                                  child: Center(
+                                                    child: ConstrainedBox(
+                                                      constraints:
+                                                          const BoxConstraints(
+                                                            maxWidth: 360,
+                                                          ),
+                                                      child: _ServiceArtwork(
+                                                        id: item.id,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 12),
+                                                Text(
+                                                  item.title,
+                                                  textAlign: TextAlign.center,
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .headlineSmall
+                                                      ?.copyWith(
+                                                        fontWeight:
+                                                            FontWeight.w800,
+                                                        color: const Color(
+                                                          0xFF202820,
+                                                        ),
+                                                      ),
+                                                ),
+                                                const SizedBox(height: 8),
+                                                ConstrainedBox(
+                                                  constraints:
+                                                      const BoxConstraints(
+                                                        maxWidth: 340,
+                                                      ),
+                                                  child: Text(
+                                                    item.description,
+                                                    textAlign: TextAlign.center,
+                                                    style: const TextStyle(
+                                                      color: Palette.muted,
+                                                      fontSize: 13,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
-                                        );
-                                      },
-                                    ),
-                              ),
-                            ),
+                                        ),
+                                      ),
+                                ),
+                              );
+                            },
                           ),
                         ),
                       ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 12),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 22),
-                  child: Semantics(
-                    liveRegion: true,
-                    child: Column(
-                      children: [
-                        Text(
-                          item.title,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.headlineSmall
-                              ?.copyWith(fontWeight: FontWeight.w800),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          item.description,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Palette.muted,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 18),
-                SizedBox(
-                  height: 88,
-                  child: ListView.builder(
-                    key: const ValueKey('service-previews'),
-                    controller: thumbnails,
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: widget.items.length,
-                    itemExtent: 84,
-                    itemBuilder: (context, index) {
-                      final choice = widget.items[index];
-                      final active = selected == index;
-                      return Semantics(
-                        button: true,
-                        selected: active,
-                        label: 'Select ${choice.title}',
-                        onTap: () => select(index),
-                        child: ExcludeSemantics(
-                          child: Material(
-                            type: MaterialType.transparency,
-                            child: InkWell(
-                              onTap: () => select(index),
-                              borderRadius: BorderRadius.circular(20),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 4,
-                                  vertical: 4,
-                                ),
-                                child: Column(
-                                  children: [
-                                    AnimatedContainer(
-                                      duration: duration,
-                                      width: 56,
-                                      height: 56,
-                                      decoration: BoxDecoration(
-                                        color: active
-                                            ? Palette.limeTint
-                                            : Colors.white,
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: active
-                                              ? Palette.deepGreen
-                                              : Palette.line,
-                                          width: active ? 1.5 : 1,
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 440),
+                    child: SizedBox(
+                      height: 88,
+                      child: ListView.builder(
+                        key: const ValueKey('service-previews'),
+                        controller: thumbnails,
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        itemCount: widget.items.length,
+                        itemExtent: 80,
+                        itemBuilder: (context, index) {
+                          final choice = widget.items[index];
+                          final active = selected == index;
+                          return Semantics(
+                            button: true,
+                            selected: active,
+                            label: 'Select ${choice.title}',
+                            onTap: () => select(index),
+                            child: ExcludeSemantics(
+                              child: Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  onTap: () => select(index),
+                                  borderRadius: BorderRadius.circular(16),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        AnimatedOpacity(
+                                          opacity: active ? 1 : .58,
+                                          duration: duration,
+                                          child: SizedBox(
+                                            height: 48,
+                                            width: 56,
+                                            child: _ServiceArtwork(
+                                              id: choice.id,
+                                            ),
+                                          ),
                                         ),
-                                      ),
-                                      child: Icon(
-                                        choice.icon,
-                                        size: 25,
-                                        color: active
-                                            ? Palette.forest
-                                            : Palette.muted,
-                                      ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          _shortTitle(choice),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: active
+                                                ? FontWeight.w800
+                                                : FontWeight.w500,
+                                            color: active
+                                                ? const Color(0xFF202820)
+                                                : Palette.muted,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        AnimatedContainer(
+                                          duration: duration,
+                                          height: 2,
+                                          width: active ? 18 : 0,
+                                          decoration: BoxDecoration(
+                                            color: Palette.forest,
+                                            borderRadius: BorderRadius.circular(
+                                              2,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      _shortTitle(choice),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: active
-                                            ? FontWeight.w800
-                                            : FontWeight.w600,
-                                        color: active
-                                            ? Palette.forest
-                                            : Palette.muted,
-                                      ),
-                                    ),
-                                  ],
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ),
-                      );
-                    },
+                          );
+                        },
+                      ),
+                    ),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 22),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.swipe_rounded,
-                        size: 14,
+                Semantics(
+                  liveRegion: true,
+                  label:
+                      '${widget.items[selected].title}, service ${selected + 1} of ${widget.items.length}',
+                  child: ExcludeSemantics(
+                    child: Text(
+                      'Swipe to explore · ${selected + 1} / ${widget.items.length}',
+                      style: const TextStyle(
+                        fontSize: 11,
                         color: Palette.muted,
                       ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          'Swipe to explore · ${selected + 1} / ${widget.items.length}',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: Palette.muted,
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-                const SizedBox(height: 14),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 22),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: () => widget.onOpen(item.id),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: Palette.forest,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              'Open ${_shortTitle(item).toLowerCase()}',
-                              textAlign: TextAlign.center,
-                            ),
+                  padding: const EdgeInsets.fromLTRB(28, 16, 28, 16),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 440),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: () =>
+                            widget.onOpen(widget.items[selected].id),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Palette.forest,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
                           ),
-                          const SizedBox(width: 10),
-                          const Icon(Icons.arrow_forward_rounded, size: 18),
-                        ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                'Open ${_shortTitle(widget.items[selected]).toLowerCase()}',
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            const Icon(Icons.arrow_forward_rounded, size: 18),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -379,10 +402,21 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
               ],
             ),
           ),
+        );
+      },
+    ),
+  );
+
+  Widget _arrow(String label, IconData icon, VoidCallback? onPressed) =>
+      Tooltip(
+        message: label,
+        excludeFromSemantics: true,
+        child: IconButton(
+          onPressed: onPressed,
+          style: IconButton.styleFrom(backgroundColor: Colors.transparent),
+          icon: Icon(icon, semanticLabel: label),
         ),
-      ),
-    );
-  }
+      );
 
   String _shortTitle(ServiceChoice item) => switch (item.id) {
     'ticket' => 'Support',
@@ -396,68 +430,16 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
   };
 }
 
-class _ServiceMedallion extends StatelessWidget {
-  const _ServiceMedallion({required this.icon});
-  final IconData icon;
-
+class _ServiceArtwork extends StatelessWidget {
+  const _ServiceArtwork({required this.id});
+  final String id;
   @override
-  Widget build(BuildContext context) => Center(
-    child: AspectRatio(
-      aspectRatio: 1,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Colors.white, Palette.mint],
-            ),
-            border: Border.all(color: Colors.white, width: 5),
-            boxShadow: [
-              BoxShadow(
-                color: Palette.forest.withValues(alpha: .14),
-                blurRadius: 18,
-                offset: const Offset(6, 12),
-              ),
-            ],
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(22),
-            child: DecoratedBox(
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Palette.limeTint, Color(0xFFB8DC90)],
-                ),
-              ),
-              child: LayoutBuilder(
-                builder: (context, constraints) => Center(
-                  child: Icon(
-                    icon,
-                    size: constraints.maxWidth * .56,
-                    color: Palette.forest,
-                    shadows: [
-                      Shadow(
-                        color: Colors.white.withValues(alpha: .85),
-                        offset: const Offset(-1, -2),
-                      ),
-                      Shadow(
-                        color: Palette.deepGreen.withValues(alpha: .18),
-                        offset: const Offset(2, 5),
-                        blurRadius: 3,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Image.asset(
+      'assets/illustrations/services/$id.png',
+      fit: BoxFit.contain,
+      cacheWidth: 720,
+      filterQuality: FilterQuality.medium,
     ),
   );
 }

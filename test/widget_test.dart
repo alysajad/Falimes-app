@@ -182,7 +182,7 @@ void main() {
         ),
       );
       final stage = find.byKey(const ValueKey('service-stage'));
-      await tester.drag(stage, const Offset(-400, 0));
+      await tester.drag(stage, Offset(-tester.getSize(stage).width * .75, 0));
       await tester.pumpAndSettle();
       expect(find.text('Open support'), findsOneWidget);
       await tester.sendEventToBinding(
@@ -242,6 +242,57 @@ void main() {
       );
       await tester.tap(find.bySemanticsLabel('Select Complaints & support'));
       await tester.pumpAndSettle();
+      expect(find.text('Open support'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'full-screen services stays usable with large text on a short screen',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 520);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: falimeesTheme(),
+          home: MediaQuery(
+            data: const MediaQueryData(
+              disableAnimations: true,
+              textScaler: TextScaler.linear(1.6),
+            ),
+            child: Scaffold(
+              body: ServicesCarousel(
+                items: const [
+                  ServiceChoice(
+                    'laundry',
+                    'Laundry',
+                    Icons.local_laundry_service_outlined,
+                    'Choose a wash slot.',
+                  ),
+                  ServiceChoice(
+                    'ticket',
+                    'Complaints & support',
+                    Icons.chat_bubble_outline,
+                    'Tell us what needs a little care.',
+                  ),
+                ],
+                onOpen: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      final screen = find.byKey(const ValueKey('services-white-screen'));
+      expect(tester.getRect(screen).width, 320);
+      expect(tester.widget<ColoredBox>(screen).color, Colors.white);
+      await tester.ensureVisible(
+        find.bySemanticsLabel('Select Complaints & support'),
+      );
+      await tester.tap(find.bySemanticsLabel('Select Complaints & support'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Open support'));
       expect(find.text('Open support'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
