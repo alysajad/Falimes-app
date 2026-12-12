@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 
 import '../theme/falimees_theme.dart';
+import '../shared/service_artwork.dart';
 
 class ServiceChoice {
   const ServiceChoice(this.id, this.title, this.icon, this.description);
@@ -216,7 +217,7 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
                                                           const BoxConstraints(
                                                             maxWidth: 360,
                                                           ),
-                                                      child: _ServiceArtwork(
+                                                      child: ServiceArtwork(
                                                         id: item.id,
                                                       ),
                                                     ),
@@ -341,7 +342,7 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
                                                   child: SizedBox(
                                                     height: 48,
                                                     width: 56,
-                                                    child: _ServiceArtwork(
+                                                    child: ServiceArtwork(
                                                       id: choice.id,
                                                     ),
                                                   ),
@@ -461,18 +462,4 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
     'transfer' => 'Transfers',
     _ => item.title,
   };
-}
-
-class _ServiceArtwork extends StatelessWidget {
-  const _ServiceArtwork({required this.id});
-  final String id;
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: Image.asset(
-      'assets/illustrations/services/$id.png',
-      fit: BoxFit.contain,
-      cacheWidth: 720,
-      filterQuality: FilterQuality.medium,
-    ),
-  );
 }

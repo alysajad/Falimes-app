@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
@@ -14,6 +13,7 @@ import 'greeting_mascot.dart';
 import 'resident_navigation.dart';
 import 'services_carousel.dart';
 import '../shared/csv_export.dart';
+import '../shared/service_artwork.dart';
 
 const serviceInfo = <String, (String, IconData, String)>{
   'laundry': (
@@ -705,10 +705,10 @@ class _AppShellState extends State<AppShell> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (final item in [
-              ('laundry', 'Laundry', Icons.local_laundry_service_outlined),
-              ('ticket', 'Support', CupertinoIcons.chat_bubble),
-              ('leave', 'Leave', CupertinoIcons.arrow_right_square),
-              ('content', 'Rules', CupertinoIcons.book),
+              ('laundry', 'Laundry'),
+              ('ticket', 'Support'),
+              ('leave', 'Leave'),
+              ('content', 'Rules'),
             ])
               Expanded(
                 child: Padding(
@@ -724,28 +724,46 @@ class _AppShellState extends State<AppShell> {
                         child: Column(
                           children: [
                             LayoutBuilder(
-                              builder: (context, constraints) => Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  FeatureIcon(
-                                    item.$3,
-                                    tint: Colors.white,
-                                    size:
-                                        ((constraints.maxWidth - 16).clamp(
-                                                  0,
-                                                  64,
-                                                ) *
-                                                .875)
-                                            .toDouble(),
-                                  ),
-                                  const SizedBox(width: 2),
-                                  const Icon(
-                                    Icons.chevron_right_rounded,
-                                    size: 14,
-                                    color: Palette.deepGreen,
-                                  ),
-                                ],
-                              ),
+                              builder: (context, constraints) {
+                                final size =
+                                    ((constraints.maxWidth - 16).clamp(0, 64) *
+                                            .875)
+                                        .toDouble();
+                                return Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Container(
+                                      width: size,
+                                      height: size,
+                                      padding: const EdgeInsets.all(6),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(
+                                          size * .3,
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Palette.deepGreen.withValues(
+                                              alpha: .12,
+                                            ),
+                                            offset: const Offset(0, 3),
+                                          ),
+                                        ],
+                                      ),
+                                      child: ServiceArtwork(
+                                        id: item.$1,
+                                        cacheWidth: 192,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 2),
+                                    const Icon(
+                                      Icons.chevron_right_rounded,
+                                      size: 14,
+                                      color: Palette.deepGreen,
+                                    ),
+                                  ],
+                                );
+                              },
                             ),
                             const SizedBox(height: 8),
                             Text(
