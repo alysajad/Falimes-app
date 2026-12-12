@@ -67,7 +67,7 @@ void main() {
     expect(find.text('Send payment details'), findsOneWidget);
     await tester.tap(find.text('Services').last);
     await tester.pumpAndSettle();
-    expect(find.text('Everyday living'), findsOneWidget);
+    expect(find.byType(ServicesCarousel), findsOneWidget);
     expect(tester.takeException(), isNull);
     store.dispose();
   });
@@ -137,7 +137,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Your stay'), findsOneWidget);
-      expect(find.text('Everyday living'), findsNothing);
+      expect(find.byType(ServicesCarousel), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       store.dispose();
@@ -294,6 +294,62 @@ void main() {
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Open support'));
       expect(find.text('Open support'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'curved service strip snaps to the centered choice and opens it',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      String? opened;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: falimeesTheme(),
+          home: Scaffold(
+            body: ServicesCarousel(
+              items: const [
+                ServiceChoice(
+                  'laundry',
+                  'Laundry',
+                  Icons.local_laundry_service_outlined,
+                  'Choose a wash slot.',
+                ),
+                ServiceChoice(
+                  'ticket',
+                  'Support',
+                  Icons.chat_bubble_outline,
+                  'Get help.',
+                ),
+                ServiceChoice(
+                  'leave',
+                  'Leave',
+                  Icons.door_back_door_outlined,
+                  'Plan your time away.',
+                ),
+              ],
+              onOpen: (id) => opened = id,
+            ),
+          ),
+        ),
+      );
+      final strip = find.byKey(const ValueKey('service-previews'));
+      final gesture = await tester.startGesture(tester.getCenter(strip));
+      await gesture.moveBy(const Offset(-20, 0));
+      await gesture.moveBy(const Offset(-80, 0));
+      await tester.pump(const Duration(milliseconds: 200));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(find.text('Open support'), findsOneWidget);
+      expect(
+        tester.getCenter(find.byKey(const ValueKey('service-arc-ticket'))).dx,
+        closeTo(195, 1),
+      );
+      await tester.tap(find.text('Open support'));
+      expect(opened, 'ticket');
       expect(tester.takeException(), isNull);
     },
   );

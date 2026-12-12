@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 
 import '../theme/falimees_theme.dart';
 
@@ -31,6 +32,7 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
   final thumbnails = ScrollController();
   final focus = FocusNode();
   int selected = 0;
+  bool previewDragging = false;
   DateTime lastWheel = DateTime.fromMillisecondsSinceEpoch(0);
   bool get reduced => MediaQuery.disableAnimationsOf(context);
   Duration get duration =>
@@ -38,6 +40,10 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
 
   void select(int index) {
     if (index < 0 || index >= widget.items.length || !pages.hasClients) return;
+    if (index == selected) {
+      centerPreview(index);
+      return;
+    }
     if (reduced) {
       pages.jumpToPage(index);
     } else {
@@ -51,22 +57,43 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
 
   void changed(int index) {
     setState(() => selected = index);
-    if (thumbnails.hasClients) {
-      final target =
-          (index * 80 - (thumbnails.position.viewportDimension - 80) / 2).clamp(
-            0.0,
-            thumbnails.position.maxScrollExtent,
-          );
-      if (reduced) {
-        thumbnails.jumpTo(target);
-      } else {
-        thumbnails.animateTo(
-          target,
-          duration: duration,
-          curve: Curves.easeOutCubic,
-        );
-      }
+    if (!previewDragging) centerPreview(index);
+  }
+
+  void centerPreview(int index) {
+    if (!thumbnails.hasClients) return;
+    final target = (index * 80.0).clamp(
+      0.0,
+      thumbnails.position.maxScrollExtent,
+    );
+    if (reduced) {
+      thumbnails.jumpTo(target);
+    } else {
+      thumbnails.animateTo(
+        target,
+        duration: duration,
+        curve: Curves.easeOutCubic,
+      );
     }
+  }
+
+  bool previewScroll(ScrollNotification notification) {
+    if (notification is ScrollStartNotification &&
+            notification.dragDetails != null ||
+        notification is UserScrollNotification &&
+            notification.direction != ScrollDirection.idle) {
+      previewDragging = true;
+    }
+    if (notification is ScrollEndNotification && previewDragging) {
+      previewDragging = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !thumbnails.hasClients) return;
+        select(
+          (thumbnails.offset / 80).round().clamp(0, widget.items.length - 1),
+        );
+      });
+    }
+    return false;
   }
 
   void scroll(PointerSignalEvent event) {
@@ -110,36 +137,6 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
             height: height,
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                  child: Row(
-                    children: [
-                      _arrow(
-                        'Previous service',
-                        Icons.chevron_left_rounded,
-                        selected > 0 ? () => select(selected - 1) : null,
-                      ),
-                      Expanded(
-                        child: Text(
-                          'Everyday living',
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(
-                                color: const Color(0xFF202820),
-                                fontWeight: FontWeight.w700,
-                              ),
-                        ),
-                      ),
-                      _arrow(
-                        'Next service',
-                        Icons.chevron_right_rounded,
-                        selected < widget.items.length - 1
-                            ? () => select(selected + 1)
-                            : null,
-                      ),
-                    ],
-                  ),
-                ),
                 Expanded(
                   child: CallbackShortcuts(
                     bindings: {
@@ -272,81 +269,126 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
                 Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 440),
-                    child: SizedBox(
-                      height: 88,
-                      child: ListView.builder(
-                        key: const ValueKey('service-previews'),
-                        controller: thumbnails,
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        itemCount: widget.items.length,
-                        itemExtent: 80,
-                        itemBuilder: (context, index) {
-                          final choice = widget.items[index];
-                          final active = selected == index;
-                          return Semantics(
-                            button: true,
-                            selected: active,
-                            label: 'Select ${choice.title}',
-                            onTap: () => select(index),
-                            child: ExcludeSemantics(
-                              child: Material(
-                                color: Colors.transparent,
-                                child: InkWell(
-                                  onTap: () => select(index),
-                                  borderRadius: BorderRadius.circular(16),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 4,
-                                    ),
-                                    child: Column(
-                                      children: [
-                                        AnimatedOpacity(
-                                          opacity: active ? 1 : .58,
-                                          duration: duration,
-                                          child: SizedBox(
-                                            height: 48,
-                                            width: 56,
-                                            child: _ServiceArtwork(
-                                              id: choice.id,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          _shortTitle(choice),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: active
-                                                ? FontWeight.w800
-                                                : FontWeight.w500,
-                                            color: active
-                                                ? const Color(0xFF202820)
-                                                : Palette.muted,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 6),
-                                        AnimatedContainer(
-                                          duration: duration,
-                                          height: 2,
-                                          width: active ? 18 : 0,
-                                          decoration: BoxDecoration(
-                                            color: Palette.forest,
-                                            borderRadius: BorderRadius.circular(
-                                              2,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
+                    child: LayoutBuilder(
+                      builder: (context, bounds) => SizedBox(
+                        height: 116,
+                        child: NotificationListener<ScrollNotification>(
+                          onNotification: previewScroll,
+                          child: ScrollConfiguration(
+                            behavior: ScrollConfiguration.of(context).copyWith(
+                              dragDevices: {
+                                PointerDeviceKind.touch,
+                                PointerDeviceKind.mouse,
+                                PointerDeviceKind.stylus,
+                                PointerDeviceKind.trackpad,
+                              },
+                            ),
+                            child: ListView.builder(
+                              key: const ValueKey('service-previews'),
+                              controller: thumbnails,
+                              scrollDirection: Axis.horizontal,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: math.max(
+                                  0,
+                                  (bounds.maxWidth - 80) / 2,
                                 ),
                               ),
+                              itemCount: widget.items.length,
+                              itemExtent: 80,
+                              itemBuilder: (context, index) {
+                                final choice = widget.items[index];
+                                final active = selected == index;
+                                return AnimatedBuilder(
+                                  animation: thumbnails,
+                                  builder: (context, child) {
+                                    final distance =
+                                        ((index * 80 -
+                                                    (thumbnails.hasClients
+                                                        ? thumbnails.offset
+                                                        : 0)) /
+                                                80)
+                                            .abs()
+                                            .clamp(0.0, 2.5);
+                                    final drop = 6 * distance * distance;
+                                    return Transform.translate(
+                                      key: ValueKey('service-arc-${choice.id}'),
+                                      offset: Offset(0, drop),
+                                      child: child,
+                                    );
+                                  },
+                                  child: Semantics(
+                                    button: true,
+                                    selected: active,
+                                    label: 'Select ${choice.title}',
+                                    onTap: () => select(index),
+                                    child: ExcludeSemantics(
+                                      child: Material(
+                                        color: Colors.transparent,
+                                        child: InkWell(
+                                          onTap: () => select(index),
+                                          borderRadius: BorderRadius.circular(
+                                            16,
+                                          ),
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 4,
+                                            ),
+                                            child: Column(
+                                              children: [
+                                                AnimatedOpacity(
+                                                  opacity: active ? 1 : .60,
+                                                  duration: duration,
+                                                  child: SizedBox(
+                                                    height: 48,
+                                                    width: 56,
+                                                    child: _ServiceArtwork(
+                                                      id: choice.id,
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 4),
+                                                Text(
+                                                  _shortTitle(choice),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    fontSize: 11,
+                                                    fontWeight: active
+                                                        ? FontWeight.w800
+                                                        : FontWeight.w500,
+                                                    color: active
+                                                        ? const Color(
+                                                            0xFF202820,
+                                                          )
+                                                        : Palette.muted,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 6),
+                                                AnimatedContainer(
+                                                  duration: duration,
+                                                  height: 2,
+                                                  width: active ? 18 : 0,
+                                                  decoration: BoxDecoration(
+                                                    color: Palette.forest,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          2,
+                                                        ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
-                          );
-                        },
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -366,36 +408,38 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(28, 16, 28, 16),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 440),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: () =>
-                            widget.onOpen(widget.items[selected].id),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Palette.forest,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
+                  padding: const EdgeInsets.fromLTRB(28, 10, 28, 12),
+                  child: OutlinedButton(
+                    onPressed: () => widget.onOpen(widget.items[selected].id),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: Palette.forest,
+                      minimumSize: const Size(48, 40),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 8,
+                      ),
+                      textStyle: const TextStyle(
+                        fontFamily: 'Nunito',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      side: const BorderSide(color: Palette.line),
+                      shape: const StadiumBorder(),
+                      tapTargetSize: MaterialTapTargetSize.padded,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            'Open ${_shortTitle(widget.items[selected]).toLowerCase()}',
+                            textAlign: TextAlign.center,
                           ),
                         ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                'Open ${_shortTitle(widget.items[selected]).toLowerCase()}',
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            const Icon(Icons.arrow_forward_rounded, size: 18),
-                          ],
-                        ),
-                      ),
+                        const SizedBox(width: 8),
+                        const Icon(Icons.arrow_outward_rounded, size: 15),
+                      ],
                     ),
                   ),
                 ),
@@ -406,17 +450,6 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
       },
     ),
   );
-
-  Widget _arrow(String label, IconData icon, VoidCallback? onPressed) =>
-      Tooltip(
-        message: label,
-        excludeFromSemantics: true,
-        child: IconButton(
-          onPressed: onPressed,
-          style: IconButton.styleFrom(backgroundColor: Colors.transparent),
-          icon: Icon(icon, semanticLabel: label),
-        ),
-      );
 
   String _shortTitle(ServiceChoice item) => switch (item.id) {
     'ticket' => 'Support',

@@ -300,7 +300,7 @@ Status is communicated with readable labels as well as color. Primary buttons us
 |---|---|---|
 | Resident Home | Compact greeting/house buddy, curved white stay card, actionable summaries, service shortcuts and open requests | Show useful stay/status content above the fold; no large marketing hero |
 | Payments | Due/paid/deposit summary; charge list; payment submission and review timeline | Use exact states: Submitted, Under review, Verified, Rejected; avoid a premature Paid badge |
-| Services | Swipeable selector for laundry, complaints/support, leave, cleanliness, guest history, rules, fingerprint status and transfers | Full-screen white gallery, object illustrations, labeled thumbnails and explicit Open action; synchronized slide/fade with touch, mouse and keyboard support |
+| Services | Swipeable selector for laundry, complaints/support, leave, cleanliness, guest history, rules, fingerprint status and transfers | Full-screen white gallery, object illustrations, a curved thumbnail picker and compact outlined Open action; synchronized slide/fade with touch, mouse and keyboard support |
 | Me | Profile, guardian/emergency details, ID upload/status, fingerprint status, preferences/deletion | Explain who can see IDs and feedback |
 | Manager dashboard | Property selector; approvals/operations queues; occupancy and collections | Scope all visible counts and actions to assigned properties |
 | Admin dashboard | Cross-property filters; payment queue; comparison/report views | Salary-inclusive totals and identified feedback only here |

@@ -47,7 +47,7 @@ try{
  assert.match(await resident.locator('body').ariaSnapshot(),/DEMO123456789/);
  await resident.screenshot({path:'artifacts/screenshots/resident-payments.png'});
  await resident.getByRole('tab',{name:'Services',exact:true}).click();
- await resident.getByText('Everyday living',{exact:true}).waitFor();
+ await resident.getByRole('button',{name:'Open laundry',exact:true}).waitFor();
  await resident.screenshot({path:'artifacts/screenshots/resident-services.png'});
  await resident.getByRole('button',{name:'Select Complaints & support',exact:true}).click();
  await resident.getByRole('button',{name:'Open support',exact:true}).click();
