@@ -663,7 +663,7 @@ class _AppShellState extends State<AppShell> {
                 child: homeStat(
                   'Requests',
                   '${requests.length}',
-                  'ticket',
+                  'requests',
                   () => go('ticket'),
                 ),
               ),
@@ -814,16 +814,31 @@ class _AppShellState extends State<AppShell> {
   ) => LayoutBuilder(
     builder: (context, constraints) {
       final horizontal =
-          constraints.maxWidth >= 112 &&
+          constraints.maxWidth >= 136 &&
           MediaQuery.textScalerOf(context).scale(12) <= 16;
       final text = Column(
         crossAxisAlignment: horizontal
             ? CrossAxisAlignment.start
             : CrossAxisAlignment.center,
         children: [
-          Text(
-            title,
-            style: const TextStyle(color: Palette.muted, fontSize: 12),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  title,
+                  style: const TextStyle(color: Palette.muted, fontSize: 12),
+                ),
+              ),
+              const SizedBox(width: 3),
+              const ExcludeSemantics(
+                child: Icon(
+                  Icons.chevron_right_rounded,
+                  size: 12,
+                  color: Palette.forest,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 3),
           FittedBox(
