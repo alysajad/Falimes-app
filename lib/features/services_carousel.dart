@@ -337,13 +337,15 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
                                             child: Column(
                                               children: [
                                                 AnimatedOpacity(
-                                                  opacity: active ? 1 : .60,
+                                                  opacity: active ? 1 : .85,
                                                   duration: duration,
                                                   child: SizedBox(
                                                     height: 48,
                                                     width: 56,
                                                     child: ServiceArtwork(
                                                       id: choice.id,
+                                                      cacheWidth: 192,
+                                                      enhanceContrast: true,
                                                     ),
                                                   ),
                                                 ),

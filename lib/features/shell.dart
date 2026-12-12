@@ -753,6 +753,7 @@ class _AppShellState extends State<AppShell> {
                                       child: ServiceArtwork(
                                         id: item.$1,
                                         cacheWidth: 192,
+                                        enhanceContrast: true,
                                       ),
                                     ),
                                     const SizedBox(width: 2),
