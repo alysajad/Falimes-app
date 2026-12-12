@@ -12,6 +12,7 @@ import 'property_hero.dart';
 import 'greeting_mascot.dart';
 import 'resident_navigation.dart';
 import 'resident_payments.dart';
+import 'resident_profile.dart';
 import 'services_carousel.dart';
 import '../shared/csv_export.dart';
 import '../shared/service_artwork.dart';
@@ -176,7 +177,8 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 1024 && staff;
     final whiteServices = !staff && current == 'Services';
-    final whitePage = !staff && ['Services', 'Payments'].contains(current);
+    final whitePage =
+        !staff && ['Services', 'Payments', 'Me'].contains(current);
     final navigation = staff
         ? [
             'Dashboard',
@@ -1481,171 +1483,57 @@ class _AppShellState extends State<AppShell> {
     ],
   );
 
-  Widget me() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      heading(
-        'A little about you.',
-        'Your details, documents and preferences.',
-      ),
-      if (data.activeStay case final stay?) ...[
-        SurfaceCard(
-          color: Palette.limeTint,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Eyebrow('Your stay'),
-              const SizedBox(height: 8),
-              Text(
-                '${data.find('properties', stay['property_id'])?['name'] ?? 'Your hostel'}',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Room ${data.find('beds', stay['bed_id'])?['room'] ?? '—'} · Bed ${data.find('beds', stay['bed_id'])?['label'] ?? '—'}',
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Checked in ${dateLabel(stay['started_at'])}',
-                style: const TextStyle(color: Palette.muted),
-              ),
-            ],
+  Widget me() {
+    final stay = data.activeStay;
+    final bed = stay == null ? null : data.find('beds', stay['bed_id']);
+    return ResidentProfile(
+      profile: profile,
+      propertyName: stay == null
+          ? null
+          : '${data.find('properties', stay['property_id'])?['name'] ?? 'Your hostel'}',
+      room: stay == null
+          ? null
+          : 'Room ${bed?['room'] ?? '—'} · Bed ${bed?['label'] ?? '—'}',
+      checkedIn: stay == null ? null : dateLabel(stay['started_at']),
+      onEdit: editProfile,
+      onUpload: () => upload('identity', profile['id']),
+      attachments: attachmentButtons('identity', profile['id']),
+      onFingerprint: () => go('fingerprint'),
+      onNotifications: showNotifications,
+      onEnablePush: () async {
+        try {
+          await store.enablePush();
+          message('Notifications enabled on this device.');
+        } catch (e) {
+          message(readableError(e));
+        }
+      },
+      onDeleteRequest: () => form(
+        'Request account deletion',
+        'record.create',
+        const [
+          FormFieldSpec(
+            'body',
+            'Additional information',
+            type: 'multiline',
+            required: false,
           ),
-        ),
-        const SizedBox(height: 20),
-      ],
-      SurfaceCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CircleAvatar(
-              radius: 30,
-              backgroundColor: Palette.limeTint,
-              foregroundColor: Palette.ink,
-              child: Text(
-                '${profile['full_name'] ?? 'F'}'.substring(0, 1),
-                style: const TextStyle(fontSize: 26),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              profile['full_name'] ?? '',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-            Text(profile['email'] ?? ''),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: editProfile,
-              icon: const Icon(Icons.edit_outlined, size: 18),
-              label: const Text('Edit profile'),
-            ),
-          ],
-        ),
+        ],
+        initial: const {
+          'kind': 'deletion',
+          'title': 'Account deletion request',
+        },
+        description: 'Outstanding dues do not prevent a request. Staff will verify your identity and explain any retained business records.',
+        transform: (v) => {
+          'kind': 'deletion',
+          'title': 'Account deletion request',
+          'details': {'body': v['body']},
+        },
       ),
-      const SizedBox(height: 20),
-      SurfaceCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Identity documents',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ),
-                StatusBadge(profile['identity_status'] ?? 'pending'),
-              ],
-            ),
-            const SizedBox(height: 10),
-            const Text(
-              'Only you and Falimees administrators can view these files. Your manager sees verification status.',
-            ),
-            const SizedBox(height: 14),
-            OutlinedButton.icon(
-              onPressed: () => upload('identity', profile['id']),
-              icon: const Icon(Icons.upload_file_outlined),
-              label: const Text('Upload ID image'),
-            ),
-            attachmentButtons('identity', profile['id']),
-          ],
-        ),
-      ),
-      const SizedBox(height: 20),
-      SurfaceCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            rowTile(
-              'Guardian & emergency contact',
-              profile['emergency_contact'] ?? 'Add a contact in your profile',
-              profile['guardian_verified'] == true ? 'verified' : null,
-              editProfile,
-            ),
-            rowTile(
-              'Fingerprint registration',
-              'View your status at the hostel office',
-              null,
-              () => go('fingerprint'),
-            ),
-            rowTile(
-              'Notifications',
-              'Your in-app updates',
-              null,
-              showNotifications,
-            ),
-            rowTile(
-              'Enable mobile notifications',
-              'Optional updates on this device',
-              null,
-              () async {
-                try {
-                  await store.enablePush();
-                  message('Notifications enabled on this device.');
-                } catch (e) {
-                  message(readableError(e));
-                }
-              },
-            ),
-            rowTile(
-              'Request account deletion',
-              'Ask administration to remove your account',
-              null,
-              () => form(
-                'Request account deletion',
-                'record.create',
-                const [
-                  FormFieldSpec(
-                    'body',
-                    'Additional information',
-                    type: 'multiline',
-                    required: false,
-                  ),
-                ],
-                initial: const {
-                  'kind': 'deletion',
-                  'title': 'Account deletion request',
-                },
-                description: 'Outstanding dues do not prevent a request. Staff will verify your identity and explain any retained business records.',
-                transform: (v) => {
-                  'kind': 'deletion',
-                  'title': 'Account deletion request',
-                  'details': {'body': v['body']},
-                },
-              ),
-            ),
-            const Divider(),
-            OutlinedButton.icon(
-              onPressed: store.signOut,
-              icon: const Icon(Icons.logout),
-              label: const Text('Sign out'),
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
+      onSignOut: store.signOut,
+    );
+  }
+
   Widget settings() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [

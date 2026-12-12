@@ -12,10 +12,91 @@ import 'package:falimees/features/greeting_mascot.dart';
 import 'package:falimees/features/animated_property_art.dart';
 import 'package:falimees/features/resident_navigation.dart';
 import 'package:falimees/features/resident_payments.dart';
+import 'package:falimees/features/resident_profile.dart';
 import 'package:falimees/theme/falimees_theme.dart';
 import 'package:falimees/shared/csv_export.dart';
 
 void main() {
+  testWidgets(
+    'profile disclosures keep private controls accessible with large text',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final actions = <String>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: falimeesTheme(),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(1.6)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: ResidentProfile(
+                profile: const {
+                  'full_name': 'Ava Thomas',
+                  'email': 'resident@example.test',
+                  'identity_status': 'verified',
+                },
+                propertyName: 'Garden House',
+                room: 'Room 101 · Bed A',
+                checkedIn: '12 Aug 2026',
+                attachments: const Text('Private attachment'),
+                onEdit: () => actions.add('edit'),
+                onUpload: () => actions.add('upload'),
+                onFingerprint: () => actions.add('fingerprint'),
+                onNotifications: () => actions.add('notifications'),
+                onEnablePush: () => actions.add('push'),
+                onDeleteRequest: () => actions.add('delete'),
+                onSignOut: () => actions.add('signout'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Upload ID image'), findsNothing);
+      expect(find.text('Request account deletion'), findsNothing);
+      for (final title in [
+        'Identity documents',
+        'Notifications',
+        'Account options',
+      ]) {
+        await tester.ensureVisible(find.text(title));
+        await tester.tap(find.text(title));
+        await tester.pumpAndSettle();
+      }
+      expect(actions, isEmpty);
+      for (final title in [
+        'Edit profile',
+        'Upload ID image',
+        'Fingerprint registration',
+        'View notifications',
+        'Enable mobile notifications',
+        'Request account deletion',
+        'Sign out',
+      ]) {
+        await tester.ensureVisible(find.text(title));
+        await tester.tap(find.text(title));
+        await tester.pumpAndSettle();
+      }
+      expect(actions, [
+        'edit',
+        'upload',
+        'fingerprint',
+        'notifications',
+        'push',
+        'delete',
+        'signout',
+      ]);
+      expect(find.text('Private attachment'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
   testWidgets('payment ledger remains usable at narrow width with large text', (
     tester,
   ) async {

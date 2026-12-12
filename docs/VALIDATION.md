@@ -1,5 +1,7 @@
 # Verification record
 
+Resident Me redesign, 12 December 2026: `flutter analyze` passed and all 17 Flutter tests passed. New coverage checks collapsed private/account controls, all profile action callbacks, and layout at 320 px with 1.6× text scaling. Browser previews at 320, 390 and 880 px verified profile editing, document disclosure/privacy copy, upload-action visibility and opening/cancelling the deletion-request form. No deletion request was submitted by these browser checks. Web and Android debug builds passed. Screenshot: [resident profile](screenshots/resident-profile.png).
+
 Resident Payments redesign, 12 December 2026: `flutter analyze` passed; all 16 Flutter tests passed, including a 320 px ledger with 1.6× text scaling and submission/history callbacks. Browser checks passed for payment submission, history, navigation, laundry, and staff finance visibility. Payment actions were also checked at 320, 390 and 880 px. The white page and compact ledger retain the existing manual verification workflow. The final amount-alignment adjustment was rechecked with the ledger/navigation tests and responsive previews. Screenshot: [resident payments](screenshots/resident-payments.png).
 
 Local verification on 11 December 2026, Flutter 3.47.7 / Dart 3.13.5, Linux, Node 22.22.1. The client Supabase project was not modified.
