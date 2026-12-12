@@ -11,10 +11,68 @@ import 'package:falimees/features/auth_screen.dart';
 import 'package:falimees/features/greeting_mascot.dart';
 import 'package:falimees/features/animated_property_art.dart';
 import 'package:falimees/features/resident_navigation.dart';
+import 'package:falimees/features/resident_payments.dart';
 import 'package:falimees/theme/falimees_theme.dart';
 import 'package:falimees/shared/csv_export.dart';
 
 void main() {
+  testWidgets('payment ledger remains usable at narrow width with large text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    JsonRow? submitted;
+    JsonRow? opened;
+    final charge = <String, dynamic>{
+      'id': 'rent',
+      'label': 'Monthly rent',
+      'balance': 500000,
+      'amount': 750000,
+      'due_on': '2026-12-12',
+    };
+    final payment = <String, dynamic>{
+      'id': 'submission',
+      'amount': 250000,
+      'paid_on': '2026-12-10',
+      'reference': 'UPI123456789012',
+      'status': 'submitted',
+    };
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: falimeesTheme(),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: const TextScaler.linear(1.6)),
+          child: child!,
+        ),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: ResidentPayments(
+              balance: 500000,
+              charges: [charge],
+              payments: [payment],
+              onSubmit: (row) => submitted = row,
+              onOpenPayment: (row) => opened = row,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text('Send payment details'));
+    await tester.tap(find.text('Send payment details'));
+    expect(submitted, same(charge));
+    await tester.ensureVisible(find.text('UPI123456789012'));
+    await tester.tap(find.text('UPI123456789012'));
+    expect(opened, same(payment));
+    expect(find.text('submitted'), findsOneWidget);
+    expect(find.text('₹5,000'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
   test('money parsing preserves paise and rejects invalid input', () {
     expect(parsePaise('1,234.50'), 123450);
     expect(parsePaise('0.01'), 1);
@@ -53,7 +111,7 @@ void main() {
     await tester.ensureVisible(find.text('Due'));
     await tester.tap(find.text('Due'));
     await tester.pumpAndSettle();
-    expect(find.text('Your rent, at a glance.'), findsOneWidget);
+    expect(find.text('Rent & payments'), findsOneWidget);
     await tester.tap(find.text('Home').last);
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('View my stay'));
@@ -63,7 +121,7 @@ void main() {
     expect(find.text('Room 101 · Bed A'), findsOneWidget);
     await tester.tap(find.text('Payments').last);
     await tester.pumpAndSettle();
-    expect(find.text('Your rent, at a glance.'), findsOneWidget);
+    expect(find.text('Rent & payments'), findsOneWidget);
     expect(find.text('Send payment details'), findsOneWidget);
     await tester.tap(find.text('Services').last);
     await tester.pumpAndSettle();
@@ -126,7 +184,7 @@ void main() {
       await tester.tap(find.text('Payments').last);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Your rent, at a glance.'), findsOneWidget);
+      expect(find.text('Rent & payments'), findsOneWidget);
       final scroll = tester.state<ScrollableState>(
         find.byType(Scrollable).first,
       );

@@ -11,6 +11,7 @@ import 'laundry.dart';
 import 'property_hero.dart';
 import 'greeting_mascot.dart';
 import 'resident_navigation.dart';
+import 'resident_payments.dart';
 import 'services_carousel.dart';
 import '../shared/csv_export.dart';
 import '../shared/service_artwork.dart';
@@ -175,6 +176,7 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 1024 && staff;
     final whiteServices = !staff && current == 'Services';
+    final whitePage = !staff && ['Services', 'Payments'].contains(current);
     final navigation = staff
         ? [
             'Dashboard',
@@ -243,13 +245,11 @@ class _AppShellState extends State<AppShell> {
     );
     return FreshBackdrop(
       child: Scaffold(
-        backgroundColor: whiteServices ? Colors.white : Colors.transparent,
+        backgroundColor: whitePage ? Colors.white : Colors.transparent,
         appBar: wide
             ? null
             : AppBar(
-                backgroundColor: whiteServices
-                    ? Colors.white
-                    : Colors.transparent,
+                backgroundColor: whitePage ? Colors.white : Colors.transparent,
                 title: const Wordmark(size: 28),
                 actions: [
                   IconButton(
@@ -290,7 +290,7 @@ class _AppShellState extends State<AppShell> {
                   children: [
                     if (store.demo)
                       Container(
-                        color: whiteServices ? Colors.white : Palette.limeTint,
+                        color: whitePage ? Colors.white : Palette.limeTint,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 4,
@@ -1199,95 +1199,12 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
-  Widget payments() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      heading(
-        'Your rent, at a glance.',
-        'A clear record of dues, deposits and payments.',
-      ),
-      SurfaceCard(
-        color: Palette.forest,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Eyebrow('Outstanding balance', color: Palette.background),
-            const SizedBox(height: 12),
-            Text(
-              money(data.due),
-              style: Theme.of(context).textTheme.headlineLarge
-                  ?.copyWith(fontSize: 56, color: Palette.background),
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'A payment counts as paid after administrator verification.',
-              style: TextStyle(color: Palette.background),
-            ),
-          ],
-        ),
-      ),
-      const SizedBox(height: 24),
-      Text(
-        'Charges & deposits',
-        style: Theme.of(context).textTheme.headlineMedium,
-      ),
-      for (final c in data.rows('charges'))
-        Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: SurfaceCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        c['label'],
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    ),
-                    Text(
-                      money(c['balance']),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 20,
-                      ),
-                    ),
-                  ],
-                ),
-                Text(
-                  'Due ${dateLabel(c['due_on'])} · Total ${money(c['amount'])}',
-                ),
-                const SizedBox(height: 12),
-                if (integer(c['balance']) > 0)
-                  FilledButton(
-                    onPressed: () => pay(c),
-                    child: const Text('Send payment details'),
-                  )
-                else
-                  const StatusBadge('paid'),
-              ],
-            ),
-          ),
-        ),
-      const SizedBox(height: 24),
-      Text(
-        'Payment history',
-        style: Theme.of(context).textTheme.headlineMedium,
-      ),
-      if (data.rows('payments').isEmpty)
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 16),
-          child: Text('Your payment submissions will appear here.'),
-        ),
-      for (final p in data.rows('payments'))
-        rowTile(
-          '${money(p['amount'])} · ${p['reference']}',
-          dateLabel(p['paid_on']),
-          p['status'],
-          () => detail('payments', p),
-        ),
-    ],
+  Widget payments() => ResidentPayments(
+    balance: data.due,
+    charges: data.rows('charges'),
+    payments: data.rows('payments'),
+    onSubmit: pay,
+    onOpenPayment: (payment) => detail('payments', payment),
   );
   Widget finance() {
     final tabs = [
