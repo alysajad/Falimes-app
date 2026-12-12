@@ -16,6 +16,7 @@ Each file is in `assets/illustrations/services/` and is bundled by `pubspec.yaml
 | `content.png` | An open cream handbook with a sage-green cover and a slim green ribbon bookmark, blank pages, no writing. |
 | `fingerprint.png` | A small rounded cream access-reader device with a sage-green scanning pad carrying a subtle embossed fingerprint pattern, no writing. |
 | `transfer.png` | A small cream moving carton with open flaps and a folded sage-green blanket inside, a simple green home key leaning against it. |
+| `due.png` | A compact sage-green leather wallet with cream edging and a small rounded clasp, one cream payment card peeking slightly out of its top slot. No money symbols, no writing. |
 
 ## Exact shared prompt
 
@@ -26,3 +27,5 @@ For each image, replace `{id}` with the filename stem and `{subject}` with its t
 Generation argument: `transparent_background: true`. Each subject used its own generation call. The interrupted handbook, access-reader and moving-box calls were retried after checking the saved files.
 
 The illustrations are decorative. The gallery exposes service names, selected state, navigation controls and the Open action separately to assistive technology.
+
+Home's Due summary uses `due.png`, generated with the same exact shared prompt above through the built-in tool. Requests reuses `ticket.png` from Services. Both use the shared thumbnail contrast treatment, at full opacity on the white property card. The wallet's original output is `exec-5483c0f0-ac46-4a17-be28-69b0f165cad4.png` in the generator's storage.

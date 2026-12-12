@@ -654,8 +654,7 @@ class _AppShellState extends State<AppShell> {
                 child: homeStat(
                   'Due',
                   money(data.due),
-                  Icons.account_balance_wallet_rounded,
-                  Palette.peach,
+                  'due',
                   () => go('Payments'),
                 ),
               ),
@@ -664,8 +663,7 @@ class _AppShellState extends State<AppShell> {
                 child: homeStat(
                   'Requests',
                   '${requests.length}',
-                  Icons.chat_bubble_rounded,
-                  Palette.blue,
+                  'ticket',
                   () => go('ticket'),
                 ),
               ),
@@ -811,8 +809,7 @@ class _AppShellState extends State<AppShell> {
   Widget homeStat(
     String title,
     String value,
-    IconData icon,
-    Color tint,
+    String artworkId,
     VoidCallback tap,
   ) => LayoutBuilder(
     builder: (context, constraints) {
@@ -849,14 +846,28 @@ class _AppShellState extends State<AppShell> {
             child: horizontal
                 ? Row(
                     children: [
-                      FeatureIcon(icon, tint: tint, size: 48),
+                      SizedBox.square(
+                        dimension: 48,
+                        child: ServiceArtwork(
+                          id: artworkId,
+                          cacheWidth: 192,
+                          enhanceContrast: true,
+                        ),
+                      ),
                       const SizedBox(width: 8),
                       Expanded(child: text),
                     ],
                   )
                 : Column(
                     children: [
-                      FeatureIcon(icon, tint: tint, size: 48),
+                      SizedBox.square(
+                        dimension: 48,
+                        child: ServiceArtwork(
+                          id: artworkId,
+                          cacheWidth: 192,
+                          enhanceContrast: true,
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       text,
                     ],
