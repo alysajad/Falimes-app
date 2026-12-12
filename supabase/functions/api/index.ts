@@ -182,7 +182,7 @@ Deno.serve(async (req) => {
         "Image dimensions are too large.",
       );
       const image = await Image.decode(bytes);
-      const cap = input.purpose === "identity" ? 250000 : 200000;
+      const cap = input.purpose === "identity" ? 250000 : input.purpose === "avatar" ? 150000 : 200000;
       let normalized = await image.encodeJPEG(85);
       for (let q = 75; normalized.length > cap && q >= 45; q -= 10) {
         normalized = await image.encodeJPEG(q);

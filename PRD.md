@@ -421,3 +421,8 @@ Service references were checked during planning on 11 December 2026; recheck bef
 | Approval date / signature | |
 
 Approval covers the named version and written exceptions. Subsequent scope, financial-policy, or access changes require a documented revision.
+# Profile personalization revision — 12 December 2026
+
+Residents can choose a gender (Female, Male, Non-binary, Prefer not to say), select a 3D avatar or upload a profile photo, and edit their own contact information. Gender suggests avatar ordering without restricting selection. A photo replaces an avatar; Cancel discards local choices. Profile uploads are separate from identity evidence and capped at 150 KB after normalization. Residents may read their own photos; administrators retain authorized private-media access, and managers cannot read these photos. Standard profile fields follow the existing resident/property access rules. International phone format with an explicit country code is required for resident and emergency numbers, and for a guardian number when supplied. Format validation does not verify ownership or number allocation.
+
+Me shows a compact stay tile beside the resident details, keeps Sign out separate, and places the red account-deletion request last. Fingerprint remains in Services. Payment summaries emphasize amounts and actions, with explanations and original charge details available on demand. Existing payment-verification and deletion-request processes remain unchanged.

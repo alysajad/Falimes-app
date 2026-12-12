@@ -13,10 +13,75 @@ import 'package:falimees/features/animated_property_art.dart';
 import 'package:falimees/features/resident_navigation.dart';
 import 'package:falimees/features/resident_payments.dart';
 import 'package:falimees/features/resident_profile.dart';
+import 'package:falimees/features/profile_editor.dart';
+import 'package:falimees/data/profile_values.dart';
 import 'package:falimees/theme/falimees_theme.dart';
 import 'package:falimees/shared/csv_export.dart';
 
 void main() {
+  testWidgets(
+    'profile editor validates phones and stages pictures on a small screen',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final store = FalimeesStore(null);
+      await store.enterDemo('resident');
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: falimeesTheme(),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(1.6)),
+            child: child!,
+          ),
+          home: ProfileEditor(store: store),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final phone = find.widgetWithText(TextFormField, 'Phone');
+      await tester.ensureVisible(phone);
+      await tester.enterText(phone, '1234');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Include + and country code (8–15 digits).'),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(find.text('Change picture'));
+      await tester.tap(find.text('Change picture'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Neutral avatar'));
+      await tester.pumpAndSettle();
+      expect(store.snapshot!.profile['avatar_id'], 'woman');
+      expect(store.snapshot!.profile['phone'], '+919000000000');
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      store.dispose();
+    },
+  );
+  test('international phone format accepts country codes and rejects local or malformed values', () {
+    for (final value in [
+      '+91 98765 43210',
+      '+44 7700 900123',
+      '+1 (202) 555-0123',
+    ]) {
+      expect(phoneError(value), isNull);
+    }
+    for (final value in [
+      '',
+      '9876543210',
+      '+0123456789',
+      '+44ABC1234567',
+      '+123',
+      '+1234567890123456',
+    ]) {
+      expect(phoneError(value), isNotNull);
+    }
+    expect(phoneError('', required: false), isNull);
+    expect(normalizedPhone('+1 (202) 555-0123'), '+12025550123');
+  });
   testWidgets(
     'profile disclosures keep private controls accessible with large text',
     (tester) async {
@@ -48,7 +113,6 @@ void main() {
                 attachments: const Text('Private attachment'),
                 onEdit: () => actions.add('edit'),
                 onUpload: () => actions.add('upload'),
-                onFingerprint: () => actions.add('fingerprint'),
                 onNotifications: () => actions.add('notifications'),
                 onEnablePush: () => actions.add('push'),
                 onDeleteRequest: () => actions.add('delete'),
@@ -60,12 +124,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Upload ID image'), findsNothing);
-      expect(find.text('Request account deletion'), findsNothing);
-      for (final title in [
-        'Identity documents',
-        'Notifications',
-        'Account options',
-      ]) {
+      expect(find.text('Request account deletion'), findsOneWidget);
+      expect(find.text('Fingerprint registration'), findsNothing);
+      for (final title in ['Identity documents', 'Notifications']) {
         await tester.ensureVisible(find.text(title));
         await tester.tap(find.text(title));
         await tester.pumpAndSettle();
@@ -74,7 +135,6 @@ void main() {
       for (final title in [
         'Edit profile',
         'Upload ID image',
-        'Fingerprint registration',
         'View notifications',
         'Enable mobile notifications',
         'Request account deletion',
@@ -87,7 +147,6 @@ void main() {
       expect(actions, [
         'edit',
         'upload',
-        'fingerprint',
         'notifications',
         'push',
         'delete',
@@ -147,8 +206,8 @@ void main() {
     await tester.ensureVisible(find.text('Send payment details'));
     await tester.tap(find.text('Send payment details'));
     expect(submitted, same(charge));
-    await tester.ensureVisible(find.text('UPI123456789012'));
-    await tester.tap(find.text('UPI123456789012'));
+    await tester.ensureVisible(find.text('₹2,500'));
+    await tester.tap(find.text('₹2,500'));
     expect(opened, same(payment));
     expect(find.text('submitted'), findsOneWidget);
     expect(find.text('₹5,000'), findsWidgets);

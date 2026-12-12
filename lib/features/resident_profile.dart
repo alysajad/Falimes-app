@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../data/models.dart';
+import '../data/store.dart';
+import '../shared/profile_picture.dart';
 import '../theme/falimees_theme.dart';
 
 class ResidentProfile extends StatelessWidget {
@@ -11,22 +13,22 @@ class ResidentProfile extends StatelessWidget {
     required this.onEdit,
     required this.onUpload,
     required this.attachments,
-    required this.onFingerprint,
     required this.onNotifications,
     required this.onEnablePush,
     required this.onDeleteRequest,
     required this.onSignOut,
+    this.store,
     this.propertyName,
     this.room,
     this.checkedIn,
   });
 
   final JsonRow profile;
+  final FalimeesStore? store;
   final String? propertyName, room, checkedIn;
   final Widget attachments;
   final VoidCallback onEdit,
       onUpload,
-      onFingerprint,
       onNotifications,
       onEnablePush,
       onDeleteRequest,
@@ -52,116 +54,94 @@ class ResidentProfile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 8, bottom: 22),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: Palette.mint,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: ExcludeSemantics(
-                      child: Text(
-                        name.isEmpty
-                            ? 'F'
-                            : name.characters.first.toUpperCase(),
-                        style: const TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          name.isEmpty ? 'My profile' : name,
-                          style: const TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        Text('${profile['email'] ?? ''}', style: secondary),
-                        TextButton.icon(
-                          onPressed: onEdit,
-                          style: TextButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                            minimumSize: const Size(48, 44),
-                            foregroundColor: Palette.deepGreen,
-                            alignment: Alignment.centerLeft,
-                            textStyle: const TextStyle(
-                              fontFamily: 'Nunito',
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          label: const Text('Edit profile'),
-                          icon: const Icon(CupertinoIcons.pencil, size: 14),
-                          iconAlignment: IconAlignment.end,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (propertyName != null)
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Palette.mint.withValues(alpha: .6),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Row(
+            LayoutBuilder(
+              builder: (context, bounds) {
+                final details = Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.only(top: 3),
-                      child: Icon(
-                        CupertinoIcons.house,
-                        size: 21,
-                        color: Palette.deepGreen,
+                    ProfilePicture(profile: profile, store: store, size: 48),
+                    const SizedBox(height: 10),
+                    Text(
+                      name.isEmpty ? 'My profile' : name,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Your stay', style: secondary),
-                          const SizedBox(height: 3),
-                          Text(
-                            propertyName!,
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          if (room != null)
-                            Text(room!, style: const TextStyle(fontSize: 13)),
-                          if (checkedIn != null) ...[
-                            const SizedBox(height: 4),
-                            Text('Checked in $checkedIn', style: secondary),
-                          ],
-                        ],
+                    Text('${profile['email'] ?? ''}', style: secondary),
+                    TextButton.icon(
+                      onPressed: onEdit,
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(48, 44),
+                        alignment: Alignment.centerLeft,
+                        textStyle: const TextStyle(
+                          fontFamily: 'Nunito',
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
+                      icon: const Icon(CupertinoIcons.pencil, size: 13),
+                      iconAlignment: IconAlignment.end,
+                      label: const Text('Edit profile'),
                     ),
                   ],
-                ),
-              )
-            else
-              const Text(
-                'Your stay details will appear after check-in.',
-                style: secondary,
-              ),
+                );
+                final stay = Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Palette.mint.withValues(alpha: .65),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Your stay',
+                        style: TextStyle(fontSize: 10, color: Palette.muted),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        propertyName ?? 'Not checked in',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      if (room != null) ...[
+                        const SizedBox(height: 5),
+                        Text(room!, style: const TextStyle(fontSize: 11)),
+                      ],
+                      if (checkedIn != null) ...[
+                        const SizedBox(height: 5),
+                        Text(
+                          'Since $checkedIn',
+                          style: const TextStyle(
+                            fontSize: 10,
+                            color: Palette.muted,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                );
+                if (MediaQuery.textScalerOf(context).scale(12) > 17 ||
+                    bounds.maxWidth < 270) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [details, const SizedBox(height: 8), stay],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(flex: 3, child: details),
+                    const SizedBox(width: 12),
+                    Expanded(flex: 2, child: stay),
+                  ],
+                );
+              },
+            ),
             const SizedBox(height: 24),
             const Text(
               'Your details',
@@ -198,12 +178,6 @@ class ResidentProfile extends StatelessWidget {
                   '${profile['guardian_verified'] == true ? ' · Guardian verified' : ''}',
               onTap: onEdit,
             ),
-            _row(
-              icon: Icons.fingerprint_rounded,
-              title: 'Fingerprint registration',
-              subtitle: 'Check your registration status',
-              onTap: onFingerprint,
-            ),
             const SizedBox(height: 24),
             const Text(
               'Preferences',
@@ -228,23 +202,31 @@ class ResidentProfile extends StatelessWidget {
                 ),
               ],
             ),
-            _expand(
-              icon: CupertinoIcons.person_crop_circle,
-              title: 'Account options',
-              subtitle: 'Sign out or request deletion',
-              children: [
-                _row(
-                  icon: CupertinoIcons.square_arrow_right,
-                  title: 'Sign out',
-                  onTap: onSignOut,
+            const SizedBox(height: 24),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                onPressed: onSignOut,
+                icon: const Icon(CupertinoIcons.square_arrow_right, size: 17),
+                label: const Text('Sign out'),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: onDeleteRequest,
+                style: TextButton.styleFrom(
+                  foregroundColor: Palette.error,
+                  textStyle: const TextStyle(
+                    fontFamily: 'Nunito',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-                _row(
-                  icon: CupertinoIcons.trash,
-                  title: 'Request account deletion',
-                  subtitle: 'Send a request to administration',
-                  onTap: onDeleteRequest,
-                ),
-              ],
+                icon: const Icon(CupertinoIcons.trash, size: 16),
+                label: const Text('Request account deletion'),
+              ),
             ),
           ],
         ),

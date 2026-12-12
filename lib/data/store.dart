@@ -263,18 +263,19 @@ class FalimeesStore extends ChangeNotifier {
     await refresh();
   }
 
-  Future<void> upload(String purpose, String parent, Uint8List bytes) async {
+  Future<String> upload(String purpose, String parent, Uint8List bytes) async {
     if (demo) {
-      demoDb.upload(demoRole, purpose, parent, bytes);
+      final id = demoDb.upload(demoRole, purpose, parent, bytes);
       await refresh();
-      return;
+      return id;
     }
-    await api('upload', {
+    final result = await api('upload', {
       'purpose': purpose,
       'parent_id': parent,
       'image': base64Encode(bytes),
     });
     await refresh();
+    return result['id'] as String;
   }
 
   Future<Uint8List> readMedia(String id) async {

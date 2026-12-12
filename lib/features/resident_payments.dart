@@ -36,8 +36,6 @@ class ResidentPayments extends StatelessWidget {
             'Rent & payments',
             style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
           ),
-          const SizedBox(height: 4),
-          const Text('Dues, deposits and payment records.', style: muted),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),
             child: Row(
@@ -46,7 +44,7 @@ class ResidentPayments extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Outstanding balance', style: muted),
+                      const Text('To pay', style: muted),
                       const SizedBox(height: 4),
                       FittedBox(
                         fit: BoxFit.scaleDown,
@@ -60,15 +58,6 @@ class ResidentPayments extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        balance > 0 ? 'Remaining to pay' : 'You’re all paid up',
-                        style: const TextStyle(
-                          color: Palette.deepGreen,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
                     ],
                   ),
                 ),
@@ -80,32 +69,30 @@ class ResidentPayments extends StatelessWidget {
               ],
             ),
           ),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Palette.mint.withValues(alpha: .65),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  Icons.info_outline_rounded,
-                  size: 16,
-                  color: Palette.deepGreen,
-                ),
-                SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Paid by UPI? Send your payment details below. Your balance updates after admin verification.',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Palette.forest,
-                      height: 1.5,
-                    ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: const Text('How payments work'),
+                  content: const Text(
+                    'Pay the hostel in your UPI app, then send the transaction details. Your balance updates after administrator verification.',
                   ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('Got it'),
+                    ),
+                  ],
                 ),
-              ],
+              ),
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                textStyle: const TextStyle(fontSize: 12, fontFamily: 'Nunito'),
+              ),
+              icon: const Icon(Icons.info_outline_rounded, size: 15),
+              label: const Text('How payments work'),
             ),
           ),
           const SizedBox(height: 28),
@@ -118,7 +105,7 @@ class ResidentPayments extends StatelessWidget {
                 style: muted,
               ),
             ),
-          for (final charge in charges) _charge(charge),
+          for (final charge in charges) _charge(context, charge),
           const SizedBox(height: 28),
           const Text('Payment history', style: section),
           const SizedBox(height: 4),
@@ -136,7 +123,7 @@ class ResidentPayments extends StatelessWidget {
     ),
   );
 
-  Widget _charge(JsonRow charge) {
+  Widget _charge(BuildContext context, JsonRow charge) {
     final unpaid = integer(charge['balance']) > 0;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 18),
@@ -164,7 +151,7 @@ class ResidentPayments extends StatelessWidget {
                 flex: 2,
                 fit: FlexFit.tight,
                 child: Text(
-                  money(charge['balance']),
+                  money(unpaid ? charge['balance'] : charge['amount']),
                   textAlign: TextAlign.right,
                   style: const TextStyle(
                     fontSize: 18,
@@ -175,10 +162,39 @@ class ResidentPayments extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 5),
-          Text('Due ${dateLabel(charge['due_on'])}', style: muted),
-          const SizedBox(height: 3),
-          Text('Total ${money(charge['amount'])}', style: muted),
-          const SizedBox(height: 10),
+          if (unpaid) Text('Due ${dateLabel(charge['due_on'])}', style: muted),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(48, 36),
+                textStyle: const TextStyle(fontSize: 11, fontFamily: 'Nunito'),
+              ),
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: Text('${charge['label']}'),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Total ${money(charge['amount'])}'),
+                      Text('Remaining ${money(charge['balance'])}'),
+                      Text('Due ${dateLabel(charge['due_on'])}'),
+                    ],
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('Close'),
+                    ),
+                  ],
+                ),
+              ),
+              child: const Text('View details'),
+            ),
+          ),
           if (unpaid)
             TextButton.icon(
               onPressed: () => onSubmit(charge),
@@ -228,42 +244,43 @@ class ResidentPayments extends StatelessWidget {
     );
   }
 
-  Widget _payment(JsonRow payment) => Material(
-    color: Colors.transparent,
-    child: InkWell(
-      onTap: () => onOpenPayment(payment),
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    money(payment['amount']),
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
+  Widget _payment(JsonRow payment) => Semantics(
+    label: '${payment['reference']}',
+    child: Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => onOpenPayment(payment),
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      money(payment['amount']),
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(dateLabel(payment['paid_on']), style: muted),
-                  const SizedBox(height: 2),
-                  Text('${payment['reference']}', style: muted),
-                ],
+                    const SizedBox(height: 4),
+                    Text(dateLabel(payment['paid_on']), style: muted),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Flexible(child: StatusBadge('${payment['status']}')),
-            const SizedBox(width: 6),
-            const Icon(
-              Icons.chevron_right_rounded,
-              size: 16,
-              color: Palette.muted,
-            ),
-          ],
+              const SizedBox(width: 8),
+              Flexible(child: StatusBadge('${payment['status']}')),
+              const SizedBox(width: 6),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 16,
+                color: Palette.muted,
+              ),
+            ],
+          ),
         ),
       ),
     ),

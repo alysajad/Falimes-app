@@ -13,6 +13,7 @@ import 'greeting_mascot.dart';
 import 'resident_navigation.dart';
 import 'resident_payments.dart';
 import 'resident_profile.dart';
+import 'profile_editor.dart';
 import 'services_carousel.dart';
 import '../shared/csv_export.dart';
 import '../shared/service_artwork.dart';
@@ -1488,6 +1489,7 @@ class _AppShellState extends State<AppShell> {
     final bed = stay == null ? null : data.find('beds', stay['bed_id']);
     return ResidentProfile(
       profile: profile,
+      store: store,
       propertyName: stay == null
           ? null
           : '${data.find('properties', stay['property_id'])?['name'] ?? 'Your hostel'}',
@@ -1498,7 +1500,6 @@ class _AppShellState extends State<AppShell> {
       onEdit: editProfile,
       onUpload: () => upload('identity', profile['id']),
       attachments: attachmentButtons('identity', profile['id']),
-      onFingerprint: () => go('fingerprint'),
       onNotifications: showNotifications,
       onEnablePush: () async {
         try {
@@ -1713,24 +1714,11 @@ class _AppShellState extends State<AppShell> {
   }
 
   Future<void> editProfile() async {
-    await form(
-      'Your details',
-      'profile.update',
-      [
-        const FormFieldSpec('full_name', 'Full name'),
-        const FormFieldSpec('phone', 'Phone'),
-        const FormFieldSpec('address', 'Address', type: 'multiline'),
-        const FormFieldSpec('birth_date', 'Date of birth', type: 'date'),
-        const FormFieldSpec('emergency_contact', 'Emergency contact and phone'),
-        const FormFieldSpec('guardian_name', 'Guardian name', required: false),
-        const FormFieldSpec(
-          'guardian_phone',
-          'Guardian phone',
-          required: false,
-        ),
-      ],
-      initial: profile,
-      description: 'Changing a verified birth date requires administrator review. A changed guardian contact must be reverified.',
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => ProfileEditor(store: store),
+      ),
     );
   }
 

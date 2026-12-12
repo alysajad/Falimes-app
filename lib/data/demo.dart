@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:uuid/uuid.dart';
 
 import 'models.dart';
+import 'profile_values.dart';
 
 /// Deliberately separate, in-memory demo. It never writes to the live project.
 class DemoDatabase {
@@ -66,13 +67,17 @@ class DemoDatabase {
         'role': role,
         'status': 'active',
         'property_id': propertyId,
-        'phone': '9000000000',
+        'phone': '+919000000000',
         'address': 'Kochi, Kerala',
         'birth_date': '2002-04-12',
         'verified_birth_date': '2002-04-12',
-        'emergency_contact': 'Anita · 9000000001',
+        'emergency_contact': 'Anita · +919000000001',
+        'emergency_name': 'Anita',
+        'emergency_phone': '+919000000001',
+        'gender': role == 'resident' ? 'female' : 'prefer_not_to_say',
+        'avatar_id': role == 'resident' ? 'woman' : null,
         'guardian_name': 'Anita Thomas',
-        'guardian_phone': '9000000001',
+        'guardian_phone': '+919000000001',
         'guardian_verified': true,
         'identity_status': 'verified',
         'monthly_rent': 750000,
@@ -399,7 +404,9 @@ class DemoDatabase {
               .toList();
         }
         if (table == 'attachments') {
-          values = values.where((x) => x['purpose'] != 'identity').toList();
+          values = values
+              .where((x) => !['identity', 'avatar'].contains(x['purpose']))
+              .toList();
         }
         if (table == 'audit') values = [];
       }
@@ -433,7 +440,52 @@ class DemoDatabase {
     switch (action) {
       case 'profile.update':
         target = find('profiles', uid);
-        target.addAll(p);
+        for (final key in ['phone', 'emergency_phone', 'guardian_phone']) {
+          if (phoneError(p[key], required: key != 'guardian_phone') != null) {
+            throw Exception('Include a valid country code for $key.');
+          }
+        }
+        if (!profileGenders.containsKey(p['gender'])) {
+          throw Exception('Choose a gender option.');
+        }
+        if (p['avatar_id'] != null &&
+            !profileAvatars.containsKey(p['avatar_id'])) {
+          throw Exception('Choose an available avatar.');
+        }
+        if (target['verified_birth_date'] != null &&
+            target['verified_birth_date'] != p['birth_date']) {
+          throw Exception(
+            'Ask an administrator to correct a verified birth date.',
+          );
+        }
+        if (p['profile_photo_id'] != null) {
+          final attachment = find('attachments', p['profile_photo_id']);
+          if (attachment['owner_id'] != uid ||
+              attachment['purpose'] != 'avatar') {
+            throw Exception('Profile photo is not yours.');
+          }
+        }
+        if (p['guardian_name'] != target['guardian_name'] ||
+            p['guardian_phone'] != target['guardian_phone']) {
+          target['guardian_verified'] = false;
+        }
+        target.addAll({
+          for (final key in [
+            'full_name',
+            'phone',
+            'address',
+            'birth_date',
+            'emergency_contact',
+            'emergency_name',
+            'emergency_phone',
+            'guardian_name',
+            'guardian_phone',
+            'gender',
+            'avatar_id',
+            'profile_photo_id',
+          ])
+            key: p[key],
+        });
       case 'profile.verify_guardian':
         staff();
         target = find('profiles', p['id']);
@@ -810,7 +862,7 @@ class DemoDatabase {
     });
   }
 
-  void upload(String role, String purpose, String parent, Uint8List bytes) {
+  String upload(String role, String purpose, String parent, Uint8List bytes) {
     final a = insert('attachments', {
       'owner_id': users[role],
       'parent_id': parent,
@@ -818,6 +870,7 @@ class DemoDatabase {
       'status': 'complete',
     });
     media[a['id']] = bytes;
+    return a['id'] as String;
   }
 
   List<JsonRow> report(String role, String? property) {

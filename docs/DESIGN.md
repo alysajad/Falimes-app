@@ -25,3 +25,10 @@ Payments uses a white page, forest text, soft mint guidance, and the shared sage
 ## Resident Me — 12 December 2026
 
 Me follows the white page treatment, with a compact initials avatar, resident name, email and Edit profile action. A single soft-mint stay summary preserves the hostel, room, bed and check-in date. Simple outline icons and divided rows group personal details and preferences. Identity documents, Notifications and Account options expand on demand; identity status remains visible while collapsed, and the expanded document section retains the privacy explanation, upload action and private attachment viewer. Guardian contact and fingerprint status remain directly accessible. Account options contains sign-out and the existing deletion-request form. No account, permission or upload behavior changes. The content is capped at 600 px, uses Nunito, and scrolls naturally at narrow widths and larger text sizes.
+
+
+## Profile pictures and quieter payments — 12 December 2026
+
+Me places a small stay tile to the right of the resident name and picture at normal phone widths; larger text stacks it for readability. Fingerprint remains in Services. Sign out is a separate outlined action, followed by a red deletion-request action at the bottom. Editing opens a full-page form with a photo/avatar chooser, optional-disclosure gender choices, and separate emergency-contact name and phone fields. Gender only changes avatar ordering; every avatar stays selectable. Pictures are staged until Save; Cancel discards local choices.
+
+Payments emphasizes the outstanding balance and charge amounts. The introductory paragraph, repeated balance caption and large instruction panel are removed. How payments work and each charge's View details reveal secondary information on demand. Settled deposits show their original amount and a Paid state; their zero remaining balance is in View details. Payment references remain available in transaction details and accessibility labels.

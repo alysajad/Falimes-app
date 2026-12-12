@@ -1,1 +1,1 @@
-{"name":"falimees-verification","private":true,"scripts":{"test:db":"node scripts/test_database.mjs","test:browser":"node scripts/test_browser.mjs"},"devDependencies":{"@electric-sql/pglite":"^0.3.14","playwright":"^1.58.0"}}
+{"name":"falimees-verification","private":true,"scripts":{"test:db":"node scripts/test_database.mjs","test:browser":"node scripts/test_browser.mjs","test:profile":"node scripts/test_profile.mjs"},"devDependencies":{"@electric-sql/pglite":"^0.3.14","playwright":"^1.58.0"}}
