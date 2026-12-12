@@ -795,6 +795,7 @@ class _AppShellState extends State<AppShell> {
           onAction: stay != null ? () => go('Me') : requestBooking,
           onCompleteProfile: stay == null ? () => go('Me') : null,
           summaryActions: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: homeStat(
@@ -802,6 +803,7 @@ class _AppShellState extends State<AppShell> {
                   money(data.due),
                   'due',
                   () => go('Payments'),
+                  actionLabel: data.due > 0 ? 'Pay now' : null,
                 ),
               ),
               const SizedBox(width: 12),
@@ -956,8 +958,9 @@ class _AppShellState extends State<AppShell> {
     String title,
     String value,
     String artworkId,
-    VoidCallback tap,
-  ) => LayoutBuilder(
+    VoidCallback tap, {
+    String? actionLabel,
+  }) => LayoutBuilder(
     builder: (context, constraints) {
       final horizontal =
           constraints.maxWidth >= 136 &&
@@ -994,6 +997,26 @@ class _AppShellState extends State<AppShell> {
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
             ),
           ),
+          if (actionLabel != null)
+            FilledButton(
+              onPressed: tap,
+              style: FilledButton.styleFrom(
+                backgroundColor: Palette.mint,
+                foregroundColor: Palette.forest,
+                elevation: 0,
+                minimumSize: const Size(0, 30),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                textStyle: const TextStyle(
+                  fontFamily: 'Nunito',
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(11),
+                ),
+              ),
+              child: Text(actionLabel),
+            ),
         ],
       );
       return Material(
@@ -1006,6 +1029,7 @@ class _AppShellState extends State<AppShell> {
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
             child: horizontal
                 ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox.square(
                         dimension: 48,
