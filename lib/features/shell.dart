@@ -17,6 +17,7 @@ import 'profile_editor.dart';
 import 'services_carousel.dart';
 import '../shared/csv_export.dart';
 import '../shared/service_artwork.dart';
+import '../shared/profile_picture.dart';
 
 const serviceInfo = <String, (String, IconData, String)>{
   'laundry': (
@@ -623,10 +624,29 @@ class _AppShellState extends State<AppShell> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Hey, ${'${profile['full_name'] ?? 'there'}'.split(' ').first}!',
-                    style: Theme.of(context).textTheme.headlineLarge
-                        ?.copyWith(fontSize: 24),
+                  Row(
+                    children: [
+                      ProfilePicture(profile: profile, store: store, size: 44),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              const TextSpan(
+                                text: 'Hey, ',
+                                style: TextStyle(fontSize: 16),
+                              ),
+                              TextSpan(
+                                text:
+                                    '${'${profile['full_name'] ?? 'there'}'.split(' ').first}!',
+                              ),
+                            ],
+                          ),
+                          style: Theme.of(context).textTheme.headlineLarge
+                              ?.copyWith(fontSize: 24),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 6),
                   const Text(
