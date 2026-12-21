@@ -4,7 +4,13 @@ Apple distribution: follow [APP_STORE_RELEASE.md](APP_STORE_RELEASE.md) and [APP
 
 All-role in-app deletion requires migration `202612210012_all_role_account_deletion.sql`; deploy it before shipping the updated staff Settings flow. Validate self-request ownership, administrator handover, Auth/job retries and avatar Storage removal in staging. No remote migration was applied during the local Apple-readiness pass.
 
-Client project: `ckwhrmoacrpultteqpvv`. Its public endpoint was reachable during development, but the Falimees `session_profile` RPC was absent. No live schema, accounts or settings were changed using the public key. Public keys cannot install the database or deploy privileged functions.
+## Hosted pilot
+
+On 21/12/2026 the operator installed the combined SQL on project `ckwhrmoacrpultteqpvv`. All 33 application tables had row-level security enabled. After verifying the schema and recording versions 001–014 in the CLI history, a dry run reported no pending migrations. Use incremental migrations for this project. Never run the first-install bundle again on it.
+
+The hosted project uses invitation-only Auth, email confirmation, TOTP and the mobile callback `com.falimees.app://login-callback`. The staff invitation target uses that callback until the HTTPS portal is available. Both Edge Functions are deployed. Cron runs database operations every 15 minutes and calls the protected worker every five minutes using Vault.
+
+Run `npm run test:backend` with the public project config to check Auth settings, the catalogue, application date validation and worker access. Check real delivery separately. When either Resend setting is missing the worker skips admissions processing, including expiry, so it cannot exhaust email retries. Keep listings closed and avoid referrals until the sender domain is verified, both secrets are set and delivery has been tested. Configure SMTP for staff and recovery before expanding beyond the pilot.
 
 ## Calendar rules
 
@@ -57,7 +63,7 @@ Set function secrets in the dashboard or an ignored file passed to `supabase sec
 
 | Secret | Value |
 | --- | --- |
-| `APP_URL` | Exact HTTPS portal URL used by staff invitations |
+| `APP_URL` | Mobile callback for app invitations or the exact HTTPS staff portal URL |
 | `ADMISSIONS_FROM` | Verified Resend sender for application mail |
 | `RESEND_API_KEY` | Server-only Resend delivery key |
 | `ALLOWED_ORIGINS` | Comma-separated allowed portal origins, no trailing slash |

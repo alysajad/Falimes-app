@@ -136,8 +136,11 @@ Deno.serve(async (req) => {
           input.full_name.trim().length >= 2,
         "Full name required.",
       );
-      const midnight = new Date();
+      // Count daily invitations from midnight at the hostel (UTC+05:30).
+      const offset = 330 * 60_000;
+      const midnight = new Date(Date.now() + offset);
       midnight.setUTCHours(0, 0, 0, 0);
+      midnight.setTime(midnight.getTime() - offset);
       const { count } = await service.from("audit_events").select("id", {
         count: "exact",
         head: true,
@@ -148,7 +151,8 @@ Deno.serve(async (req) => {
       );
       const { data: invitation, error } = await service.auth.admin
         .inviteUserByEmail(input.email.trim(), {
-          redirectTo: Deno.env.get("APP_URL") ?? "http://localhost:8080",
+          redirectTo: Deno.env.get("APP_URL") ??
+            "com.falimees.app://login-callback",
           data: { full_name: input.full_name.trim() },
         });
       check(!error && invitation.user, error?.message ?? "Invitation failed.");

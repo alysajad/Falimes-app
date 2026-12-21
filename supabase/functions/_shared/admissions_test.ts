@@ -96,3 +96,21 @@ Deno.test("only bound invitations go out and failed mail remains retryable", asy
     }
   }
 });
+
+Deno.test("a missing mail provider does not consume offers or retries", async () => {
+  const old = Deno.env.get("RESEND_API_KEY");
+  try {
+    Deno.env.delete("RESEND_API_KEY");
+    const db = {
+      rpc: () => {
+        throw Error("Claimed mail before configuring delivery");
+      },
+    } as unknown as SupabaseClient;
+    const result = await deliverAdmissions(db);
+    if (result.delivery !== "not_configured") {
+      throw Error("Missing configuration status");
+    }
+  } finally {
+    if (old !== undefined) Deno.env.set("RESEND_API_KEY", old);
+  }
+});

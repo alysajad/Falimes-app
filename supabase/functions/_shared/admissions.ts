@@ -80,12 +80,15 @@ async function message(db: SupabaseClient, m: Mail) {
 export async function deliverAdmissions(db: SupabaseClient) {
   const key = Deno.env.get("RESEND_API_KEY"),
     from = Deno.env.get("ADMISSIONS_FROM");
+  // Claiming a message consumes a retry and starts its response window.
+  if (!key?.trim() || !from?.trim()) {
+    return { sent: 0, failed: 0, delivery: "not_configured" };
+  }
   const batch = await db.rpc("process_admissions");
   if (batch.error) return { error: "queue unavailable" };
   let sent = 0, failed = 0;
   for (const m of batch.data as Mail[]) {
     try {
-      if (!key || !from) throw Error("Mail unavailable");
       const text = await message(db, m);
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",

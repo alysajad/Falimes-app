@@ -2,7 +2,7 @@
 
 Flutter resident app and responsive staff portal backed by Supabase Postgres, Auth, private Storage and Edge Functions. Firebase is used only for optional mobile push. The revised UI uses lime/mint backgrounds, rounded Nunito typography, forest feature cards and original 3D hostel artwork. See [the design notes](docs/DESIGN.md).
 
-**Status:** implemented V1 workspace with a working isolated demo and local verification. Production database deployment, email delivery, Firebase/APNs setup, release signing and client acceptance remain deployment tasks. Demo success does not establish live integration readiness.
+**Backend integration** — The hosted pilot has Supabase database migrations through 014, a private media bucket, the API and the scheduled worker. Use `npm run test:backend` for a public connectivity check with the ignored local config. Confirm admissions email delivery and complete the [deployment checks](docs/DEPLOYMENT.md) before accepting real applications.
 
 ## Run
 
@@ -18,9 +18,9 @@ The resident app opens on Kochi hostel search. Choose **Sign in** to access a Re
 To connect a provisioned Supabase project:
 
 ```bash
-cp config/example.json config/local.json
+test -f config/local.json || cp config/example.json config/local.json
 # Fill in the project URL and public publishable key.
-flutter run -d chrome --web-port 8080 --dart-define-from-file=config/local.json
+flutter run -d chrome --web-port 8080 --dart-define-from-file=config/local.json --dart-define=ENABLE_DEMO=false
 ```
 
 `SUPABASE_ANON_KEY` accepts the Supabase public publishable key despite its historical name. Never put a service-role/secret key in Flutter, a public build or Git. The supplied client configuration is saved only in ignored `config/local.json` on the development machine.
@@ -45,8 +45,8 @@ flutter test
 npm ci
 npm run test:db
 npx -y deno check --config supabase/functions/deno.json supabase/functions/api/index.ts supabase/functions/jobs/index.ts
-flutter build web --release --dart-define-from-file=config/local.json
-flutter build apk --debug --dart-define-from-file=config/local.json
+flutter build web --release --dart-define-from-file=config/local.json --dart-define=ENABLE_DEMO=false
+flutter build apk --debug --dart-define-from-file=config/local.json --dart-define=ENABLE_DEMO=false
 ```
 
 The database suite uses real PostgreSQL via PGlite with mocked Auth claims. It tests RLS and transactional business rules, not hosted Auth, Storage, Cron, SMTP or FCM.
