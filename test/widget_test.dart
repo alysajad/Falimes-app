@@ -756,6 +756,52 @@ void main() {
       store.dispose();
     },
   );
+  testWidgets(
+    'admin navigation exposes finance and grouped access controls at large text',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 740);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final store = FalimeesStore(null);
+      await store.enterDemo('admin');
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: falimeesTheme(),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              disableAnimations: true,
+              textScaler: const TextScaler.linear(1.4),
+            ),
+            child: child!,
+          ),
+          home: AppShell(store: store),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Approval desk'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Finance').last);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Salaries'));
+      await tester.tap(find.text('Salaries'));
+      await tester.pumpAndSettle();
+      expect(find.text('Add'), findsOneWidget);
+      await tester.tap(find.text('More').last);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Settings'));
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      expect(find.text('Manage property assignments'), findsOneWidget);
+      await tester.ensureVisible(find.text('Storage & retention'));
+      await tester.tap(find.text('Storage & retention'));
+      await tester.pumpAndSettle();
+      expect(find.text('Configure retention policy'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      store.dispose();
+    },
+  );
   testWidgets('login at narrow width has an explicit demo boundary', (
     tester,
   ) async {

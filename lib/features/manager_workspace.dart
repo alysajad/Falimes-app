@@ -356,7 +356,8 @@ class ManagerHome extends StatelessWidget {
 }
 
 class ManagerOperations extends StatelessWidget {
-  const ManagerOperations({super.key, required this.onGo});
+  const ManagerOperations({super.key, required this.onGo, this.admin = false});
+  final bool admin;
   final ValueChanged<String> onGo;
   @override
   Widget build(BuildContext context) => Column(
@@ -428,31 +429,49 @@ class ManagerOperations extends StatelessWidget {
         ),
         const SizedBox(height: 20),
       ],
+      if (admin)
+        ManagerSection(
+          title: 'Administration',
+          children: [
+            ManagerRow(
+              title: 'Account requests',
+              icon: Icons.person_remove_outlined,
+              onTap: () => onGo('deletion'),
+            ),
+            ManagerRow(
+              title: 'Reviewed feedback',
+              icon: Icons.rate_review_outlined,
+              onTap: () => onGo('feedback'),
+            ),
+          ],
+        ),
     ],
   );
 }
 
 class ManagerMore extends StatelessWidget {
-  const ManagerMore({super.key, required this.onGo});
+  const ManagerMore({super.key, required this.onGo, this.admin = false});
+  final bool admin;
   final ValueChanged<String> onGo;
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const Text(
-        'Manage your house',
+      Text(
+        admin ? 'Manage Falimees' : 'Manage your house',
         style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
       ),
       const SizedBox(height: 14),
       ManagerSection(
         title: 'Property & accounts',
         children: [
-          ManagerRow(
-            title: 'Finance',
-            subtitle: 'Payments, charges & expenses',
-            artwork: 'due',
-            onTap: () => onGo('Finance'),
-          ),
+          if (!admin)
+            ManagerRow(
+              title: 'Finance',
+              subtitle: 'Payments, charges & expenses',
+              artwork: 'due',
+              onTap: () => onGo('Finance'),
+            ),
           ManagerRow(
             title: 'Bookings',
             subtitle: 'Arrivals & bed allocations',
@@ -474,6 +493,13 @@ class ManagerMore extends StatelessWidget {
         ],
       ),
       const SizedBox(height: 20),
+      if (admin)
+        ManagerRow(
+          title: 'Operations',
+          subtitle: 'House care, requests & community',
+          artwork: 'rating',
+          onTap: () => onGo('Operations'),
+        ),
       ManagerRow(
         title: 'Settings',
         subtitle: 'Your account & access',

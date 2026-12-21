@@ -10,11 +10,12 @@ class ResidentNavigation extends StatelessWidget {
     required this.selectedIndex,
     required this.onSelected,
     this.manager = false,
+    this.admin = false,
   });
 
   final int selectedIndex;
   final ValueChanged<int> onSelected;
-  final bool manager;
+  final bool manager, admin;
 
   @override
   Widget build(BuildContext context) => SafeArea(
@@ -54,7 +55,30 @@ class ResidentNavigation extends StatelessWidget {
                 onDestinationSelected: onSelected,
                 destinations: [
                   for (final item
-                      in manager
+                      in admin
+                          ? const [
+                              (
+                                'Overview',
+                                CupertinoIcons.house,
+                                CupertinoIcons.house_fill,
+                              ),
+                              (
+                                'Finance',
+                                CupertinoIcons.creditcard,
+                                CupertinoIcons.creditcard_fill,
+                              ),
+                              (
+                                'People',
+                                CupertinoIcons.person_2,
+                                CupertinoIcons.person_2_fill,
+                              ),
+                              (
+                                'More',
+                                CupertinoIcons.ellipsis_circle,
+                                CupertinoIcons.ellipsis_circle_fill,
+                              ),
+                            ]
+                          : manager
                           ? const [
                               (
                                 'Today',

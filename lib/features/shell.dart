@@ -8,6 +8,7 @@ import '../data/store.dart';
 import '../theme/falimees_theme.dart';
 import 'forms.dart';
 import 'manager_workspace.dart';
+import 'admin_workspace.dart';
 import 'laundry.dart';
 import 'property_hero.dart';
 import 'greeting_mascot.dart';
@@ -181,7 +182,7 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 1024 && staff;
     final whiteServices = !staff && current == 'Services';
-    final whitePage = manager
+    final whitePage = staff
         ? current != 'Dashboard'
         : !staff && ['Services', 'Payments', 'Me'].contains(current);
     final navigation = staff
@@ -319,6 +320,8 @@ class _AppShellState extends State<AppShell> {
                                 setState(() {
                                   page = '';
                                   propertyFilter = null;
+                                  financeTab = 'Payments';
+                                  search = '';
                                 });
                                 await store.enterDemo(role);
                               },
@@ -397,8 +400,7 @@ class _AppShellState extends State<AppShell> {
                       ),
                     Expanded(
                       child: AnimatedSwitcher(
-                        duration:
-                            admin || MediaQuery.disableAnimationsOf(context)
+                        duration: MediaQuery.disableAnimationsOf(context)
                             ? Duration.zero
                             : const Duration(milliseconds: 220),
                         switchInCurve: Curves.easeOutCubic,
@@ -440,79 +442,18 @@ class _AppShellState extends State<AppShell> {
                                     alignment: Alignment.topCenter,
                                     child: ConstrainedBox(
                                       constraints: BoxConstraints(
-                                        maxWidth: manager
+                                        maxWidth: admin
+                                            ? 960
+                                            : manager
                                             ? 820
-                                            : staff
-                                            ? 1200
                                             : 760,
                                       ),
                                       child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.stretch,
                                         children: [
-                                          if (staff &&
-                                              !manager &&
-                                              data
-                                                  .rows('properties')
-                                                  .isNotEmpty) ...[
-                                            Align(
-                                              alignment: Alignment.centerRight,
-                                              child: ConstrainedBox(
-                                                constraints:
-                                                    const BoxConstraints(
-                                                      maxWidth: 280,
-                                                    ),
-                                                child:
-                                                    DropdownButtonFormField<
-                                                      String
-                                                    >(
-                                                      initialValue:
-                                                          propertyFilter ?? '',
-                                                      isExpanded: true,
-                                                      decoration:
-                                                          const InputDecoration(
-                                                            labelText:
-                                                                'Property',
-                                                            contentPadding:
-                                                                EdgeInsets.symmetric(
-                                                                  horizontal:
-                                                                      14,
-                                                                  vertical: 10,
-                                                                ),
-                                                          ),
-                                                      items: [
-                                                        const DropdownMenuItem(
-                                                          value: '',
-                                                          child: Text(
-                                                            'All assigned properties',
-                                                          ),
-                                                        ),
-                                                        for (final p
-                                                            in data.rows(
-                                                              'properties',
-                                                            ))
-                                                          DropdownMenuItem(
-                                                            value: p['id'],
-                                                            child: Text(
-                                                              p['name'],
-                                                            ),
-                                                          ),
-                                                      ],
-                                                      onChanged: (v) =>
-                                                          setState(
-                                                            () =>
-                                                                propertyFilter =
-                                                                    v == ''
-                                                                    ? null
-                                                                    : v,
-                                                          ),
-                                                    ),
-                                              ),
-                                            ),
-                                            const SizedBox(height: 24),
-                                          ],
-                                          if (manager) ...[
-                                            managerContext(),
+                                          if (staff) ...[
+                                            staffContext(),
                                             const SizedBox(height: 10),
                                           ],
                                           buildPage(),
@@ -535,6 +476,19 @@ class _AppShellState extends State<AppShell> {
                 selectedIndex: selected,
                 onSelected: (i) => go(navigation[i]),
               )
+            : admin && !wide
+            ? ResidentNavigation(
+                admin: true,
+                selectedIndex: current == 'Dashboard'
+                    ? 0
+                    : current == 'Finance'
+                    ? 1
+                    : current == 'Residents'
+                    ? 2
+                    : 3,
+                onSelected: (i) =>
+                    go(['Dashboard', 'Finance', 'Residents', 'More'][i]),
+              )
             : manager && !wide
             ? ResidentNavigation(
                 manager: true,
@@ -554,9 +508,12 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
-  Widget managerContext() => Row(
+  Widget staffContext() => Row(
     children: [
-      if (!['Dashboard', 'Residents', 'Operations', 'More'].contains(current))
+      if (!(admin
+              ? ['Dashboard', 'Residents', 'Finance', 'More']
+              : ['Dashboard', 'Residents', 'Operations', 'More'])
+          .contains(current))
         IconButton(
           tooltip: serviceInfo.containsKey(current)
               ? 'Back to tasks'
@@ -585,9 +542,11 @@ class _AppShellState extends State<AppShell> {
                   ),
                   icon: const Icon(Icons.expand_more_rounded, size: 18),
                   items: [
-                    const DropdownMenuItem(
+                    DropdownMenuItem(
                       value: '',
-                      child: Text('All assigned properties'),
+                      child: Text(
+                        admin ? 'All properties' : 'All assigned properties',
+                      ),
                     ),
                     for (final p in data.rows('properties'))
                       DropdownMenuItem(value: p['id'], child: Text(p['name'])),
@@ -612,7 +571,7 @@ class _AppShellState extends State<AppShell> {
     'Reports' => Icons.bar_chart_outlined,
     _ => Icons.settings_outlined,
   };
-  Widget heading(String title, String subtitle, {Widget? action}) => manager
+  Widget heading(String title, String subtitle, {Widget? action}) => staff
       ? Padding(
           padding: const EdgeInsets.only(bottom: 14),
           child: Column(
@@ -674,7 +633,7 @@ class _AppShellState extends State<AppShell> {
           ),
         );
   Widget addButton(String label, VoidCallback onTap) => FilledButton.icon(
-    style: manager
+    style: staff
         ? FilledButton.styleFrom(
             backgroundColor: Palette.mint,
             foregroundColor: Palette.forest,
@@ -704,7 +663,7 @@ class _AppShellState extends State<AppShell> {
       return current == 'laundry' ? laundry() : recordPage(current);
     }
     return switch (current) {
-      'More' => ManagerMore(onGo: go),
+      'More' => ManagerMore(onGo: go, admin: admin),
       'Home' => home(),
       'Dashboard' => dashboard(),
       'Payments' => payments(),
@@ -1152,39 +1111,11 @@ class _AppShellState extends State<AppShell> {
         onOpen: go,
       );
     }
-    if (manager) return ManagerOperations(onGo: go);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        heading(
-          staff ? 'Daily operations' : 'Everyday living',
-          staff
-              ? 'Care for your property, one task at a time.'
-              : 'Little things that make your stay easier.',
-        ),
-        LayoutBuilder(
-          builder: (_, c) {
-            final count = c.maxWidth > 850 ? 3 : 2;
-            return Wrap(
-              spacing: 14,
-              runSpacing: 14,
-              children: [
-                for (final k in kinds)
-                  SizedBox(
-                    width: (c.maxWidth - (count - 1) * 14) / count,
-                    child: serviceCard(k),
-                  ),
-              ],
-            );
-          },
-        ),
-      ],
-    );
+    return ManagerOperations(onGo: go, admin: admin);
   }
 
   Widget dashboard() {
     final beds = rows('beds');
-    final occupied = beds.where((b) => b['occupancy'] == 'occupied').length;
     final pending = rows('payments')
         .where(
           (p) => [
@@ -1226,95 +1157,31 @@ class _AppShellState extends State<AppShell> {
         onOpen: detail,
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        heading(
-          'Your house, at a glance.',
-          admin
-              ? 'Your properties, people and approvals.'
-              : 'Here’s what needs your attention today.',
-        ),
-        LayoutBuilder(
-          builder: (_, c) => Wrap(
-            spacing: 14,
-            runSpacing: 14,
-            children: [
-              for (final pair in [
-                (
-                  'Occupied beds',
-                  '$occupied / ${beds.length}',
-                  Icons.bed_outlined,
-                ),
-                (
-                  'Payment reviews',
-                  '${data.data.containsKey('dashboard_counts') ? rows('dashboard_counts').fold(0, (sum, r) => sum + integer(r['payment_reviews'])) : pending.length}',
-                  Icons.receipt_long_outlined,
-                ),
-                (
-                  'Open requests',
-                  '${data.data.containsKey('dashboard_counts') ? rows('dashboard_counts').fold(0, (sum, r) => sum + integer(r['open_requests'])) : rows('records').where((r) => r['kind'] == 'ticket' && !['closed', 'resolved'].contains(r['status'])).length}',
-                  Icons.chat_bubble_outline,
-                ),
-              ])
-                SizedBox(
-                  width: c.maxWidth > 750 ? (c.maxWidth - 28) / 3 : c.maxWidth,
-                  child: SurfaceCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(pair.$3, color: Palette.forest),
-                        const SizedBox(height: 16),
-                        Text(
-                          pair.$2,
-                          style: Theme.of(context).textTheme.headlineLarge,
-                        ),
-                        Text(pair.$1),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 30),
-        Text(
-          'Approval desk',
-          style: Theme.of(context).textTheme.headlineMedium,
-        ),
-        const SizedBox(height: 12),
-        if (pending.isEmpty)
-          empty('All caught up', 'New payment submissions will appear here.'),
-        for (final p in pending.take(5))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: SurfaceCard(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-              child: rowTile(
-                '${data.person(p['resident_id'])} · ${money(p['amount'])}',
-                p['reference'],
-                p['status'],
-                () => detail('payments', p),
-              ),
-            ),
-          ),
-        const SizedBox(height: 24),
-        Text(
-          'Around the house',
-          style: Theme.of(context).textTheme.headlineMedium,
-        ),
-        const SizedBox(height: 12),
-        for (final r in records('task').take(3))
-          SurfaceCard(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-            child: rowTile(
-              r['title'],
-              dateLabel(r['details']?['due_at'], time: true),
-              r['status'],
-              () => detail('records', r),
-            ),
-          ),
-      ],
+    return AdminHome(
+      properties: data
+          .rows('properties')
+          .where((p) => property == null || p['id'] == property)
+          .toList(),
+      beds: beds,
+      payments: pending,
+      expenses: rows('expenses'),
+      profiles: rows('profiles'),
+      records: rows('records'),
+      paymentCount: data.data.containsKey('dashboard_counts')
+          ? rows('dashboard_counts')
+                .fold(0, (sum, r) => sum + integer(r['payment_reviews']))
+          : pending.length,
+      person: data.person,
+      onGo: go,
+      onOpen: detail,
+      onFinance: (tab) {
+        financeTab = tab;
+        go('Finance');
+      },
+      onProperty: (id) {
+        propertyFilter = id;
+        go('Properties');
+      },
     );
   }
 
@@ -1381,7 +1248,7 @@ class _AppShellState extends State<AppShell> {
             icon: const Icon(Icons.expand_more),
             label: const Text('Load older records'),
           ),
-        if (manager)
+        if (staff)
           for (final r in filtered) ...[
             ManagerRow(
               title:
@@ -1396,7 +1263,7 @@ class _AppShellState extends State<AppShell> {
             ),
             const Divider(height: 1, color: Palette.line),
           ],
-        if (!manager)
+        if (!staff)
           for (final r in filtered)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -1458,7 +1325,7 @@ class _AppShellState extends State<AppShell> {
             ],
           ),
         ),
-        SizedBox(height: manager ? 14 : 24),
+        const SizedBox(height: 14),
         switch (financeTab) {
           'Charges' => listPage(
             'Rent & deposits',
@@ -1515,7 +1382,7 @@ class _AppShellState extends State<AppShell> {
       listPage(
         'Our houses',
         'Room by room, a place to belong.',
-        manager
+        staff
             ? data
                   .rows('properties')
                   .where((p) => property == null || p['id'] == property)
@@ -1582,13 +1449,13 @@ class _AppShellState extends State<AppShell> {
     ],
   );
   Widget residents() => listPage(
-    manager ? 'Residents' : 'People, not room numbers.',
+    staff ? 'Residents' : 'People, not room numbers.',
     'Admission, identity status and each resident’s stay.',
     rows('profiles').where((p) => p['role'] == 'resident').toList(),
     'profiles',
     create: invite,
     titleOf: (p) => p['full_name'],
-    subtitleOf: (p) => manager
+    subtitleOf: (p) => staff
         ? 'ID ${p['identity_status']}'
         : '${p['email']} · ID ${p['identity_status']}',
     createLabel: 'Invite',
@@ -1686,7 +1553,7 @@ class _AppShellState extends State<AppShell> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       heading(
-        manager ? 'Laundry' : 'Book your wash.',
+        staff ? 'Laundry' : 'Book your wash.',
         'Today or tomorrow · Free 60-minute slots.',
         action: staff
             ? addButton(
@@ -1809,162 +1676,194 @@ class _AppShellState extends State<AppShell> {
             ),
           ],
         )
-      : Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            heading(
-              'Keep the house in order.',
-              'Account access and operating controls.',
+      : adminSettings();
+
+  Widget adminSettings() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      heading('Administration', ''),
+      Text(
+        profile['full_name'] ?? 'Falimees Admin',
+        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+      ),
+      const SizedBox(height: 4),
+      Text(
+        profile['email'] ?? '',
+        style: const TextStyle(fontSize: 13, color: Palette.muted),
+      ),
+      const SizedBox(height: 20),
+      ManagerSection(
+        title: 'People & access',
+        children: [
+          ManagerRow(
+            title: 'Invite a resident or staff member',
+            icon: Icons.person_add_outlined,
+            onTap: invite,
+          ),
+          ManagerRow(
+            title: 'Manage property assignments',
+            icon: Icons.manage_accounts_outlined,
+            onTap: () => form('Assign a manager', 'manager.assign', [
+              FormFieldSpec(
+                'id',
+                'Manager',
+                type: 'choice',
+                choices: options(
+                  'profiles',
+                  'full_name',
+                  where: (p) => p['role'] == 'manager',
+                ),
+              ),
+              propertyField(),
+              const FormFieldSpec(
+                'remove',
+                'Remove this assignment',
+                type: 'bool',
+                required: false,
+              ),
+            ]),
+          ),
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: const Text(
+              'Staff directory',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
             ),
-            SurfaceCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'Staff & access',
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                  const SizedBox(height: 16),
-                  if (admin) ...[
-                    FilledButton.icon(
-                      onPressed: invite,
-                      icon: const Icon(Icons.person_add_outlined),
-                      label: const Text('Invite a resident or staff member'),
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton(
-                      onPressed: () =>
-                          form('Assign a manager', 'manager.assign', [
-                            FormFieldSpec(
-                              'id',
-                              'Manager',
-                              type: 'choice',
-                              choices: options(
-                                'profiles',
-                                'full_name',
-                                where: (p) => p['role'] == 'manager',
-                              ),
-                            ),
-                            propertyField(),
-                            const FormFieldSpec(
-                              'remove',
-                              'Remove this assignment',
-                              type: 'bool',
-                              required: false,
-                            ),
-                          ]),
-                      child: const Text('Manage property assignments'),
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton(
-                      onPressed: () => confirmCommand(
-                        context,
-                        store,
-                        'Run daily reconciliation',
-                        'billing.run',
-                        {},
-                        description: 'Create missing rent charges, expire reservations and generate laundry slots. Existing charges will not be duplicated.',
-                      ),
-                      child: const Text('Run daily reconciliation'),
-                    ),
-                    const SizedBox(height: 20),
-                    Text(
-                      'Private storage',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    Text(
-                      '${(integer(data.data['storage_bytes']) / 1000000).toStringAsFixed(1)} MB tracked · new uploads pause at 900 MB',
-                    ),
-                    const SizedBox(height: 20),
-                    Text(
-                      data.data['operations_status']?['policy']?['approved'] ==
-                              true
-                          ? 'Retention policy approved'
-                          : 'Retention policy needs client approval',
-                    ),
-                    OutlinedButton(
-                      onPressed: () => form(
-                        'Client-approved retention',
-                        'retention.configure',
-                        [
-                          for (final field in const {
-                            'applicant_days': 'Unadmitted applicant ID',
-                            'operations_days': 'Operational personal details',
-                            'payment_proof_days': 'Payment / expense images',
-                            'financial_days': 'Financial free text',
-                            'audit_days': 'Audit detail',
-                            'backup_days': 'Encrypted backup sets',
-                          }.entries)
-                            FormFieldSpec(
-                              field.key,
-                              '${field.value} · days',
-                              type: 'number',
-                            ),
-                          const FormFieldSpec(
-                            'approval_reference',
-                            'Client approval reference',
-                          ),
-                          const FormFieldSpec(
-                            'approved',
-                            'Client approved these periods',
-                            type: 'bool',
-                          ),
-                        ],
-                        description: 'IDs expire 90 days after final checkout. Numeric ledger and audit references remain for reconciliation; these settings redact personal details and expire media. Backup deletion is performed by the named backup operator.',
-                      ),
-                      child: const Text('Configure retention policy'),
-                    ),
-                    OutlinedButton(
-                      onPressed: () =>
-                          form('Document a retention hold', 'retention.hold', [
-                            FormFieldSpec(
-                              'id',
-                              'Resident',
-                              type: 'choice',
-                              choices: options(
-                                'profiles',
-                                'full_name',
-                                where: (p) => p['role'] == 'resident',
-                              ),
-                            ),
-                            const FormFieldSpec(
-                              'until_date',
-                              'Hold expires on',
-                              type: 'date',
-                            ),
-                            const FormFieldSpec(
-                              'note',
-                              'Client authority and reason',
-                              type: 'multiline',
-                            ),
-                          ]),
-                      child: const Text('Record a retention hold'),
-                    ),
-                    const SizedBox(height: 20),
-                    for (final p
-                        in data
-                            .rows('profiles')
-                            .where((p) => p['role'] != 'resident'))
-                      rowTile(
-                        p['full_name'],
-                        label(p['role']),
-                        p['status'],
-                        () => detail('profiles', p),
-                      ),
-                  ] else
-                    const Text(
-                      'Ask an administrator to change staff roles or property assignments.',
-                    ),
-                  const SizedBox(height: 20),
-                  OutlinedButton(
-                    onPressed: store.signOut,
-                    child: const Text('Sign out'),
-                  ),
-                ],
+            children: [
+              for (final p
+                  in data
+                      .rows('profiles')
+                      .where((p) => p['role'] != 'resident'))
+                ManagerRow(
+                  title: p['full_name'],
+                  subtitle: label(p['role']),
+                  status: p['status'],
+                  onTap: () => detail('profiles', p),
+                ),
+            ],
+          ),
+        ],
+      ),
+      const SizedBox(height: 20),
+      ManagerSection(
+        title: 'Housekeeping',
+        children: [
+          ManagerRow(
+            title: 'Notifications',
+            icon: Icons.notifications_none,
+            onTap: showNotifications,
+          ),
+          ManagerRow(
+            title: 'Run daily reconciliation',
+            subtitle: 'Rent charges, reservations & laundry slots',
+            icon: Icons.sync_rounded,
+            onTap: () => confirmCommand(
+              context,
+              store,
+              'Run daily reconciliation',
+              'billing.run',
+              {},
+              description: 'Create missing rent charges, expire reservations and generate laundry slots. Existing charges will not be duplicated.',
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 20),
+      ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        title: const Text(
+          'Storage & retention',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+        ),
+        subtitle: Text(
+          data.data['operations_status']?['policy']?['approved'] == true
+              ? 'Retention policy approved'
+              : 'Retention policy needs client approval',
+          style: const TextStyle(fontSize: 12, color: Palette.muted),
+        ),
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Text(
+                '${(integer(data.data['storage_bytes']) / 1000000).toStringAsFixed(1)} MB tracked · new uploads pause at 900 MB',
+                style: const TextStyle(fontSize: 13),
               ),
             ),
-          ],
-        );
+          ),
+          ManagerRow(
+            title: 'Configure retention policy',
+            icon: Icons.schedule_outlined,
+            onTap: () => form(
+              'Client-approved retention',
+              'retention.configure',
+              [
+                for (final field in const {
+                  'applicant_days': 'Unadmitted applicant ID',
+                  'operations_days': 'Operational personal details',
+                  'payment_proof_days': 'Payment / expense images',
+                  'financial_days': 'Financial free text',
+                  'audit_days': 'Audit detail',
+                  'backup_days': 'Encrypted backup sets',
+                }.entries)
+                  FormFieldSpec(
+                    field.key,
+                    '${field.value} · days',
+                    type: 'number',
+                  ),
+                const FormFieldSpec(
+                  'approval_reference',
+                  'Client approval reference',
+                ),
+                const FormFieldSpec(
+                  'approved',
+                  'Client approved these periods',
+                  type: 'bool',
+                ),
+              ],
+              description: 'IDs expire 90 days after final checkout. Numeric ledger and audit references remain for reconciliation; these settings redact personal details and expire media. Backup deletion is performed by the named backup operator.',
+            ),
+          ),
+          ManagerRow(
+            title: 'Record a retention hold',
+            icon: Icons.lock_clock_outlined,
+            onTap: () => form('Document a retention hold', 'retention.hold', [
+              FormFieldSpec(
+                'id',
+                'Resident',
+                type: 'choice',
+                choices: options(
+                  'profiles',
+                  'full_name',
+                  where: (p) => p['role'] == 'resident',
+                ),
+              ),
+              const FormFieldSpec(
+                'until_date',
+                'Hold expires on',
+                type: 'date',
+              ),
+              const FormFieldSpec(
+                'note',
+                'Client authority and reason',
+                type: 'multiline',
+              ),
+            ]),
+          ),
+        ],
+      ),
+      const SizedBox(height: 20),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: OutlinedButton.icon(
+          onPressed: store.signOut,
+          icon: const Icon(Icons.logout, size: 18),
+          label: const Text('Sign out'),
+        ),
+      ),
+    ],
+  );
 
   Future<void> requestBooking() async {
     await form(
@@ -2509,7 +2408,7 @@ class _AppShellState extends State<AppShell> {
                     child: StatusBadge(latest['status']),
                   ),
                 const SizedBox(height: 16),
-                if (manager) ...[
+                if (staff) ...[
                   if (latest['resident_id'] != null)
                     Text(
                       data.person(latest['resident_id']),
@@ -3345,9 +3244,9 @@ class _ReportsViewState extends State<ReportsView> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Text(
-        widget.store.admin ? 'A clearer picture' : 'Reports',
+        'Reports',
         style: Theme.of(context).textTheme.headlineLarge
-            ?.copyWith(fontSize: widget.store.admin ? 32 : 26),
+            ?.copyWith(fontSize: 26),
       ),
       const SizedBox(height: 8),
       const Text(
@@ -3435,154 +3334,103 @@ class _ReportsViewState extends State<ReportsView> {
                 ),
               ),
               const SizedBox(height: 16),
-              if (!widget.store.admin)
-                for (final r in rows)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          r['property'],
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800,
-                          ),
+              for (final r in rows)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        r['property'],
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
                         ),
-                        const SizedBox(height: 10),
-                        Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: Palette.mint,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Rent collected',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Palette.muted,
-                                ),
-                              ),
-                              Text(
-                                money(r['rent_collected']),
-                                style: const TextStyle(
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                '${money(r['outstanding'])} outstanding',
-                                style: const TextStyle(fontSize: 13),
-                              ),
-                            ],
-                          ),
+                      ),
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Palette.mint,
+                          borderRadius: BorderRadius.circular(20),
                         ),
-                        ExpansionTile(
-                          tilePadding: EdgeInsets.zero,
-                          title: const Text(
-                            'Financial breakdown',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            for (final key in ['deposit_held', 'expenses_paid'])
-                              ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                title: Text(label(key)),
-                                trailing: Text(money(r[key])),
+                            const Text(
+                              'Rent collected',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Palette.muted,
                               ),
+                            ),
+                            Text(
+                              money(r['rent_collected']),
+                              style: const TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${money(r['outstanding'])} outstanding',
+                              style: const TextStyle(fontSize: 13),
+                            ),
                           ],
                         ),
-                        ExpansionTile(
-                          tilePadding: EdgeInsets.zero,
-                          title: const Text(
-                            'Occupancy & operations',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                            ),
+                      ),
+                      ExpansionTile(
+                        tilePadding: EdgeInsets.zero,
+                        title: const Text(
+                          'Financial breakdown',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
                           ),
-                          children: [
-                            for (final fact in [
-                              (
-                                'Occupied beds',
-                                '${r['occupied']} / ${r['serviceable_beds']}',
-                              ),
-                              ('Reserved beds', '${r['reserved']}'),
-                              ('Tasks completed', '${r['tasks_completed']}'),
-                              ('Open complaints', '${r['open_complaints']}'),
-                              ('Open maintenance', '${r['open_maintenance']}'),
-                            ])
-                              ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                title: Text(fact.$1),
-                                trailing: Text(fact.$2),
-                              ),
-                          ],
                         ),
-                      ],
-                    ),
-                  ),
-              if (widget.store.admin)
-                for (final r in rows)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 20),
-                    child: SurfaceCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            r['property'],
-                            style: Theme.of(context).textTheme.headlineMedium,
-                          ),
-                          const SizedBox(height: 18),
-                          Wrap(
-                            spacing: 30,
-                            runSpacing: 20,
-                            children: [
-                              for (final key in [
-                                'rent_collected',
-                                'outstanding',
-                                'deposit_held',
-                                'expenses_paid',
-                                if (widget.store.admin) 'salaries_paid',
-                              ])
-                                SizedBox(
-                                  width: 190,
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Eyebrow(label(key)),
-                                      const SizedBox(height: 6),
-                                      Text(
-                                        money(r[key]),
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .headlineMedium,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                            ],
-                          ),
-                          const Divider(height: 32),
-                          Text(
-                            'Current occupancy: ${r['occupied']} / ${r['serviceable_beds']} serviceable beds · ${r['reserved']} reserved',
-                          ),
-                          Text(
-                            'Tasks completed: ${r['tasks_completed']} · Open complaints: ${r['open_complaints']} · Open maintenance: ${r['open_maintenance']}',
-                          ),
+                          for (final key in [
+                            'deposit_held',
+                            'expenses_paid',
+                            if (widget.store.admin) 'salaries_paid',
+                          ])
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(label(key)),
+                              trailing: Text(money(r[key])),
+                            ),
                         ],
                       ),
-                    ),
+                      ExpansionTile(
+                        tilePadding: EdgeInsets.zero,
+                        title: const Text(
+                          'Occupancy & operations',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        children: [
+                          for (final fact in [
+                            (
+                              'Occupied beds',
+                              '${r['occupied']} / ${r['serviceable_beds']}',
+                            ),
+                            ('Reserved beds', '${r['reserved']}'),
+                            ('Tasks completed', '${r['tasks_completed']}'),
+                            ('Open complaints', '${r['open_complaints']}'),
+                            ('Open maintenance', '${r['open_maintenance']}'),
+                          ])
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(fact.$1),
+                              trailing: Text(fact.$2),
+                            ),
+                        ],
+                      ),
+                    ],
                   ),
+                ),
               FutureBuilder<JsonRow>(
                 future: activity,
                 builder: (context, activitySnapshot) {
@@ -3591,53 +3439,62 @@ class _ReportsViewState extends State<ReportsView> {
                   }
                   final activityData = activitySnapshot.data;
                   if (activityData == null) return const SizedBox.shrink();
-                  if (!widget.store.admin) {
-                    return ExpansionTile(
-                      tilePadding: EdgeInsets.zero,
-                      title: const Text(
-                        'Monthly activity',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      children: [
-                        for (final m in activityData['months'] ?? [])
-                          ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text('${m['property']} · ${m['month']}'),
-                            subtitle: Text(
-                              'Maintenance opened: ${m['maintenance_opened']}\nLate tasks: ${m['tasks_completed_late']} · Missed: ${m['tasks_missed']}',
-                            ),
-                          ),
-                        if ((activityData['months'] as List? ?? []).isEmpty)
-                          const Padding(
-                            padding: EdgeInsets.all(12),
-                            child: Text('No activity in this period.'),
-                          ),
-                      ],
-                    );
-                  }
                   return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (final m in activityData['months'] ?? [])
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: SurfaceCard(
-                            child: Text(
-                              '${m['property']} · ${m['month']}\nMaintenance opened: ${m['maintenance_opened']} · Tasks completed late: ${m['tasks_completed_late']} · Tasks still missed: ${m['tasks_missed']}',
-                            ),
+                      ExpansionTile(
+                        tilePadding: EdgeInsets.zero,
+                        title: const Text(
+                          'Monthly activity',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
+                        children: [
+                          for (final m in activityData['months'] ?? [])
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text('${m['property']} · ${m['month']}'),
+                              subtitle: Text(
+                                'Maintenance opened: ${m['maintenance_opened']}\nLate tasks: ${m['tasks_completed_late']} · Missed: ${m['tasks_missed']}',
+                              ),
+                            ),
+                          if ((activityData['months'] as List? ?? []).isEmpty)
+                            const Padding(
+                              padding: EdgeInsets.all(12),
+                              child: Text('No activity in this period.'),
+                            ),
+                        ],
+                      ),
                       if (widget.store.admin)
-                        for (final m in activityData['managers'] ?? [])
-                          ListTile(
-                            title: Text(m['full_name']),
-                            subtitle: Text(
-                              '${m['entries']} operational entries · ${m['payments_reviewed']} payment reviews (by payment submission date)',
+                        ExpansionTile(
+                          tilePadding: EdgeInsets.zero,
+                          title: const Text(
+                            'Manager activity',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
+                          children: [
+                            for (final m in activityData['managers'] ?? [])
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(m['full_name']),
+                                subtitle: Text(
+                                  '${m['entries']} operational entries · ${m['payments_reviewed']} payment reviews (by payment submission date)',
+                                ),
+                              ),
+                            if ((activityData['managers'] as List? ?? [])
+                                .isEmpty)
+                              const Padding(
+                                padding: EdgeInsets.all(12),
+                                child: Text(
+                                  'No manager activity in this period.',
+                                ),
+                              ),
+                          ],
+                        ),
                     ],
                   );
                 },
