@@ -2,5 +2,8 @@
   "SUPABASE_URL": "https://YOUR_PROJECT.supabase.co",
   "SUPABASE_ANON_KEY": "YOUR_PUBLIC_PUBLISHABLE_KEY",
   "SUPPORT_EMAIL": "",
-  "LEGAL_ENTITY": ""
+  "LEGAL_ENTITY": "",
+  "APP_ENV": "development",
+  "ENABLE_DEMO": true,
+  "ENABLE_PUSH": false
 }

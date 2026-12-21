@@ -57,3 +57,7 @@ Follow [deployment](docs/DEPLOYMENT.md) and [operations](docs/OPERATIONS.md) bef
 ## Preview
 
 [Resident home](docs/screenshots/resident-home.png) · [Administrator dashboard](docs/screenshots/admin-dashboard.png) · [Laundry clock](docs/screenshots/resident-laundry-clock.png) · [Verification record](docs/VALIDATION.md)
+
+## Google Play release
+
+See [release gates and test matrix](docs/PLAY_RELEASE.md), [Data safety inventory](docs/DATA_SAFETY.md), [reviewer access packet](docs/PLAY_REVIEW_PACKET.md) and [verification results](docs/VALIDATION.md). Production configuration starts from `config/release.example.json`; public legal pages and signing remain client-owned launch requirements. Run `npm run release:preflight -- config/release.local.json` before building the store bundle.

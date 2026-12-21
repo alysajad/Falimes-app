@@ -174,22 +174,26 @@ class _AuthScreenState extends State<AuthScreen> {
                     }),
               child: const Text('Forgot password?'),
             ),
-            const Divider(height: 32),
-            const Eyebrow('Take a look around'),
-            const SizedBox(height: 8),
-            const Text('Explore a separate demo. No real data or payments.'),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final role in ['resident', 'manager', 'admin'])
-                  OutlinedButton(
-                    onPressed: busy ? null : () => widget.store.enterDemo(role),
-                    child: Text('${label(role)} demo'),
-                  ),
-              ],
-            ),
+            if (widget.store.demoEnabled) ...[
+              const Divider(height: 32),
+              const Eyebrow('Take a look around'),
+              const SizedBox(height: 8),
+              const Text('Explore a separate demo. No real data or payments.'),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final role in ['resident', 'manager', 'admin'])
+                    OutlinedButton(
+                      onPressed: busy
+                          ? null
+                          : () => widget.store.enterDemo(role),
+                      child: Text('${label(role)} demo'),
+                    ),
+                ],
+              ),
+            ],
           ] else
             TextButton(
               onPressed: widget.store.signOut,

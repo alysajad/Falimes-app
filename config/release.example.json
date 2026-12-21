@@ -1,0 +1,17 @@
+{
+  "APP_ENV": "production",
+  "ENABLE_DEMO": false,
+  "ENABLE_PUSH": false,
+  "SUPABASE_URL": "https://YOUR_PROJECT.supabase.co",
+  "SUPABASE_ANON_KEY": "YOUR_PUBLIC_PUBLISHABLE_KEY",
+  "LEGAL_APPROVED": false,
+  "LEGAL_ENTITY": "",
+  "SUPPORT_EMAIL": "",
+  "PRIVACY_POLICY_URL": "",
+  "SUPPORT_URL": "",
+  "ACCOUNT_DELETION_URL": "",
+  "PRIVACY_LAST_UPDATED": "",
+  "RETENTION_NOTICE": "",
+  "DELETION_TIMELINE": "",
+  "PROCESSOR_NOTICE": ""
+}

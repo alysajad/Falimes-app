@@ -1,19 +1,40 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/store.dart';
 import '../features/auth_screen.dart';
 import '../features/shell.dart';
 import '../theme/falimees_theme.dart';
+import '../features/public_pages.dart';
+import 'release_config.dart';
 
 final storeProvider = Provider<FalimeesStore>(
   (ref) => throw StateError('Bootstrap must supply the store.'),
 );
 Future<void> bootstrap({bool staffPortal = false}) async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (!ReleaseConfig.productionReady) {
+    runApp(
+      MaterialApp(
+        theme: falimeesTheme(),
+        home: const Scaffold(
+          body: SafeArea(
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: Text(
+                  'This release is not configured. Please contact your hostel office.',
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return;
+  }
   const url = String.fromEnvironment('SUPABASE_URL');
   const key = String.fromEnvironment('SUPABASE_ANON_KEY');
   SupabaseClient? client;
@@ -29,7 +50,8 @@ Future<void> bootstrap({bool staffPortal = false}) async {
     ),
   );
   final demoRole = Uri.base.queryParameters['demo'];
-  if (['resident', 'manager', 'admin'].contains(demoRole)) {
+  if (store.demoEnabled &&
+      ['resident', 'manager', 'admin'].contains(demoRole)) {
     await store.enterDemo(demoRole!);
   } else {
     await store.refresh();
@@ -138,72 +160,4 @@ class AppGate extends ConsumerWidget {
       },
     );
   }
-}
-
-class PublicPage extends StatelessWidget {
-  const PublicPage({super.key, this.privacy = false, this.deletion = false});
-  final bool privacy, deletion;
-  static const supportEmail = String.fromEnvironment('SUPPORT_EMAIL');
-  static const legalEntity = String.fromEnvironment('LEGAL_ENTITY');
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Wordmark(size: 32)),
-    body: Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 720),
-        child: ListView(
-          padding: const EdgeInsets.all(24),
-          children: [
-            Text(
-              privacy
-                  ? 'Your information'
-                  : deletion
-                  ? 'Request account deletion'
-                  : 'How can we help?',
-              style: Theme.of(context).textTheme.headlineLarge,
-            ),
-            const SizedBox(height: 24),
-            Text(
-              privacy
-                  ? 'Falimees stores your admission information, stay, rent records and service requests. Only you and Falimees administrators can open your identity documents. Property managers see your verification status and the information needed to manage your stay. Ratings identify you to administrators; managers see summaries and reviewed comments.'
-                  : deletion
-                  ? 'Sign in and open Me → Request account deletion. If you cannot sign in, contact your hostel office and ask them to record an account-deletion request after verifying your identity. Outstanding dues do not prevent you from making this request. Administrators will explain any business records that must be retained.'
-                  : 'For hostel matters, contact the office listed on your Home screen. For a service issue, open Services → Complaints & support. For account recovery, use the password-reset option or contact the hostel office.',
-            ),
-            const SizedBox(height: 24),
-            if (legalEntity.isNotEmpty) Text('Operated by $legalEntity.'),
-            if (supportEmail.isNotEmpty)
-              TextButton.icon(
-                onPressed: () => launchUrl(
-                  Uri(
-                    scheme: 'mailto',
-                    path: supportEmail,
-                    queryParameters: {
-                      'subject': deletion
-                          ? 'Falimees account deletion request'
-                          : 'Falimees support',
-                    },
-                  ),
-                ),
-                icon: const Icon(Icons.email_outlined),
-                label: Text(supportEmail),
-              )
-            else
-              const Text(
-                'Contact the office at your Falimees hostel for account help. Public support contact details are awaiting client configuration.',
-              ),
-            if (privacy)
-              const Text(
-                'Identity images are retained during your stay and for 90 days after final checkout, unless an authorized hold applies. Administrators explain the approved retention of other business records when processing deletion. Financial and audit references can remain after the login and personal profile are erased.',
-              ),
-            const SizedBox(height: 24),
-            OutlinedButton(
-              onPressed: () => context.go('/'),
-              child: const Text('Back to Falimees'),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }

@@ -24,11 +24,13 @@ jobs:
       - run: flutter test
       - run: npm ci
       - run: npm run test:db
+      - run: npm run test:security
+      - run: npm run test:release
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
       - run: deno check --config supabase/functions/deno.json supabase/functions/api/index.ts supabase/functions/jobs/index.ts
-      - run: flutter build web --release
+      - run: flutter build web --release --dart-define=APP_ENV=development --dart-define=ENABLE_DEMO=true
       - run: npx playwright install --with-deps chromium
       - name: Browser workflows
         run: npm run test:browser

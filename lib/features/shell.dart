@@ -16,6 +16,7 @@ import 'resident_navigation.dart';
 import 'resident_payments.dart';
 import 'resident_profile.dart';
 import 'profile_editor.dart';
+import 'public_pages.dart';
 import 'services_carousel.dart';
 import '../shared/csv_export.dart';
 import '../shared/service_artwork.dart';
@@ -1665,6 +1666,7 @@ class _AppShellState extends State<AppShell> {
               'Contact administration to change your role or property access.',
               style: TextStyle(fontSize: 12, color: Palette.muted),
             ),
+            const PolicyLinks(staff: true),
             const SizedBox(height: 20),
             Align(
               alignment: Alignment.centerLeft,
@@ -1854,6 +1856,7 @@ class _AppShellState extends State<AppShell> {
         ],
       ),
       const SizedBox(height: 20),
+      const PolicyLinks(staff: true),
       Align(
         alignment: Alignment.centerLeft,
         child: OutlinedButton.icon(

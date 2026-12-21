@@ -1,3 +1,23 @@
+# Play release preparation — 21 December 2026
+
+Source changes: guarded release/demo configuration, explicit push opt-in configuration, Android backup/device-transfer exclusions and cleartext restriction, shared public legal pages/static generator, release preflight/CI regressions, late-pagination account isolation, physical deletion quota accounting and complete newer-profile-field restore suppression. The pre-existing unfinished security tests were integrated and their HTTP mock was corrected to include the request metadata required by PostgREST.
+
+| Check | Result |
+| --- | --- |
+| Flutter static analysis | Passed, no issues |
+| Flutter tests | 28 passed (21 existing UI tests, 4 account-pagination regressions, 3 release/legal-page tests) |
+| PostgreSQL suite | 60 checks passed using in-memory PGlite with mocked Auth |
+| Additional security regressions | Passed pending-deletion quota, ownership/private helper grants, repeated restore suppression, personal-field cleanup and retained financial references |
+| Release tooling tests | 3 passed: configuration rejection, HTML escaping and public deletion page generation/approval gate |
+| Web release-mode preview build | Passed with explicit development/demo defines and locally bundled web resources; no production credentials used |
+| Android resource compilation | `aapt2 compile` passed for updated resources; not a signed app or full Gradle/AAB build |
+| Browser workflow | Not completed: default cached browser revision absent; explicitly selected cached Chromium then exited with SIGTRAP before page navigation inside the constrained sandbox |
+| Live backend / AAB / Play Console | Not tested or changed; signing, legal details, hosted verification, reviewer access and required closed testing remain release gates |
+
+Tests ran in disposable source copies with Bubblewrap network/process/user isolation, read-only cached tools/dependencies, an empty allowlisted environment, 3 GiB scratch filesystem, 240-second CPU/300-second wall limit, 24 GiB virtual-address cap, 512 MiB per-file cap, process/descriptor limits and a 512 MiB Node heap. No dependency installation, external-service probes, real identities or production writes were used. Flutter emitted read-only cache-stamp warnings; analysis/tests/web compilation still completed. Browser evidence and a full signed Android build remain pending. See [release tracker](PLAY_RELEASE.md), [data inventory](DATA_SAFETY.md) and [review packet](PLAY_REVIEW_PACKET.md).
+
+---
+
 # Verification record
 
 Profile personalization and payment simplification, 12 December 2026: 19 Flutter tests passed, including 320 px / 1.6× text validation and staged-avatar selection; 59 PostgreSQL checks passed, including phone normalization, ownership boundaries, replacement cleanup and idempotent retries. `flutter analyze` and the API's Deno type check passed. Web and Android debug builds passed, and the Android APK was installed on the connected device. Profile browser coverage includes malformed-phone rejection, normalized saving, avatar choice, photo upload, cancellation and 320/390/880 px previews. Live Auth/Storage still require the new migration/API deployment and staging checks described in [deployment](DEPLOYMENT.md).

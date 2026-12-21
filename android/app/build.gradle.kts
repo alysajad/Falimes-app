@@ -1,5 +1,6 @@
 import java.util.Properties
 import java.io.FileInputStream
+import java.util.Base64
 
 plugins {
     id("com.android.application")
@@ -65,7 +66,17 @@ flutter {
 }
 
 gradle.taskGraph.whenReady {
-    if (allTasks.any { it.name.contains("Release") } && !signingPropertiesFile.exists()) {
-        throw GradleException("Configure client release signing in android/key.properties before building a release.")
+    if (allTasks.any { it.name.contains("Release") }) {
+        if (!signingPropertiesFile.exists()) {
+            throw GradleException("Configure client release signing in android/key.properties before building a release.")
+        }
+        val defines = (project.findProperty("dart-defines") as? String).orEmpty()
+            .split(',').filter { it.isNotBlank() }.associate {
+                val entry = String(Base64.getDecoder().decode(it), Charsets.UTF_8).split('=', limit = 2)
+                entry[0] to entry.getOrElse(1) { "" }
+            }
+        if (defines["APP_ENV"] != "production" || defines["ENABLE_DEMO"] != "false" || defines["LEGAL_APPROVED"] != "true") {
+            throw GradleException("Production configuration required. Run release:preflight with config/release.local.json, then pass that file using --dart-define-from-file.")
+        }
     }
 }

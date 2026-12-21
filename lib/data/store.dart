@@ -6,13 +6,27 @@ import 'package:supabase_flutter/supabase_flutter.dart' hide Snapshot;
 import 'package:uuid/uuid.dart';
 
 import '../shared/push_notifications.dart';
+import '../app/release_config.dart';
 import 'models.dart';
 import 'demo.dart';
 
 class FalimeesStore extends ChangeNotifier {
-  FalimeesStore(this.client) {
+  FalimeesStore(this.client, {this.demoEnabled = ReleaseConfig.demoEnabled}) {
+    _accountId = client?.auth.currentUser?.id;
     if (client != null) {
       _subscription = client!.auth.onAuthStateChange.listen((event) {
+        final nextAccount = event.session?.user.id;
+        if (nextAccount != _accountId) {
+          ++_generation;
+          _accountId = nextAccount;
+          snapshot = null;
+          sessionProfile = null;
+          mfaSecret = null;
+          mfaFactor = null;
+          passwordRecovery = false;
+          _pushStarted = false;
+          unawaited(push.stop());
+        }
         if (event.event == AuthChangeEvent.passwordRecovery) {
           passwordRecovery = true;
         }
@@ -21,11 +35,14 @@ class FalimeesStore extends ChangeNotifier {
     }
   }
   final SupabaseClient? client;
+  final bool demoEnabled;
+  bool get pushEnabled => ReleaseConfig.pushEnabled;
   StreamSubscription<AuthState>? _subscription;
   final PushNotifications push = PushNotifications();
   final DemoDatabase demoDb = DemoDatabase();
   bool demo = false, loading = false, passwordRecovery = false;
   String? error, mfaSecret, mfaFactor;
+  String? _accountId;
   JsonRow? sessionProfile;
   Snapshot? snapshot;
   String demoRole = 'resident';
@@ -78,7 +95,7 @@ class FalimeesStore extends ChangeNotifier {
             if (generation != _generation) return;
             snapshot!.data['operations_status'] = operations;
           }
-          if (!_pushStarted && !kIsWeb) {
+          if (pushEnabled && !_pushStarted && !kIsWeb) {
             _pushStarted = true;
             unawaited(_resumePush());
           }
@@ -162,10 +179,11 @@ class FalimeesStore extends ChangeNotifier {
   }
 
   Future<void> _resumePush() async {
+    final owner = client?.auth.currentUser?.id;
     try {
       await push.resume(
         register: (token) async {
-          if (!demo && loggedIn) {
+          if (!demo && loggedIn && owner == client?.auth.currentUser?.id) {
             await command('device.register', {'token': token});
           }
         },
@@ -177,20 +195,32 @@ class FalimeesStore extends ChangeNotifier {
   }
 
   Future<void> enablePush() async {
+    if (!pushEnabled) {
+      throw Exception(
+        'Device alerts are not enabled in this build. Your in-app inbox is available.',
+      );
+    }
     if (demo) {
       throw Exception(
         'Push notifications are available after signing in to a real account.',
       );
     }
+    final owner = client?.auth.currentUser?.id;
     await push.enable(
       register: (token) async {
-        await command('device.register', {'token': token});
+        if (!demo && owner != null && owner == client?.auth.currentUser?.id) {
+          await command('device.register', {'token': token});
+        }
       },
       refresh: refresh,
     );
   }
 
   Future<void> enterDemo(String selectedRole) async {
+    if (!demoEnabled ||
+        !['resident', 'manager', 'admin'].contains(selectedRole)) {
+      throw StateError('Demo access is not enabled.');
+    }
     demo = true;
     demoRole = selectedRole;
     passwordRecovery = false;
@@ -198,23 +228,38 @@ class FalimeesStore extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
+    // Invalidate pending reads immediately, before any network cleanup.
+    ++_generation;
+    snapshot = null;
+    sessionProfile = null;
+    loading = false;
+    changed();
     if (!demo && client?.auth.currentSession != null) {
       try {
         if (push.token != null) {
-          await command('device.remove', {'token': push.token});
+          await client!.rpc(
+            'app_command',
+            params: {
+              'p_action': 'device.remove',
+              'p_payload': {'token': push.token},
+              'p_request_id': const Uuid().v4(),
+            },
+          );
         }
       } catch (_) {
         /* Logout must still work when offline. */
       }
-      await push.stop();
+      await push.unregister();
       _pushStarted = false;
       await client!.auth.signOut(scope: SignOutScope.local);
     }
     demo = false;
+    ++_generation;
     snapshot = null;
     sessionProfile = null;
     mfaSecret = null;
     mfaFactor = null;
+    passwordRecovery = false;
     error = null;
     changed();
   }
@@ -309,12 +354,19 @@ class FalimeesStore extends ChangeNotifier {
   }
 
   Future<void> loadEntity(String table) async {
-    if (demo) return;
-    final existing = snapshot!.rows(table);
+    if (demo || snapshot == null) return;
+    final generation = _generation;
+    final target = snapshot!;
+    final existing = target.rows(table);
     final page = await client!.rpc(
       'entity_page',
       params: {'p_table': table, 'p_offset': existing.length},
     );
+    if (_disposed ||
+        generation != _generation ||
+        !identical(target, snapshot)) {
+      return;
+    }
     final ids = existing.map((e) => e['id']).toSet();
     for (final row in page as List) {
       if (ids.add(row['id'])) existing.add(Map<String, dynamic>.from(row));
@@ -324,13 +376,20 @@ class FalimeesStore extends ChangeNotifier {
   }
 
   Future<void> loadMore(String kind) async {
-    if (demo) return;
+    if (demo || snapshot == null) return;
+    final generation = _generation;
+    final target = snapshot!;
     final existing = snapshot?.records(kind).length ?? 0;
     final data = await client!.rpc(
       'records_page',
       params: {'p_kind': kind, 'p_offset': existing},
     );
-    final rows = snapshot!.rows('records');
+    if (_disposed ||
+        generation != _generation ||
+        !identical(target, snapshot)) {
+      return;
+    }
+    final rows = target.rows('records');
     final ids = rows.map((r) => r['id']).toSet();
     for (final row in data as List) {
       if (ids.add(row['id'])) rows.add(Map<String, dynamic>.from(row));
@@ -341,6 +400,7 @@ class FalimeesStore extends ChangeNotifier {
 
   @override
   void dispose() {
+    ++_generation;
     _disposed = true;
     _subscription?.cancel();
     unawaited(push.stop());

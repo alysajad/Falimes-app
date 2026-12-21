@@ -107,4 +107,17 @@ class PushNotifications {
     await _foreground?.cancel();
     await _opened?.cancel();
   }
+
+  Future<void> unregister() async {
+    await stop();
+    token = null;
+    if (kIsWeb || Firebase.apps.isEmpty) return;
+    try {
+      await FirebaseMessaging.instance.unregister().timeout(
+        const Duration(seconds: 5),
+      );
+    } catch (_) {
+      // Local sign-out must complete even offline. Server delivery contains no private details.
+    }
+  }
 }

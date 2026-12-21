@@ -5,6 +5,7 @@ import '../data/models.dart';
 import '../data/store.dart';
 import '../shared/profile_picture.dart';
 import '../theme/falimees_theme.dart';
+import 'public_pages.dart';
 
 class ResidentProfile extends StatelessWidget {
   const ResidentProfile({
@@ -194,12 +195,13 @@ class ResidentProfile extends StatelessWidget {
                   title: 'View notifications',
                   onTap: onNotifications,
                 ),
-                _row(
-                  icon: CupertinoIcons.device_phone_portrait,
-                  title: 'Enable mobile notifications',
-                  subtitle: 'Optional updates on this device',
-                  onTap: onEnablePush,
-                ),
+                if (store == null || store!.pushEnabled)
+                  _row(
+                    icon: CupertinoIcons.device_phone_portrait,
+                    title: 'Enable mobile notifications',
+                    subtitle: 'Optional updates on this device',
+                    onTap: onEnablePush,
+                  ),
               ],
             ),
             const SizedBox(height: 24),
@@ -212,6 +214,7 @@ class ResidentProfile extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
+            const PolicyLinks(),
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
