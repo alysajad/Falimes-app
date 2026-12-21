@@ -10,7 +10,8 @@
     "test:security": "node scripts/test_security.mjs",
     "test:release": "node --test scripts/test_release.mjs",
     "release:preflight": "node scripts/release_preflight.mjs",
-    "build:public": "node scripts/build_public_pages.mjs"
+    "build:public": "node scripts/build_public_pages.mjs",
+    "test:ios": "python3 scripts/check_ios.py && node --test scripts/test_ios_release.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.14",

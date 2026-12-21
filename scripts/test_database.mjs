@@ -136,6 +136,30 @@ try{
  await check('retention records approving administrator',async()=>assert.equal((await db.query('select operations_status() d')).rows[0].d.policy.approved_by,ids.admin));
  await cmd('profile.rent',{id:ids.resident,amount:900000,deposit:0});
  await check('rent change starts on a future anniversary',async()=>{const p=(await db.query('select * from public.profiles where id=$1',[ids.resident])).rows[0];assert.equal(p.monthly_rent,750000);assert.equal(p.next_rent,900000);assert.ok(new Date(p.next_rent_effective)>new Date());});
+ await as('manager');
+ const staffDeletePayload={kind:'deletion',title:'Delete account',details:{body:'Please remove my staff account'}};
+ const staffDeleteKey=crypto.randomUUID();
+ const staffDeletion=(await cmd('record.create',staffDeletePayload,staffDeleteKey)).id;
+ await check('manager can submit and read only their own deletion request',async()=>{
+  const r=(await db.query('select * from public.records where id=$1',[staffDeletion])).rows[0];
+  assert.equal(r.resident_id,ids.manager); assert.equal(r.created_by,ids.manager); assert.equal(r.admin_only,true);
+ });
+ await check('deletion retries and repeated submissions reuse the request',async()=>{
+  assert.equal((await cmd('record.create',staffDeletePayload,staffDeleteKey)).id,staffDeletion);
+  assert.equal((await cmd('record.create',staffDeletePayload)).id,staffDeletion);
+ });
+ await denies('deletion retry cannot change payload',()=>cmd('record.create',{...staffDeletePayload,title:'Changed'},staffDeleteKey));
+ await denies('staff cannot request deletion of another user',()=>cmd('record.create',{...staffDeletePayload,resident_id:ids.other}));
+ await denies('manager cannot execute account erasure',()=>db.query('select begin_account_deletion($1,$2)',[staffDeletion,'Not authorized']));
+ await denies('private pre-deletion command cannot be called directly',()=>db.query('select app_command_before_deletion($1,$2::jsonb,$3::uuid)',['record.create',JSON.stringify(staffDeletePayload),crypto.randomUUID()]));
+ await as('other');
+ await check('other residents cannot read staff deletion requests',async()=>assert.equal((await db.query('select * from public.records where id=$1',[staffDeletion])).rows.length,0));
+ await as('admin'); await denies('admin deletion requires MFA',()=>cmd('record.create',staffDeletePayload));
+ await as('admin','aal2');
+ const adminDeletion=(await cmd('record.create',staffDeletePayload)).id;
+ await denies('last administrator can request but must hand over before erasure',()=>db.query('select begin_account_deletion($1,$2)',[adminDeletion,'Identity checked; retained ledger explained']));
+ await as('manager');
+ await check('manager cannot read administrator deletion request',async()=>assert.equal((await db.query('select * from public.records where id=$1',[adminDeletion])).rows.length,0));
  await as('resident'); const deletion=(await cmd('record.create',{kind:'deletion',title:'Delete my account',details:{body:'Please delete'}})).id;
  await as('admin','aal2');
  await denies('active stay must be checked out before erasure',()=>db.query('select begin_account_deletion($1,$2)',[deletion,'Identity checked; retained ledger explained']));
@@ -147,9 +171,25 @@ try{
  await db.query("insert into public.attachments(id,owner_id,property_id,purpose,parent_id,object_path,bytes,status) values($1,$2,$3,'identity',$2,'identity/test.jpg',100000,'complete')",[imageId,ids.resident,ids.p1]);
  await db.query("update public.profiles set billing_end=current_date-91 where id=$1",[ids.resident]);
  await check('identity expires 90 days after final checkout',async()=>assert.equal((await db.query('select * from expired_media_batch()')).rows.length,1));
+ await db.exec('reset role');
+ const portrait=crypto.randomUUID(),pendingPortrait=crypto.randomUUID();
+ for(const [id,status] of [[portrait,'complete'],[pendingPortrait,'reserved']]) {
+  await db.query("insert into public.attachments(id,owner_id,purpose,parent_id,object_path,bytes,status) values($1,$2,'avatar',$2,$3,1000,$4)",[id,ids.resident,'avatar/'+id+'.jpg',status]);
+ }
+ await db.query('update public.profiles set profile_photo_id=$2,avatar_id=null where id=$1',[ids.resident,portrait]);
  await as('admin','aal2');
  await db.query('select begin_account_deletion($1,$2)',[deletion,'Identity checked; retained ledger explained']);
  await check('erasure anonymizes profile and preserves outstanding ledger',async()=>{const p=(await db.query('select * from public.profiles where id=$1',[ids.resident])).rows[0];assert.equal(p.status,'deleted');assert.equal(p.full_name,'Deleted resident');assert.equal((await db.query('select * from public.charges where id=$1',[charge])).rows.length,1);});
+ await check('deletion immediately revokes completed and interrupted portraits and queues physical removal',async()=>{
+  assert.equal((await db.query('select * from public.attachments where id=$1',[portrait])).rows.length,0);
+  await db.exec('reset role');
+  for(const id of [portrait,pendingPortrait]) {
+   assert.equal((await db.query('select status from public.attachments where id=$1',[id])).rows[0].status,'deleted');
+   assert.equal((await db.query("select count(*)::int n from public.deletion_manifest where subject_id=$1 and kind='attachment' and purged_at is null",[id])).rows[0].n,1);
+  }
+  assert.equal((await db.query('select profile_photo_id from public.profiles where id=$1',[ids.resident])).rows[0].profile_photo_id,null);
+  await as('admin','aal2');
+ });
  await as('resident');await denies('erased account loses API access immediately',()=>db.query('select app_snapshot()'));
  await as('admin','aal2');
  // A minor cannot check in or take leave without staff-recorded guardian consent.
@@ -168,5 +208,24 @@ try{
  await check('minor leave records its own consent evidence',async()=>{const r=(await db.query('select details from public.records where id=$1',[leave])).rows[0];assert.ok(r.details.guardian_confirmation);});
  await cmd('manager.assign',{id:ids.manager,property_id:ids.p1,remove:true});
  await as('manager');await check('revoked assignment immediately removes data',async()=>assert.equal((await db.query('select * from public.payments')).rows.length,0));
+ await as('admin','aal2');
+ await check('staff erasure removes assignments and remains idempotent',async()=>{
+  assert.equal((await db.query('select begin_account_deletion($1,$2) id',[staffDeletion,'Identity checked; handover and retained records explained'])).rows[0].id,ids.manager);
+  assert.equal((await db.query('select begin_account_deletion($1,$2) id',[staffDeletion,'Retry after Auth failure'])).rows[0].id,ids.manager);
+  const p=(await db.query('select * from public.profiles where id=$1',[ids.manager])).rows[0];
+  assert.equal(p.status,'deleted'); assert.equal(p.full_name,'Deleted account');
+  assert.equal((await db.query('select * from public.manager_properties where user_id=$1',[ids.manager])).rows.length,0);
+ });
+ await as('manager'); await denies('deleted staff cannot create more requests',()=>cmd('record.create',staffDeletePayload));
+ await as('admin','aal2');
+ await db.exec('reset role');
+ const secondAdmin=crypto.randomUUID();
+ await db.query('insert into auth.users values($1,now())',[secondAdmin]);
+ await db.query("insert into public.profiles(id,full_name,email,role) values($1,'Second administrator','second-admin@test.example','admin')",[secondAdmin]);
+ await as('admin','aal2');
+ await check('administrator can erase own account after handover',async()=>{
+  assert.equal((await db.query('select begin_account_deletion($1,$2) id',[adminDeletion,'Identity checked; successor administrator ready'])).rows[0].id,ids.admin);
+ });
+ await denies('erased administrator loses access',()=>db.query('select app_snapshot()'));
  console.log(`\n${passed} database checks passed. Real PostgreSQL semantics via PGlite; Supabase Auth/Storage integration requires staging validation.`);
 }catch(e){console.error('DATABASE TEST FAILED:',e.message,e.detail??'',e.where??'');process.exitCode=1;}finally{await db.close();}

@@ -4,9 +4,8 @@
 <dict>
 	<key>FlutterDeepLinkingEnabled</key><false/>
     <key>CFBundleURLTypes</key><array><dict><key>CFBundleURLSchemes</key><array><string>com.falimees.app</string></array></dict></array>
-    <key>NSPhotoLibraryUsageDescription</key><string>Select identity documents or evidence you choose to submit to Falimees.</string>
-    <key>NSCameraUsageDescription</key><string>Photograph a document or issue you choose to submit to Falimees.</string>
-    <key>UIBackgroundModes</key><array><string>fetch</string><string>remote-notification</string></array>
+    <key>NSPhotoLibraryUsageDescription</key><string>Choose a profile photo, identity document or issue/payment evidence to upload to Falimees. Only the image you select is shared.</string>
+    <key>FirebaseMessagingAutoInitEnabled</key><false/>
     <key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

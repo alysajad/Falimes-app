@@ -397,9 +397,12 @@ class DemoDatabase {
           values = values
               .where(
                 (x) =>
-                    x['admin_only'] != true &&
-                    x['kind'] != 'rating' &&
-                    x['kind'] != 'deletion',
+                    (x['kind'] == 'deletion' &&
+                        x['resident_id'] == uid &&
+                        x['created_by'] == uid) ||
+                    (x['admin_only'] != true &&
+                        x['kind'] != 'rating' &&
+                        x['kind'] != 'deletion'),
               )
               .toList();
         }
@@ -697,7 +700,9 @@ class DemoDatabase {
         }
         target = insert('records', {
           ...p,
-          'resident_id': role == 'resident' ? uid : p['resident_id'],
+          'resident_id': role == 'resident' || kind == 'deletion'
+              ? uid
+              : p['resident_id'],
           'property_id': p['property_id'] ?? propertyId,
           'status': kind == 'content'
               ? 'draft'

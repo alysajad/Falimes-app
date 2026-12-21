@@ -1,5 +1,9 @@
 # Deployment
 
+Apple distribution: follow [APP_STORE_RELEASE.md](APP_STORE_RELEASE.md) and [APPLE_APP_PRIVACY.md](APPLE_APP_PRIVACY.md). The iOS Run Script now requires Node on PATH and blocks release/profile/archive builds without approved production configuration. Android preview packaging still retains all demo roles.
+
+All-role in-app deletion requires migration `202612210012_all_role_account_deletion.sql`; deploy it before shipping the updated staff Settings flow. Validate self-request ownership, administrator handover, Auth/job retries and avatar Storage removal in staging. No remote migration was applied during the local Apple-readiness pass.
+
 Client project: `ckwhrmoacrpultteqpvv`. Its public endpoint was reachable during development, but the Falimees `session_profile` RPC was absent. No live schema, accounts or settings were changed using the public key. Public keys cannot install the database or deploy privileged functions.
 
 ## Install the database

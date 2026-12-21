@@ -9,8 +9,8 @@ import '../app/release_config.dart';
 import '../theme/falimees_theme.dart';
 
 class PolicyLinks extends StatelessWidget {
-  const PolicyLinks({super.key, this.staff = false});
-  final bool staff;
+  const PolicyLinks({super.key, this.onDeleteRequest});
+  final VoidCallback? onDeleteRequest;
 
   @override
   Widget build(BuildContext context) => Wrap(
@@ -29,13 +29,9 @@ class PolicyLinks extends StatelessWidget {
             .push(MaterialPageRoute<void>(builder: (_) => const PublicPage())),
         child: const Text('Support'),
       ),
-      if (staff)
+      if (onDeleteRequest != null)
         TextButton(
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => const PublicPage(deletion: true),
-            ),
-          ),
+          onPressed: onDeleteRequest,
           child: const Text('Account deletion'),
         ),
     ],

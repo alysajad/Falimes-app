@@ -1,3 +1,24 @@
+# Apple release preparation — 21 December 2026
+
+Official-source review and fixes completed on Linux. Confirmed individual Apple Developer account and no Mac currently available. See the [App Store checklist](APP_STORE_RELEASE.md) and [Apple privacy inventory](APPLE_APP_PRIVACY.md).
+
+| Check | Result |
+| --- | --- |
+| Flutter analysis | Passed, no issues |
+| Flutter suite | 31 tests passed, including Manager/Admin in-app deletion submission and preservation of all preview demo roles |
+| Database suite | 75 checks passed in PGlite: self-only requests, retry/deduplication, cross-role privacy, MFA, last-admin handover, staff erasure/assignment cleanup, immediate portrait-access revocation and removal queue, existing role/finance/guardian rules |
+| Security regressions | Passed: pending deletion quota, ownership/private helper grants, restore suppression, financial reference preservation |
+| Common release tooling | 3 tests passed |
+| iOS source checks | Passed: permission minimization, disabled FCM auto-init, callback scheme, manifest categories/resource wiring, opaque 1024 icon and catalog files |
+| iOS build guard / preflight | 6 tests passed: production config, debug demos vs archives, incomplete/preview/push rejection, toolchain/bundle identity, duplicate defines, platform-specific preflight |
+| Release example config | Correctly blocked by 15 unresolved configuration checks; no values invented or approval flags changed |
+| Native iOS compilation/signing/archive | Not run: no Mac/Xcode available. Source/plugin manifest presence does not prove native resource bundling or SDK signature compliance |
+| Deployment / TestFlight / App Store | Not performed. Migration, live Auth/Storage/jobs, policies, account setup, archive validation and device acceptance remain required |
+
+The iOS privacy manifest covers current first-party application processing. Native Firebase/Flutter transitive resources and provider practices need final-archive/operator review. iOS production is inbox-only until APNs setup is explicitly implemented and tested. Account-deletion completion confirmation remains an operator process; it is not automatically emailed. Existing Android preview APK artifacts were not rebuilt for this pass.
+
+---
+
 # Play release preparation — 21 December 2026
 
 Source changes: guarded release/demo configuration, explicit push opt-in configuration, Android backup/device-transfer exclusions and cleartext restriction, shared public legal pages/static generator, release preflight/CI regressions, late-pagination account isolation, physical deletion quota accounting and complete newer-profile-field restore suppression. The pre-existing unfinished security tests were integrated and their HTTP mock was corrected to include the request metadata required by PostgREST.

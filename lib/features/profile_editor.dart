@@ -70,7 +70,10 @@ class _ProfileEditorState extends State<ProfileEditor> {
 
   Future<void> pickPhoto() async {
     try {
-      final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        requestFullMetadata: false,
+      );
       if (picked == null) return;
       final input = await picked.readAsBytes();
       if (input.length > 12000000) {

@@ -26,6 +26,7 @@ jobs:
       - run: npm run test:db
       - run: npm run test:security
       - run: npm run test:release
+      - run: npm run test:ios
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x

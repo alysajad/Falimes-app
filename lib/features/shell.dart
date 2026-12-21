@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 
+import '../app/release_config.dart';
 import '../data/models.dart';
 import '../data/store.dart';
 import '../theme/falimees_theme.dart';
@@ -1607,31 +1608,35 @@ class _AppShellState extends State<AppShell> {
           message(readableError(e));
         }
       },
-      onDeleteRequest: () => form(
-        'Request account deletion',
-        'record.create',
-        const [
-          FormFieldSpec(
-            'body',
-            'Additional information',
-            type: 'multiline',
-            required: false,
-          ),
-        ],
-        initial: const {
-          'kind': 'deletion',
-          'title': 'Account deletion request',
-        },
-        description: 'Outstanding dues do not prevent a request. Staff will verify your identity and explain any retained business records.',
-        transform: (v) => {
-          'kind': 'deletion',
-          'title': 'Account deletion request',
-          'details': {'body': v['body']},
-        },
-      ),
+      onDeleteRequest: requestAccountDeletion,
       onSignOut: store.signOut,
     );
   }
+
+  Future<void> requestAccountDeletion() => form(
+    'Request account deletion',
+    'record.create',
+    const [
+      FormFieldSpec(
+        'body',
+        'Additional information (optional)',
+        type: 'multiline',
+        required: false,
+      ),
+    ],
+    initial: const {'kind': 'deletion', 'title': 'Account deletion request'},
+    description:
+        'This requests removal of your login and personal information. '
+        'Outstanding dues do not prevent a request. Any records legally retained '
+        'will be explained during review. '
+        '${ReleaseConfig.legalValues['DELETION_TIMELINE']!.isEmpty ? 'The processing timeframe will be confirmed during review in this test workspace.' : ReleaseConfig.legalValues['DELETION_TIMELINE']}',
+    transform: (v) => {
+      'kind': 'deletion',
+      'title': 'Account deletion request',
+      'details': {'body': v['body']},
+    },
+    button: 'Request deletion',
+  );
 
   Widget settings() => manager
       ? Column(
@@ -1666,7 +1671,7 @@ class _AppShellState extends State<AppShell> {
               'Contact administration to change your role or property access.',
               style: TextStyle(fontSize: 12, color: Palette.muted),
             ),
-            const PolicyLinks(staff: true),
+            PolicyLinks(onDeleteRequest: requestAccountDeletion),
             const SizedBox(height: 20),
             Align(
               alignment: Alignment.centerLeft,
@@ -1856,7 +1861,7 @@ class _AppShellState extends State<AppShell> {
         ],
       ),
       const SizedBox(height: 20),
-      const PolicyLinks(staff: true),
+      PolicyLinks(onDeleteRequest: requestAccountDeletion),
       Align(
         alignment: Alignment.centerLeft,
         child: OutlinedButton.icon(
@@ -2223,7 +2228,10 @@ class _AppShellState extends State<AppShell> {
 
   Future<void> upload(String purpose, String parent) async {
     try {
-      final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        requestFullMetadata: false,
+      );
       if (picked == null) return;
       final bytes = await picked.readAsBytes();
       if (bytes.length > 12000000) {
@@ -3062,7 +3070,7 @@ class _AppShellState extends State<AppShell> {
           action(
             'Process account deletion',
             () => form(
-              'Erase resident account',
+              'Erase account',
               'delete_account',
               [
                 const FormFieldSpec(
@@ -3072,7 +3080,7 @@ class _AppShellState extends State<AppShell> {
                 ),
               ],
               initial: {'id': r['id']},
-              description: 'Record checkout first. This revokes access, erases the login and anonymizes the profile. Retained business evidence follows the approved retention policy. Unpaid dues are preserved.',
+              description: 'Record any resident checkout or staff handover first. This revokes access, erases the login and anonymizes the profile. Retained business evidence follows the approved retention policy. Unpaid dues are preserved.',
               button: 'Erase account',
               submit: (payload) async {
                 if (store.demo) {
@@ -3080,8 +3088,13 @@ class _AppShellState extends State<AppShell> {
                     'Account erasure is available only in the live administrator workspace.',
                   );
                 }
+                final deletingSelf = r['resident_id'] == profile['id'];
                 final result = await store.api('delete_account', payload);
-                await store.refresh();
+                if (deletingSelf) {
+                  await store.signOut();
+                } else {
+                  await store.refresh();
+                }
                 return result;
               },
             ),
