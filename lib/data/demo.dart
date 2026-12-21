@@ -41,7 +41,7 @@ class DemoDatabase {
       {
         'id': propertyId,
         'name': 'Garden House',
-        'locality': 'Kochi · Kerala',
+        'locality': 'Kakkanad, Kochi',
         'phone': '+91 90000 00000',
         'upi_id': 'demo@upi',
         'payee': 'Falimees (demo)',
@@ -49,12 +49,30 @@ class DemoDatabase {
       {
         'id': 'lake-house',
         'name': 'Lake House',
-        'locality': 'Kochi · Kerala',
+        'locality': 'Edappally, Kochi',
         'phone': '+91 90000 00001',
         'upi_id': 'lake-demo@upi',
         'payee': 'Falimees (demo)',
       },
     ]);
+    for (final house in rows('properties')) {
+      final garden = house['id'] == propertyId;
+      insert('listings', {
+        'property_id': house['id'],
+        'published': true,
+        'accepting': true,
+        'description': garden
+            ? 'A quiet house with a shared garden and study spaces.'
+            : 'A shared home near the metro with a rooftop dining area.',
+        'rent': garden ? 650000 : 700000,
+        'deposit': 1000000,
+        'rooms': garden ? 'Twin, Triple' : 'Single, Twin',
+        'amenities': 'Wi-Fi, Laundry, Meals, Study area',
+        'rules': 'Keep shared areas tidy. Quiet hours begin at 10 pm.',
+        'photos': '',
+        'map_url': '',
+      });
+    }
     for (final role in users.keys) {
       rows('profiles').add({
         'id': users[role],
@@ -417,6 +435,16 @@ class DemoDatabase {
         values = values.where((x) => x['user_id'] == uid).toList();
       }
       data[table] = values;
+    }
+    if (role != 'resident') {
+      data['applications'] = [
+        for (final a in rows('applications'))
+          if (role == 'admin' ||
+              (a['property_id'] == propertyId &&
+                  ['approved', 'activated'].contains(a['status'])))
+            a,
+      ];
+      if (role == 'admin') data['listings'] = rows('listings');
     }
     data['profile'] = find('profiles', uid);
     data['task_summaries'] = rows('records')
@@ -854,6 +882,78 @@ class DemoDatabase {
       'details': {'note': p['note']},
     });
     return {'id': target['id'], 'ok': true};
+  }
+
+  List<JsonRow> catalogue() => [
+    for (final l in rows('listings'))
+      if (l['published'] == true)
+        {
+          ...l,
+          'name': find('properties', l['property_id'])['name'],
+          'locality': find('properties', l['property_id'])['locality'],
+          'available': rows('beds')
+              .where(
+                (b) =>
+                    b['property_id'] == l['property_id'] &&
+                    b['occupancy'] == 'available',
+              )
+              .length,
+        },
+  ];
+
+  JsonRow admission(String op, JsonRow p, String role) {
+    if (op == 'respond') {
+      throw Exception('Application codes require a real email invitation.');
+    }
+    if (op == 'apply' || op == 'refer') {
+      if (rows('applications')
+          .any((a) => a['email'] == p['email'] && a['status'] != 'rejected')) {
+        throw Exception('An application already exists.');
+      }
+      final free = rows('beds').any(
+        (b) =>
+            b['property_id'] == p['property_id'] &&
+            b['occupancy'] == 'available',
+      );
+      return insert('applications', {
+        ...p,
+        'id': p['request_id'],
+        'status': free ? 'pending' : 'waiting',
+        'created_at': DateTime.now().toIso8601String(),
+      });
+    }
+    if (role != 'admin') throw Exception('Administrator required.');
+    if (op == 'listing') {
+      rows('listings').removeWhere((l) => l['property_id'] == p['property_id']);
+      return insert('listings', p);
+    }
+    final a = find('applications', p['id']);
+    if (op == 'simulate' && a['status'] == 'approved') {
+      final person = insert('profiles', {
+        'role': 'resident',
+        'property_id': a['property_id'],
+        'full_name': a['full_name'],
+        'email': a['email'],
+        'phone': a['phone'],
+        'status': 'active',
+        'identity_status': 'pending',
+      });
+      final booking = insert('bookings', {
+        'resident_id': person['id'],
+        'property_id': a['property_id'],
+        'preferred_date': a['preferred_date'],
+        'note': a['note'],
+        'status': 'submitted',
+      });
+      a.addAll({
+        'status': 'activated',
+        'account_id': person['id'],
+        'booking_id': booking['id'],
+      });
+      return a;
+    }
+    if (op != 'resend') a['status'] = op == 'approve' ? 'approved' : 'rejected';
+    return a;
   }
 
   void invite(JsonRow p) {

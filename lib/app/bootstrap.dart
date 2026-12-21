@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/store.dart';
 import '../features/auth_screen.dart';
+import '../features/discovery.dart';
 import '../features/shell.dart';
 import '../theme/falimees_theme.dart';
 import '../features/public_pages.dart';
@@ -50,9 +51,7 @@ Future<void> bootstrap({bool staffPortal = false}) async {
     ),
   );
   final demoRole = Uri.base.queryParameters['demo'];
-  if (ReleaseConfig.environment == 'preview' && store.demoEnabled) {
-    await store.enterDemo('resident');
-  } else if (store.demoEnabled &&
+  if (store.demoEnabled &&
       ['resident', 'manager', 'admin'].contains(demoRole)) {
     await store.enterDemo(demoRole!);
   } else {
@@ -70,7 +69,10 @@ class FalimeesApp extends StatefulWidget {
 class _FalimeesAppState extends State<FalimeesApp> {
   late final router = GoRouter(
     routes: [
-      GoRoute(path: '/', builder: (_, _) => const AppGate()),
+      GoRoute(
+        path: '/',
+        builder: (_, _) => AppGate(discover: !widget.staffPortal),
+      ),
       GoRoute(path: '/reset-password', builder: (_, _) => const AppGate()),
       GoRoute(path: '/support', builder: (_, _) => const PublicPage()),
       GoRoute(
@@ -99,7 +101,8 @@ class _FalimeesAppState extends State<FalimeesApp> {
 }
 
 class AppGate extends ConsumerWidget {
-  const AppGate({super.key});
+  const AppGate({super.key, this.discover = false});
+  final bool discover;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final store = ref.watch(storeProvider);
@@ -107,6 +110,7 @@ class AppGate extends ConsumerWidget {
       listenable: store,
       builder: (context, _) {
         if (!store.loggedIn) {
+          if (discover) return Discovery(store: store);
           return AuthScreen(key: const ValueKey('login'), store: store);
         }
         if (store.needsPassword) {

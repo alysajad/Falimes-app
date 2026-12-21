@@ -11,7 +11,7 @@ The Runner manifest declares the categories below as **linked to the user**, **n
 | Apple category | Falimees source / purpose |
 |---|---|
 | Name | Profile, guardian/emergency contacts, staff/guest records, payment payer; account and accommodation operations |
-| Email address | Invited account, recovery, staff administration |
+| Email address | Pre-account applications, waitlist offers, invited account, recovery, staff administration |
 | Phone number | International resident/guardian/emergency phone numbers and operational contacts |
 | Physical address | Resident profile and accommodation records |
 | Payment info | Submitted transaction references/UPI payment details and evidence; no UPI PIN/card password collected |

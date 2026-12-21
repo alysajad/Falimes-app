@@ -31,6 +31,7 @@ jobs:
         with:
           deno-version: v2.x
       - run: deno check --config supabase/functions/deno.json supabase/functions/api/index.ts supabase/functions/jobs/index.ts
+      - run: deno test --allow-env=ADMISSIONS_FROM,RESEND_API_KEY --config supabase/functions/deno.json supabase/functions/_shared/admissions_test.ts
       - run: flutter build web --release --dart-define=APP_ENV=development --dart-define=ENABLE_DEMO=true
       - run: npx playwright install --with-deps chromium
       - name: Browser workflows

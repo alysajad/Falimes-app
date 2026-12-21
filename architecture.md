@@ -13,8 +13,8 @@ Requirements authority: [PRD](PRD.md). Screen journeys and transitions: [Flows](
 | Client | One Flutter repository, resident mobile and staff web entry points; shared Dart domain/services/widgets |
 | Backend | Supabase Auth, PostgreSQL, private Storage, Edge Functions and scheduled jobs |
 | Authorization | Database row-level security (RLS), explicit server actor checks, MFA for administrator access |
-| Hosting | Cloudflare Pages Free for staff app and public privacy/support/deletion pages |
-| Email | Resend Free custom SMTP; quota-aware staged invitations |
+| Hosting | Cloudflare Pages Free for staff app, public download page and privacy/support/deletion pages |
+| Email | Resend API for admissions and Supabase custom SMTP for staff and account recovery |
 | Push | FCM for resident apps, with APNs configuration for iOS; no Firebase database/storage/functions |
 | Critical writes | PostgreSQL transactions through named RPCs; no client-side financial/occupancy finalization |
 | Media | Bounded private images with server-issued upload reservations and access audit |
@@ -157,7 +157,11 @@ Responses use a consistent envelope: `data`, or `error { code, message, field_er
 
 | Command | Actor | Minimum input / output | Required checks |
 |---|---|---|---|
-| `invite_user` (Edge) | Manager: resident only; admin: any role | email, target role, property / invitation state | Current scope, MFA for admin, mail allowance; never return invite secret to a list |
+| `hostel_catalogue` | Public | Published fields and free bed count | Excludes payments, bed labels and private media |
+| `api/apply` | Public | Contact, consent, property, move-in, preferences | Edge calls service-only submission with rate limits and request ID |
+| `application_response` | Holder of private email code | Confirm offer or withdraw | Locks queue and rotates code |
+| `admission_action`, `admission_desk` | Assigned manager or administrator | Referrals and approved contacts | Publishing, review, rejection and resend require admin MFA |
+| `api/invite` | Administrator | Staff email, staff role and property | Staff only. Resident invitations use the [admissions worker](docs/ADMISSIONS.md) |
 | `submit_admission` | Resident | profile fields, guardian details / completeness | Own invited record; protect staff verification fields |
 | `verify_identity` | Admin | submission ID, expected version, decision, reason / status | MFA, reviewed file version, immutable decision event |
 | `approve_booking` | Manager/admin | booking ID, bed ID, expiry / reservation | Scope, bed lock, resident uniqueness, admission progress surfaced |

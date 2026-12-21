@@ -9,7 +9,7 @@ On phones, **Today**, **Residents**, **Tasks**, and **More** provide the main de
 ## Screens
 
 - **Today:** selected property, occupied and available beds, payment reviews, open support requests, arrivals, unfinished house tasks, and recent payment submissions. Counts reflect the existing server snapshot; they are not new analytics.
-- **Residents:** searchable compact rows with identity status. Resident contact information is available in Record details. Invitation controls remain available.
+- **Residents:** searchable compact rows with identity status. Resident contact information is available in Record details. Refer sends walk-ins for administrator approval. More → Applications shows approved contacts, activation and a shortcut to Bookings.
 - **Tasks:** grouped House care, Resident requests, and Community links. All ten manager operation types remain available, including laundry and fingerprint registration.
 - **Finance:** horizontal category tabs and searchable rows. Payment reference and amount remain visible when opening a payment; other facts expand under Record details. Manager recommendations and administrator verification remain separate workflows.
 - **Bookings and properties:** the existing allocation and room controls use the compact page shell and list treatment.

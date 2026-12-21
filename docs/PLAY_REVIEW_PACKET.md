@@ -1,6 +1,6 @@
 # Play Console App access packet — complete privately before submission
 
-App: Falimees, `com.falimees.falimees`. Country availability: India. All three roles are in one app. Invite-only hostel accounts; no public signup. App access must remain available to reviewers regardless of their location. Do not add India IP restrictions to authentication.
+App: Falimees, `com.falimees.falimees`. Country availability: India. All three roles are in one app. Browse and apply without login. Choose Sign in for existing approved accounts. Public submissions never create accounts directly. App access must remain available to reviewers regardless of their location. Do not add India IP restrictions to authentication.
 
 **Incomplete until independently rehearsed on the exact uploaded production AAB.** Do not put passwords, MFA enrollment material or recovery codes in Git. Enter credentials privately in Play Console. Never use a production administrator with access to real resident records.
 

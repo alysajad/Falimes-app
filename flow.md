@@ -14,7 +14,7 @@ This document describes user journeys and state transitions for implementation. 
 
 | Destination | Screens / routes | Primary actions |
 |---|---|---|
-| Entry | Welcome → accept invite → password/verification → admission | Accept invitation, verify email, complete profile |
+| Entry | Website → app → search → apply → approval → password → bed request | Accept invitation, verify email, complete profile |
 | Home | Animated greeting → curved white stay card with Due / Requests shortcuts → service shortcuts → open requests | Request accommodation, view room/bed, open a pending request |
 | Payments | Balance → charges/deposits → payment form → submission/receipt detail | Send payment details, correct requested information, view history |
 | Services | Full-screen white service gallery with object illustrations, a curved thumbnail picker and compact Open action | Swipe/scroll or select a thumbnail, then open laundry, support, leave, ratings, guests, rules, fingerprint status or transfers |
@@ -79,7 +79,11 @@ Use a sidebar at 1024+ logical pixels, a drawer below. After a property switch, 
 
 ## 3. F01: Invitation, login and staff access
 
-**Entry:** Manager opens Residents → Invite, or admin opens Residents/Settings → Invite. Manager can invite a resident only to an assigned property.
+**Resident entry** — Open the app, browse published Kochi properties and apply. At zero availability, join the property queue. On receiving an offer, use **Application code** to confirm within 24 hours or decline. Confirmation retains the hold during review. A manager may submit a walk-in under Residents → Refer.
+
+**Review** — Open Applications → Pending. Administrator approval routes the contact to that hostel and queues the password invitation. Activation creates the resident profile and one submitted booking. A held bed has a 48-hour activation window. The manager reserves it through Bookings. The existing reservation clock begins at that point.
+
+**Staff entry** — Administrator opens Settings → Invite a staff member.
 
 1. Staff enter the email and property; only admins choose a staff role and assignments.
 2. Server validates authority, checks duplicate/pending accounts and mail quota, creates an invitation and sends its link. Show queued/sent status, not "delivered" without provider evidence.
@@ -124,7 +128,7 @@ Managers cannot retrieve files by guessing an attachment ID. Expired upload URLs
 
 **Path:** Home → My stay → Request accommodation → Request detail.
 
-1. Resident requests a bed at the invited hostel, with preferred move-in date and optional note. Requests do not guarantee availability.
+1. New applicants receive a bed request on activation. Eligible existing residents can request a bed at their hostel with a preferred move-in date and optional note. Requests do not guarantee availability.
 2. Manager reviews admission status and inventory, selects an available bed, and sees the proposed reservation expiry before confirming.
 3. Server reserves bed and resident allocation atomically; resident receives the approved bed and expiry.
 4. Staff verify actual arrival and admission requirements, then confirm check-in.

@@ -1,6 +1,9 @@
 {
   "APP_ENV": "production",
   "ENABLE_DEMO": false,
+  "HOSTEL_PHOTO_URL": "",
+  "GOOGLE_PLAY_URL": "",
+  "APP_STORE_URL": "",
   "ENABLE_PUSH": false,
   "SUPABASE_URL": "https://YOUR_PROJECT.supabase.co",
   "SUPABASE_ANON_KEY": "YOUR_PUBLIC_PUBLISHABLE_KEY",

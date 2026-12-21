@@ -78,7 +78,7 @@ class FalimeesStore extends ChangeNotifier {
         sessionProfile = raw == null ? null : Map<String, dynamic>.from(raw);
         if (sessionProfile == null) {
           throw Exception(
-            'This account has no Falimees invitation. Ask your administrator to provision access.',
+            'No active admission was found. Check the latest invitation or contact Falimees if your offer expired.',
           );
         }
         if (sessionProfile!['status'] != 'active') {
@@ -91,6 +91,19 @@ class FalimeesStore extends ChangeNotifier {
           if (generation != _generation) return;
           snapshot = Snapshot(Map<String, dynamic>.from(data));
           if (staff) {
+            final desk = await client!.rpc('admission_desk');
+            if (generation != _generation) return;
+            snapshot!.data.addAll(Map<String, dynamic>.from(desk));
+            final holds = {
+              for (final h in snapshot!.rows('holds')) h['id']: h['booking_id'],
+            };
+            snapshot!.data['beds'] = [
+              for (final bed in snapshot!.rows('beds'))
+                if (holds.containsKey(bed['id']))
+                  {...bed, 'occupancy': 'held', 'held_for': holds[bed['id']]}
+                else
+                  bed,
+            ];
             final operations = await client!.rpc('operations_status');
             if (generation != _generation) return;
             snapshot!.data['operations_status'] = operations;
@@ -116,6 +129,24 @@ class FalimeesStore extends ChangeNotifier {
         loading = false;
         changed();
       }
+    }
+  }
+
+  // Poll only the admission queues while staff are viewing them. Fetch the
+  // full operational snapshot only when an approval, hold or booking changed.
+  Future<void> refreshDesk() async {
+    final generation = _generation;
+    if (client == null || demo || !staff || snapshot == null || loading) return;
+    try {
+      final next = await client!.rpc('admission_desk');
+      if (generation != _generation || snapshot == null) return;
+      if (['applications', 'holds'].any(
+        (key) => jsonEncode(next[key]) != jsonEncode(snapshot!.data[key]),
+      )) {
+        await refresh();
+      }
+    } catch (_) {
+      // Keep the last confirmed snapshot. Manual refresh exposes network errors.
     }
   }
 
@@ -298,7 +329,42 @@ class FalimeesStore extends ChangeNotifier {
     return data;
   }
 
+  bool get sampleCatalogue => demo || (client == null && demoEnabled);
+  Future<List<JsonRow>> catalogue() async {
+    if (sampleCatalogue) return demoDb.catalogue();
+    if (client == null) {
+      throw Exception('Hostel search is unavailable. Please contact support.');
+    }
+    final items = await client!.rpc('hostel_catalogue');
+    return [for (final item in items) Map<String, dynamic>.from(item)];
+  }
+
+  Future<JsonRow> admission(String op, JsonRow values) async {
+    final JsonRow result;
+    if (sampleCatalogue) {
+      result = demoDb.admission(op, values, demoRole);
+    } else if (client == null) {
+      throw Exception('Admissions are unavailable.');
+    } else if (op == 'apply') {
+      result = await api('apply', values);
+    } else if (op == 'respond') {
+      result = {
+        'status': await client!.rpc('application_response', params: values),
+      };
+    } else {
+      result = Map<String, dynamic>.from(
+        await client!.rpc('admission_action', params: {'op': op, 'p': values}),
+      );
+    }
+    if (result['error'] != null) throw Exception(result['error']);
+    if (staff) await refresh();
+    return result;
+  }
+
   Future<void> invite(JsonRow payload) async {
+    if (!admin || !['manager', 'admin'].contains(payload['role'])) {
+      throw Exception('Only administrators can invite staff.');
+    }
     if (demo) {
       demoDb.invite(payload);
       await refresh();

@@ -30,7 +30,7 @@ The platform migration creates private bucket `private-media` and a 15-minute da
 3. Set Auth site URL to the final HTTPS portal; allow exact production redirects and `com.falimees.app://login-callback`. Localhost is for development only.
 4. Invite the first administrator in Supabase Auth. Replace the email placeholder in `supabase/admin/bootstrap_admin.sql` and run it in the SQL editor. It provisions membership, not a password or email-confirmation bypass.
 5. Accept the invitation, choose a password of at least 12 characters, enroll an authenticator. Administrator business APIs require AAL2. Keep a client-owned MFA recovery procedure.
-6. Create properties, UPI destinations and beds; invite/assign managers, then residents.
+6. Create properties, UPI destinations and beds; invite and assign managers, then follow the [admissions rollout](ADMISSIONS.md) before publishing listings.
 
 ## Edge Functions and scheduling
 
@@ -39,13 +39,15 @@ npx supabase functions deploy api
 npx supabase functions deploy jobs
 ```
 
-`verify_jwt = false` is intentional. `api` validates bearer tokens with Supabase Auth and checks the current database role on every request; `jobs` checks a high-entropy worker secret. Neither is an unauthenticated data API.
+`verify_jwt = false` is intentional. `api` validates bearer tokens and roles for all protected requests. `jobs` checks a high-entropy worker secret. The sole public Edge action is `api` with `action=apply`. It rate limits submissions and returns only the receipt and status. Public Auth signup stays disabled.
 
 Set function secrets in the dashboard or an ignored file passed to `supabase secrets set --env-file`:
 
 | Secret | Value |
 | --- | --- |
-| `APP_URL` | Exact HTTPS portal URL used by invitations |
+| `APP_URL` | Exact HTTPS portal URL used by staff invitations |
+| `ADMISSIONS_FROM` | Verified Resend sender for application mail |
+| `RESEND_API_KEY` | Server-only Resend delivery key |
 | `ALLOWED_ORIGINS` | Comma-separated allowed portal origins, no trailing slash |
 | `WORKER_SECRET` | Random high-entropy scheduler credential |
 | `FCM_SERVICE_ACCOUNT` | Optional Firebase messaging service-account JSON |
@@ -93,7 +95,7 @@ Use [the release tracker](PLAY_RELEASE.md), [data inventory](DATA_SAFETY.md) and
 
 Migration `202612210011_release_media_quota.sql` keeps bytes charged while files await confirmed deletion, including expired reservations; deploy it before release. The restore suppression script now also clears gender, photo/avatar references and split emergency contacts, and fixes its ambiguous request variable. Test only in an isolated recovery project with public access/email/push disabled.
 
-The shared legal content is `assets/legal/public_pages.json`. Set the approved operator details, processor disclosure, retention and deletion timetable in an ignored release config, then run `npm run build:public -- config/release.local.json`. Host its three plain HTML directories at the configured URLs. The generator refuses missing values/unapproved copy; no pages have been published automatically. Set `ENABLE_PUSH=false` for inbox-only builds or supply the Firebase defines and verify delivery before opting in. Development browser previews now require `--dart-define=ENABLE_DEMO=true` when built in release mode.
+The shared legal content is `assets/legal/public_pages.json`. Set the approved operator details, processor disclosure, retention and deletion timetable in an ignored release config, then run `npm run build:public -- config/release.local.json`. Host its root landing page, fonts, artwork and three plain HTML directories at the configured URLs. Supply `GOOGLE_PLAY_URL` and `APP_STORE_URL` when listings are live. The generator refuses missing values/unapproved copy; no pages have been published automatically. Set `ENABLE_PUSH=false` for inbox-only builds or supply the Firebase defines and verify delivery before opting in. Development browser previews now require `--dart-define=ENABLE_DEMO=true` when built in release mode.
 
 ### Client demo APKs
 

@@ -4,7 +4,8 @@ The approved PRD is the scope baseline. This document distinguishes implemented 
 
 | Area | Implemented | Validation / remaining work |
 | --- | --- | --- |
-| Roles and access | Invite-only provisioning, property-scoped manager access, admin TOTP gate, suspension and last-admin protection | PostgreSQL policy tests; hosted invitation, callback and recovery checks required |
+| Discovery and admissions | Store landing page, searchable listings, referrals, approval, timed offers and activation | See [staging checklist](ADMISSIONS.md) for provider and device checks |
+| Roles and access | Admin-approved resident provisioning, property-scoped manager access, admin TOTP gate, suspension and last-admin protection | PostgreSQL policy tests; hosted invitation, callback and recovery checks required |
 | Admission and stays | Profile/guardian/ID review, reservations, check-in, moves, transfers, checkout | Transactional command tests; multi-device concurrency and minor pilot cases required |
 | Finance | Integer paise, anniversary billing, partial evidence, manager review, admin verification/reversal, deposits/refunds, expenses/salaries | Database tests; reconcile against client bank examples and opening balances |
 | Operations | Complaints/escalation, recurring cleaning/waste tasks with actual completion, maintenance, guests, leave, fingerprint status, notices | Recurrence tests and UI flows; staff acceptance needed |

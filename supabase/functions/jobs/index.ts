@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { deliverAdmissions } from "../_shared/admissions.ts";
 import { runPrivacyJobs } from "../_shared/privacy.ts";
 import { importPKCS8, SignJWT } from "npm:jose@5";
 
@@ -33,6 +34,7 @@ Deno.serve(async (req) => {
     return new Response("Unauthorized", { status: 401 });
   }
   try {
+    const admissions = await deliverAdmissions(db);
     const privacy = await runPrivacyJobs(db);
     // Abandoned uploads are not retained as business evidence.
     const { data: abandoned } = await db.from("attachments").select(
@@ -56,6 +58,7 @@ Deno.serve(async (req) => {
       return Response.json({
         ok: true,
         privacy,
+        admissions,
         push: "not_configured",
         cleaned: abandoned?.length ?? 0,
       });
@@ -120,7 +123,7 @@ Deno.serve(async (req) => {
           last_error: "Push transport failed; retry scheduled.",
         }).eq("id", job.id);}
     }
-    return Response.json({ ok: true, privacy, delivered });
+    return Response.json({ ok: true, privacy, admissions, delivered });
   } catch (_) {
     return Response.json({
       error:

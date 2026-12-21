@@ -473,6 +473,14 @@ class ManagerMore extends StatelessWidget {
               onTap: () => onGo('Finance'),
             ),
           ManagerRow(
+            title: 'Applications',
+            subtitle: admin
+                ? 'Review & waiting list'
+                : 'Approved contacts & referrals',
+            icon: Icons.assignment_ind_outlined,
+            onTap: () => onGo('Applications'),
+          ),
+          ManagerRow(
             title: 'Bookings',
             subtitle: 'Arrivals & bed allocations',
             artwork: 'guest',

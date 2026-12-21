@@ -18,7 +18,9 @@ Finance keeps payment verification, rejection, reversals, rent/deposit charges, 
 
 People keeps identity review, attachments, rent settings, guardian consent, and admission controls in resident records. Operations groups house care, resident requests, community, and admin-only account requests/reviewed feedback.
 
-Settings groups invitations, manager assignments, and a collapsible staff directory under People & access. Notifications and reconciliation are under Housekeeping. Storage and retention controls expand separately, with approval status visible before expansion. Existing reconciliation confirmations, retention policy fields, and retention hold forms are preserved. Sign out stays separate.
+Applications handles referrals, applicant decisions, invitation delivery and the waiting list. Properties → Edit public listing manages publication and public gallery URLs.
+
+Settings groups staff invitations, manager assignments, and a collapsible staff directory under People & access. Notifications and reconciliation are under Housekeeping. Storage and retention controls expand separately, with approval status visible before expansion. Existing reconciliation confirmations, retention policy fields, and retention hold forms are preserved. Sign out stays separate.
 
 Reports show collected rent and outstanding amounts first. Financial breakdown includes deposits, expenses, and admin-only salaries. Occupancy, monthly activity, and manager activity expand independently. Date filtering and CSV export remain available.
 

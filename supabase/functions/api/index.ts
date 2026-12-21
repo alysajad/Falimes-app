@@ -84,6 +84,24 @@ Deno.serve(async (req) => {
       return new Response(null, { status: 204, headers });
     }
     check(req.method === "POST", "Use POST.");
+    const input = await body(req);
+    if (input.action === "apply") {
+      const ip = req.headers.get("cf-connecting-ip") ??
+        req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
+      const { data, error } = await service.rpc("submit_application", {
+        p: input,
+        actor: null,
+        source_key: ip.slice(0, 64),
+      });
+      if (error) {
+        return Response.json({
+          error: error.code === "P0001"
+            ? error.message
+            : "Check your application details and try again.",
+        }, { headers });
+      }
+      return Response.json(data, { headers });
+    }
     const authorization = req.headers.get("authorization") ?? "";
     check(authorization.startsWith("Bearer "), "Sign in first.");
     const caller = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, {
@@ -97,16 +115,11 @@ Deno.serve(async (req) => {
       !roleError && ["resident", "manager", "admin"].includes(role),
       "Verified account and required MFA needed.",
     );
-    const input = await body(req);
+
     if (input.action === "invite") {
-      check(["manager", "admin"].includes(role), "Staff only.");
       check(
-        ["resident", "manager", "admin"].includes(input.role),
-        "Invalid role.",
-      );
-      check(
-        role === "admin" || input.role === "resident",
-        "Only administrators invite staff.",
+        role === "admin" && ["manager", "admin"].includes(input.role),
+        "Residents must apply for administrator approval.",
       );
       const { data: allowed } = await caller.rpc("is_staff", {
         pid: input.property_id,
@@ -182,7 +195,11 @@ Deno.serve(async (req) => {
         "Image dimensions are too large.",
       );
       const image = await Image.decode(bytes);
-      const cap = input.purpose === "identity" ? 250000 : input.purpose === "avatar" ? 150000 : 200000;
+      const cap = input.purpose === "identity"
+        ? 250000
+        : input.purpose === "avatar"
+        ? 150000
+        : 200000;
       let normalized = await image.encodeJPEG(85);
       for (let q = 75; normalized.length > cap && q >= 45; q -= 10) {
         normalized = await image.encodeJPEG(q);

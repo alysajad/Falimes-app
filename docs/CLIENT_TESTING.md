@@ -14,7 +14,7 @@ Send the APK as a file/document. On Android 7.0/API 24 or newer, open the downlo
 
 ## What the client can test
 
-The preview opens directly into the Resident sample workspace. Use the demo role selector to explore Manager and Admin. Test navigation, screen layouts, profile/avatar selection, sample payment submissions, laundry reservations and staff approval workflows. The demo banner remains visible. To reset sample changes, fully close/force-stop and reopen the app; the demo database is in memory.
+The preview opens on hostel search. Apply at Garden House with sample details. Return to search, choose Sign in → Admin demo, then Applications under More. Approve the contact and choose Simulate activation to create a sample booking. Choose Manager demo to inspect the result. Use the demo role selector to explore Manager and Admin. Test navigation, screen layouts, profile/avatar selection, sample payment submissions, laundry reservations and staff approval workflows. The demo banner remains visible. To reset sample changes, fully close/force-stop and reopen the app; the demo database is in memory.
 
 No Supabase project credentials are included. Actions affect sample data only. Real login/invitations, SMTP, push delivery, hosted permissions, genuine payments and real account deletion require separate staging acceptance. Legal pages remain marked as preview until the operator's information is supplied and approved.
 

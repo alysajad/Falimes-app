@@ -39,6 +39,17 @@ test('public page generation requires approval and produces no-login deletion in
     await writeFile(input, JSON.stringify({...config, LEGAL_ENTITY: '<script>operator</script>'}));
     const result = spawnSync(process.execPath, ['scripts/build_public_pages.mjs', input, path.join(dir, 'public')], {encoding:'utf8'});
     assert.equal(result.status, 0, result.stderr);
+    const home = await readFile(path.join(dir, 'public/index.html'), 'utf8');
+    assert.match(home, /Coming soon/);
+    assert.doesNotMatch(home, /{{|<script/);
+    assert.ok(releaseErrors({...config, GOOGLE_PLAY_URL:'https://bad.example/'}).length);
+    await writeFile(input, JSON.stringify({...config, HOSTEL_PHOTO_URL:'https://falimees-fixture.in/hostel.jpg', GOOGLE_PLAY_URL:'https://play.google.com/store/apps/details?id=com.falimees.falimees', APP_STORE_URL:'https://apps.apple.com/in/app/falimees/id12345'}));
+    const live = spawnSync(process.execPath, ['scripts/build_public_pages.mjs', input, path.join(dir, 'live')]);
+    assert.equal(live.status,0);
+    const page = await readFile(path.join(dir,'live/index.html'),'utf8');
+    assert.match(page,/class="photo" src="https:\/\/falimees-fixture.in\/hostel.jpg"/);
+    assert.match(page,/href="https:\/\/play.google.com/);
+    assert.match(page,/href="https:\/\/apps.apple.com/);
     const html = await readFile(path.join(dir, 'public/delete-account/index.html'), 'utf8');
     assert.match(html, /mailto:support@falimees-fixture.in\?subject=Falimees%20account%20deletion%20request/);
     assert.match(html, /cannot sign in/);

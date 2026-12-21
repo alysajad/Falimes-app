@@ -87,7 +87,7 @@ An invitation alone does not grant active-resident privileges. The first adminis
 
 | Resource / action | Resident | Property manager | Administrator |
 |---|---|---|---|
-| Invite resident | — | Create/revoke for property | Create/revoke for any property |
+| Resident access | Apply to one hostel | Refer for assigned property | Approve, reject or resend after review |
 | Invite or suspend staff; assign role/property | — | — | Manage; protect last active admin |
 | Profile and emergency contacts | Read/update own allowed fields | Read property; propose corrections | Read/correct with audit |
 | Guardian consent | View own; submit details | Record verified contact/consent for property | Read/correct with audit |
@@ -118,7 +118,7 @@ ID files and raw feedback are excluded from routine exports. Salary-inclusive to
 
 ### REQ-01: Authentication and access lifecycle
 
-Staff invite residents using a unique resident-controlled email. Residents accept the invitation, set a password, and verify email ownership. Managers and administrators receive administrator-issued invitations. There is no public registration or self-selected role. Support invitation expiry, resend, reset, logout, and suspended-access screens. Do not share guardian credentials with residents.
+The download website directs visitors to the resident app. The app opens a published Kochi catalogue with search, filters, room details, photos, prices and current availability. Apply without signing up. Managers may refer walk-ins for their assigned hostel. Only an MFA-verified administrator, acting as super admin, may approve an application. Approval immediately shares contact details with assigned managers and queues an invitation to a unique resident-controlled email. Residents accept the invitation, set a password, and verify email ownership. Managers and administrators receive administrator-issued invitations. There is no public registration or self-selected role. Support invitation expiry, resend, reset, logout, and suspended-access screens. Do not share guardian credentials with residents.
 
 Require authenticator MFA before administrators access privileged data/actions. Document recovery through another verified administrator or the client-owned infrastructure account; do not offer an unauthenticated bypass. A rejected or expired invitation must not expose hostel data.
 
@@ -140,7 +140,9 @@ Proposed default: completed admission, required guardian consent, and admin ID v
 
 ### REQ-05: Booking and occupancy
 
-Invited residents request accommodation at their invited property and specify a preferred move-in date. Managers approve/reject and choose an available bed. Approval reserves the bed; check-in starts occupancy. These are distinct events. Future requests do not promise availability or automatically reserve future occupancy.
+A full hostel offers a first-come waiting list. One vacancy holds one bed for the next applicant for 24 hours. Confirmation enters administrator review. Approval grants 48 hours for account activation on that hold. Decline, withdrawal, rejection or expiry releases it to the next applicant. See [admissions](docs/ADMISSIONS.md).
+
+Setting the first password creates one accommodation request at the approved hostel using the preferred move-in date. Existing residents without an open booking or live allocation may request accommodation manually. Managers approve/reject and choose an available bed. Approval reserves the bed; check-in starts occupancy. These are distinct events. Future requests do not promise availability or automatically reserve future occupancy.
 
 Proposed default: a reservation expires 48 hours after approval unless staff explicitly extend it. Show expiry before approval. Allow at most one open accommodation request and one live bed allocation (reserved or occupied) per resident; active residents use the transfer workflow rather than a new booking. Block overlapping allocations. Residents cancel pending/reserved requests before check-in. Staff record physical check-in/check-out and move-out reasons.
 
@@ -236,7 +238,7 @@ Show manager activity by actor and property assignment history. Do not label pro
 
 ### REQ-20: Notifications
 
-Keep an in-app notification history for approval outcomes, payment decisions, laundry cancellation, tickets, announcements, and due/overdue reminders. Mobile push is optional and contains generic text plus a protected deep link. Staff rely on dashboard queues; staff web push is outside V1. Email is for account/invitation recovery, not bulk operational alerts. Missing push delivery must not lose the underlying event.
+Keep an in-app notification history for approval outcomes, payment decisions, laundry cancellation, tickets, announcements, and due/overdue reminders. Mobile push is optional and contains generic text plus a protected deep link. Staff rely on dashboard queues; staff web push is outside V1. Email covers applications, waiting-list offers, invitations and account recovery. Missing push delivery must not lose the underlying event.
 
 ### REQ-21: Privacy, retention, and deletion
 
@@ -305,7 +307,7 @@ Status is communicated with readable labels as well as color. Primary buttons us
 | Manager dashboard | Property selector; approvals/operations queues; occupancy and collections | Scope all visible counts and actions to assigned properties |
 | Admin dashboard | Cross-property filters; payment queue; comparison/report views | Salary-inclusive totals and identified feedback only here |
 
-Resident bottom navigation: **Home / Payments / Services / Me**. Accommodation requests open from My stay. A new applicant sees onboarding/request content rather than active-resident services.
+Resident bottom navigation: **Home / Payments / Services / Me**. Accommodation requests open from My stay. A new applicant sees their admission progress and can complete their profile or view the bed request.
 
 Staff navigation: **Dashboard / Properties / Residents / Bookings / Finance / Operations / Reports / Settings**. Use a sidebar at widths of 1024+ logical pixels and a drawer below. Finance contains role-permitted sections; Salary is admin-only. Mobile staff tables prioritize essential columns, with record detail for the rest; avoid horizontal page scrolling.
 

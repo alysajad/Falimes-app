@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find a hostel in Kochi | Falimees</title>
+<meta name="description" content="Explore Falimees hostels in Kochi. Compare monthly rent, room options and bed availability, then apply from the Falimees app.">
+<meta name="theme-color" content="#edf7e9">
+<link rel="icon" href="app-icon.svg">
+<style>
+@font-face{font-family:Nunito;src:url(Nunito.ttf);font-display:swap}
+@font-face{font-family:DM;src:url(DMSans.ttf);font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;color:#193b18;background:#edf7e9;font:1.05rem/1.55 DM,sans-serif}
+.page{width:min(90%,78rem);min-height:100svh;margin:auto;display:flex;flex-direction:column}
+header,footer,nav,.logo,.downloads{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:1.6rem 0}
+.logo{font:900 2rem/1 Nunito,sans-serif;letter-spacing:-.06em;gap:.5rem}
+a{color:inherit;text-underline-offset:.25em}
+a:focus-visible{outline:3px solid #307516;outline-offset:6px}
+header a{font-weight:650}
+main{margin:auto 0;padding-block:3.5rem;display:grid;grid-template-columns:1fr 1.1fr;align-items:center}
+h1{font:900 clamp(3.2rem,6.4vw,6.4rem)/.97 Nunito,sans-serif;letter-spacing:-.065em;margin:0}
+h1 span{color:#307516}
+p{max-width:29rem;margin:1.6rem 0 2rem;font-size:clamp(1rem,1.5vw,1.25rem)}
+figure{margin:0;position:relative;isolation:isolate}
+figure:before{content:"";position:absolute;inset:-13% 6% 4%;background:#ddf0ba;border-radius:55% 55% 15% 15%/85% 85% 15% 15%;z-index:-1;transform:rotate(5deg)}
+figure img.photo{border-radius:48% 48% 8% 8%/60% 60% 10% 10%;object-fit:cover;aspect-ratio:5/4;width:94%;margin:auto}
+figure img{display:block;width:112%;margin-left:-6%;height:auto}
+.store{background:#193b18;color:#fcfff9;padding:.8rem 1.35rem;display:flex;flex-direction:column;border-radius:1.1rem;min-width:10rem;text-decoration:none;font-size:.85rem;line-height:1.25}
+.store b{font:800 1.4rem/1.2 Nunito,sans-serif}
+.store:hover{background:#307516}
+span.store{background:#ddf0ba;color:#193b18}
+footer{border-top:1px solid #bdd4b8;font-size:.95rem;overflow-wrap:anywhere}
+@media(max-width:850px){
+main{grid-template-columns:1fr;gap:2.5rem;padding-block:1.2rem 3rem}
+figure{grid-row:1;width:min(85%,25rem);margin:1.5rem auto 0}
+h1{font-size:clamp(2.85rem,10vw,4.5rem)}
+p{margin:1rem 0 1.5rem}
+.store{min-width:0;padding:.75rem .9rem;flex:1;max-width:11rem}
+.store b{font-size:1.12rem}
+.downloads{gap:.5rem}
+header,footer{padding:1.25rem 0}
+}
+</style>
+</head>
+<body><div class="page">
+<header><div class="logo"><img src="app-icon.svg" alt="" width="42" height="42">falimees</div><a href="{{SUPPORT_URL}}">Get help</a></header>
+<main>
+<section>
+<h1>Find your<br>hostel <span>in Kochi.</span></h1>
+<p>See what a room costs, which beds are free and what’s included. Apply for a stay or join a waiting list in the Falimees app.</p>
+<div class="downloads">{{PLAY}}{{APPLE}}</div>
+</section>
+<figure><img {{PHOTO}} width="1536" height="1024" fetchpriority="high"></figure>
+</main>
+<footer><a href="mailto:{{SUPPORT_EMAIL}}">{{SUPPORT_EMAIL}}</a><nav aria-label="Legal and support"><a href="{{PRIVACY_POLICY_URL}}">Privacy policy</a><a href="{{ACCOUNT_DELETION_URL}}">Delete account</a></nav></footer>
+</div></body>
+</html>

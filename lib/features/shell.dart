@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
@@ -8,6 +10,8 @@ import '../data/models.dart';
 import '../data/store.dart';
 import '../theme/falimees_theme.dart';
 import 'forms.dart';
+import 'admissions.dart';
+import 'discovery.dart';
 import 'manager_workspace.dart';
 import 'admin_workspace.dart';
 import 'laundry.dart';
@@ -94,6 +98,29 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
+  Timer? _deskTimer;
+  @override
+  void initState() {
+    super.initState();
+    if (widget.store.staff && !widget.store.demo) {
+      _deskTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+        if (!store.loading &&
+            ['Applications', 'Dashboard', 'Bookings'].contains(current) &&
+            ModalRoute.of(context)?.isCurrent == true &&
+            WidgetsBinding.instance.lifecycleState ==
+                AppLifecycleState.resumed) {
+          store.refreshDesk();
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _deskTimer?.cancel();
+    super.dispose();
+  }
+
   String page = '', financeTab = 'Payments', search = '';
   String? propertyFilter;
   FalimeesStore get store => widget.store;
@@ -192,6 +219,7 @@ class _AppShellState extends State<AppShell> {
             'Dashboard',
             'Properties',
             'Residents',
+            'Applications',
             'Bookings',
             'Finance',
             'Operations',
@@ -202,7 +230,7 @@ class _AppShellState extends State<AppShell> {
     final selected = navigation.contains(current)
         ? navigation.indexOf(current)
         : staff
-        ? 5
+        ? navigation.indexOf('Operations')
         : 2;
     final sidebar = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -570,6 +598,7 @@ class _AppShellState extends State<AppShell> {
     'Me' || 'Residents' => Icons.person_outline,
     'Properties' => Icons.apartment_outlined,
     'Bookings' => Icons.bed_outlined,
+    'Applications' => Icons.assignment_ind_outlined,
     'Reports' => Icons.bar_chart_outlined,
     _ => Icons.settings_outlined,
   };
@@ -667,7 +696,25 @@ class _AppShellState extends State<AppShell> {
     return switch (current) {
       'More' => ManagerMore(onGo: go, admin: admin),
       'Home' => home(),
-      'Dashboard' => dashboard(),
+      'Dashboard' => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (rows('applications')
+              .any((a) => a['status'] == (admin ? 'pending' : 'approved')))
+            ManagerRow(
+              title: admin ? 'Review applications' : 'Approved applicants',
+              subtitle: 'Open applications',
+              icon: Icons.assignment_ind_outlined,
+              onTap: () => go('Applications'),
+            ),
+          dashboard(),
+        ],
+      ),
+      'Applications' => Admissions(
+        store: store,
+        property: property,
+        onBookings: () => go('Bookings'),
+      ),
       'Payments' => payments(),
       'Finance' => finance(),
       'Services' || 'Operations' => services(),
@@ -675,7 +722,18 @@ class _AppShellState extends State<AppShell> {
       'Properties' => properties(),
       'Residents' => residents(),
       'Bookings' => bookings(),
-      'Reports' => ReportsView(store: store, property: property),
+      'Reports' => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (admin)
+            SurfaceCard(
+              child: Text(
+                "Admissions · ${rows('applications').length} applications · ${rows('applications').where((a) => ['approved', 'activated'].contains(a['status'])).length} approved · ${rows('applications').where((a) => a['booking_status'] == 'checked_in').length} checked in",
+              ),
+            ),
+          ReportsView(store: store, property: property),
+        ],
+      ),
       'Settings' => settings(),
       _ => home(),
     };
@@ -683,7 +741,24 @@ class _AppShellState extends State<AppShell> {
 
   Widget home() {
     final stay = data.activeStay;
-    final bed = stay == null ? null : data.find('beds', stay['bed_id']);
+    final reservation = data
+        .rows('stays')
+        .where(
+          (s) => s['status'] == 'reserved' && s['resident_id'] == profile['id'],
+        )
+        .firstOrNull;
+    final request = data
+        .rows('bookings')
+        .where(
+          (b) =>
+              b['resident_id'] == profile['id'] &&
+              ['submitted', 'reserved'].contains(b['status']),
+        )
+        .firstOrNull;
+    final allocation = stay ?? reservation;
+    final bed = allocation == null
+        ? null
+        : data.find('beds', allocation['bed_id']);
     final hostel = data.find('properties', profile['property_id']);
     final requests = data
         .rows('records')
@@ -746,14 +821,26 @@ class _AppShellState extends State<AppShell> {
         const SizedBox(height: 8),
         PropertyHero(
           name: '${hostel?['name'] ?? 'Find your place'}',
-          subtitle: stay != null
+          subtitle: allocation != null
               ? 'Room ${bed?['room'] ?? '—'} · Bed ${bed?['label'] ?? '—'}'
               : '',
           description: stay != null
               ? 'Settled in since ${dateLabel(stay['started_at'])}'
+              : reservation != null
+              ? 'Reserved until ${dateLabel(reservation['expires_at'], time: true)} IST · Complete admission before check-in.'
+              : request != null
+              ? 'Bed requested · Your manager will confirm availability.'
               : 'Your next chapter starts here.',
-          actionLabel: stay != null ? 'View my stay' : 'Request a bed',
-          onAction: stay != null ? () => go('Me') : requestBooking,
+          actionLabel: stay != null
+              ? 'View my stay'
+              : request != null
+              ? 'View request'
+              : 'Request a bed',
+          onAction: stay != null
+              ? () => go('Me')
+              : request != null
+              ? () => detail('bookings', request)
+              : requestBooking,
           onCompleteProfile: stay == null ? () => go('Me') : null,
           summaryActions: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1381,6 +1468,18 @@ class _AppShellState extends State<AppShell> {
   Widget properties() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      if (admin)
+        for (final h
+            in data
+                .rows('properties')
+                .where((h) => property == null || h['id'] == property))
+          ManagerRow(
+            title:
+                "${h['name']} · ${rows('listings').any((l) => l['property_id'] == h['id'] && l['published'] == true) ? 'Published' : 'Unpublished'}",
+            subtitle: 'Edit public listing',
+            icon: Icons.storefront_outlined,
+            onTap: () => editListing(context, store, h),
+          ),
       listPage(
         'Our houses',
         'Room by room, a place to belong.',
@@ -1455,12 +1554,12 @@ class _AppShellState extends State<AppShell> {
     'Admission, identity status and each resident’s stay.',
     rows('profiles').where((p) => p['role'] == 'resident').toList(),
     'profiles',
-    create: invite,
+    create: () => applyForHostel(context, store, null, propertyId: property),
     titleOf: (p) => p['full_name'],
     subtitleOf: (p) => staff
         ? 'ID ${p['identity_status']}'
         : '${p['email']} · ID ${p['identity_status']}',
-    createLabel: 'Invite',
+    createLabel: 'Refer',
   );
   Widget bookings() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1703,7 +1802,7 @@ class _AppShellState extends State<AppShell> {
         title: 'People & access',
         children: [
           ManagerRow(
-            title: 'Invite a resident or staff member',
+            title: 'Invite a staff member',
             icon: Icons.person_add_outlined,
             onTap: invite,
           ),
@@ -1807,7 +1906,7 @@ class _AppShellState extends State<AppShell> {
               'retention.configure',
               [
                 for (final field in const {
-                  'applicant_days': 'Unadmitted applicant ID',
+                  'applicant_days': 'Applications and unadmitted IDs',
                   'operations_days': 'Operational personal details',
                   'payment_proof_days': 'Payment / expense images',
                   'financial_days': 'Financial free text',
@@ -1949,7 +2048,7 @@ class _AppShellState extends State<AppShell> {
 
   Future<void> invite() async {
     await form(
-      'Invite someone to Falimees',
+      'Invite a staff member',
       'invite',
       [
         const FormFieldSpec('full_name', 'Full name'),
@@ -1958,14 +2057,11 @@ class _AppShellState extends State<AppShell> {
           'role',
           'Role',
           type: 'choice',
-          initial: 'resident',
-          choices: admin
-              ? const {
-                  'resident': 'Resident',
-                  'manager': 'Property manager',
-                  'admin': 'Administrator',
-                }
-              : const {'resident': 'Resident'},
+          initial: 'manager',
+          choices: const {
+            'manager': 'Property manager',
+            'admin': 'Administrator',
+          },
         ),
         propertyField(),
       ],
@@ -2569,7 +2665,11 @@ class _AppShellState extends State<AppShell> {
                           .where(
                             (b) =>
                                 b['property_id'] == r['property_id'] &&
-                                b['occupancy'] == 'available',
+                                (data
+                                        .rows('holds')
+                                        .any((h) => h['booking_id'] == r['id'])
+                                    ? b['held_for'] == r['id']
+                                    : b['occupancy'] == 'available'),
                           ))
                     b['id']: 'Room ${b['room']} · Bed ${b['label']}',
                 },
@@ -2678,6 +2778,7 @@ class _AppShellState extends State<AppShell> {
       );
     }
     if (table == 'properties' && admin) {
+      action('Edit public listing', () => editListing(context, store, r));
       action(
         'Edit property',
         () => form('Edit property', 'property.save', const [

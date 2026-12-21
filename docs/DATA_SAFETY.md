@@ -4,6 +4,7 @@ Draft engineering inventory, not a completed Console declaration. Owner: client 
 
 | Data handled | Purpose / likely Console categories to confirm | Access and collection choices |
 | --- | --- | --- |
+| Pre-account application, preferences, notes and waitlist | Contact data, user content and hostel preferences | Admin review, assigned managers after approval, Resend email delivery and short-lived request limits |
 | Name, email, account ID, phone, address, DOB | Personal info; account management and functionality | Account/profile and assigned staff access; admissions requirements apply |
 | Gender and selected avatar | Other personal info/profile personalization | Gender offers prefer-not-to-say; avatar optional; never infer gender from photos |
 | Uploaded identity documents and profile/evidence photos | Photos and other personal info represented in documents | Private storage, explicit upload; resident/admin ID read access; photo ownership controls |

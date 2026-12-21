@@ -1,7 +1,7 @@
 // Build-time validation; never logs config values or signing credentials.
 export const legalKeys = ['LEGAL_ENTITY', 'SUPPORT_EMAIL', 'PRIVACY_LAST_UPDATED', 'RETENTION_NOTICE', 'DELETION_TIMELINE', 'PROCESSOR_NOTICE'];
 export const urlKeys = ['PRIVACY_POLICY_URL', 'SUPPORT_URL', 'ACCOUNT_DELETION_URL'];
-const allowed = new Set(['APP_ENV', 'ENABLE_DEMO', 'ENABLE_PUSH', 'LEGAL_APPROVED', 'SUPABASE_URL', 'SUPABASE_ANON_KEY', ...legalKeys, ...urlKeys, 'FCM_API_KEY', 'FCM_APP_ID', 'FCM_SENDER_ID', 'FCM_PROJECT_ID', 'FCM_IOS_BUNDLE_ID']);
+const allowed = new Set(['HOSTEL_PHOTO_URL','GOOGLE_PLAY_URL','APP_STORE_URL','APP_ENV', 'ENABLE_DEMO', 'ENABLE_PUSH', 'LEGAL_APPROVED', 'SUPABASE_URL', 'SUPABASE_ANON_KEY', ...legalKeys, ...urlKeys, 'FCM_API_KEY', 'FCM_APP_ID', 'FCM_SENDER_ID', 'FCM_PROJECT_ID', 'FCM_IOS_BUNDLE_ID']);
 export const enabled = value => value === true || value === 'true';
 export function validPublicUrl(value) {
   try {
@@ -26,9 +26,25 @@ export function legalErrors(config) {
   if (!enabled(config.LEGAL_APPROVED)) errors.push('LEGAL_APPROVED: operator approval must be recorded before publication');
   return errors;
 }
+export function storeLinkErrors(config) {
+  const errors = [];
+  if (!config || typeof config !== 'object') return errors;
+  if (config.HOSTEL_PHOTO_URL && !validPublicUrl(config.HOSTEL_PHOTO_URL)) errors.push('HOSTEL_PHOTO_URL must be a public HTTPS image URL');
+  for (const [key, host] of [['GOOGLE_PLAY_URL', 'play.google.com'], ['APP_STORE_URL', 'apps.apple.com']]) {
+    if (!config[key]) continue;
+    try {
+      const url = new URL(config[key]);
+      const validPath = key === 'GOOGLE_PLAY_URL'
+        ? url.pathname === '/store/apps/details' && url.searchParams.get('id') === 'com.falimees.falimees'
+        : /\/id[0-9]+\/?$/.test(url.pathname);
+      if (url.origin !== 'https://' + host || url.username || url.password || !validPath) throw Error();
+    } catch { errors.push(key+' must link to the Falimees store listing on '+host); }
+  }
+  return errors;
+}
 export function releaseErrors(config) {
   if (!config || typeof config !== 'object' || Array.isArray(config)) return ['Configuration must be a JSON object'];
-  const errors = legalErrors(config);
+  const errors = [...legalErrors(config),...storeLinkErrors(config)];
   for (const key of Object.keys(config)) if (!allowed.has(key)) errors.push(`${key}: unrecognized field; keep secrets out of client configuration`);
   for (const key of ['ENABLE_DEMO', 'ENABLE_PUSH', 'LEGAL_APPROVED']) if (![true, false, 'true', 'false'].includes(config[key])) errors.push(`${key}: explicit boolean required`);
   if (config.APP_ENV !== 'production') errors.push('APP_ENV: production required');

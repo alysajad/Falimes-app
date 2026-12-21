@@ -2,7 +2,7 @@
   "name": "falimees-verification",
   "private": true,
   "scripts": {
-    "test:db": "node scripts/test_database.mjs",
+    "test:db": "node scripts/test_database.mjs && node scripts/test_admissions.mjs",
     "test:browser": "node scripts/test_browser.mjs",
     "test:profile": "node scripts/test_profile.mjs",
     "test:manager": "node scripts/test_manager.mjs",

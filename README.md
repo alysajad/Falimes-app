@@ -13,7 +13,7 @@ flutter pub get
 flutter run -d chrome --web-port 8080
 ```
 
-Choose a Resident, Manager or Administrator demo on the sign-in screen. Demo data stays in memory and resets on reload. It never sends invitations, payments or production requests. `/?demo=resident`, `/?demo=manager`, and `/?demo=admin` also open the demo.
+The resident app opens on Kochi hostel search. Choose **Sign in** to access a Resident, Manager or Administrator demo. Staff builds use `lib/main_staff.dart` and open directly on sign-in. Follow the [admissions guide](docs/ADMISSIONS.md) to configure the download site, publish properties and run the queue. Demo data stays in memory and resets on reload. It never sends invitations, payments or production requests. `/?demo=resident`, `/?demo=manager`, and `/?demo=admin` also open the demo.
 
 To connect a provisioned Supabase project:
 
@@ -27,7 +27,8 @@ flutter run -d chrome --web-port 8080 --dart-define-from-file=config/local.json
 
 ## Included workflows
 
-- Invite-only resident, assigned-property manager and administrator accounts; administrator TOTP MFA enforced in the database.
+- Public hostel search and applications, administrator-approved invitations, waiting-list holds and automatic bed requests.
+- Assigned-property manager and administrator accounts; administrator TOTP MFA enforced in the database.
 - Admission, guardian confirmation, private ID verification, reservations, check-in, moves, transfers and checkout.
 - Anniversary rent, partial UPI evidence, manager review, administrator bank verification, reversals, deposit deductions/refunds, expenses, salaries and disbursements. The app records external payments; it does not move money.
 - Complaints and private escalation, recurring cleaning/waste tasks, maintenance, guests, leave, laundry, fingerprint status, notices and feedback.

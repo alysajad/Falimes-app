@@ -59,10 +59,10 @@ String label(String text) => text
     .map((s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1))
     .join(' ');
 String readableError(Object error) {
-  final raw = error
-      .toString()
-      .replaceFirst('Exception: ', '')
-      .replaceFirst('FormatException: ', '');
+  final raw = error.toString().replaceFirst(
+    RegExp(r'^(?:Format)?Exception: '),
+    '',
+  );
   if (raw.contains('PGRST202')) {
     return 'The database has not been set up yet. Apply the Falimees migrations in your Supabase project.';
   }
