@@ -50,7 +50,9 @@ Future<void> bootstrap({bool staffPortal = false}) async {
     ),
   );
   final demoRole = Uri.base.queryParameters['demo'];
-  if (store.demoEnabled &&
+  if (ReleaseConfig.environment == 'preview' && store.demoEnabled) {
+    await store.enterDemo('resident');
+  } else if (store.demoEnabled &&
       ['resident', 'manager', 'admin'].contains(demoRole)) {
     await store.enterDemo(demoRole!);
   } else {

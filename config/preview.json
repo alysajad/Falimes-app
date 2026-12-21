@@ -1,0 +1,5 @@
+{
+  "APP_ENV": "preview",
+  "ENABLE_DEMO": true,
+  "ENABLE_PUSH": false
+}

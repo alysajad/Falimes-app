@@ -90,3 +90,7 @@ Use [the release tracker](PLAY_RELEASE.md), [data inventory](DATA_SAFETY.md) and
 Migration `202612210011_release_media_quota.sql` keeps bytes charged while files await confirmed deletion, including expired reservations; deploy it before release. The restore suppression script now also clears gender, photo/avatar references and split emergency contacts, and fixes its ambiguous request variable. Test only in an isolated recovery project with public access/email/push disabled.
 
 The shared legal content is `assets/legal/public_pages.json`. Set the approved operator details, processor disclosure, retention and deletion timetable in an ignored release config, then run `npm run build:public -- config/release.local.json`. Host its three plain HTML directories at the configured URLs. The generator refuses missing values/unapproved copy; no pages have been published automatically. Set `ENABLE_PUSH=false` for inbox-only builds or supply the Firebase defines and verify delivery before opting in. Development browser previews now require `--dart-define=ENABLE_DEMO=true` when built in release mode.
+
+### Client demo APKs
+
+For a shareable optimized demo, see [client testing](CLIENT_TESTING.md) and run `bash scripts/build_client_preview.sh`. The explicit `APP_ENV=preview` path uses the separate `.preview` application ID, retains all three demo roles and development signing, and refuses backend configuration and App Bundles. Production application signing and release requirements remain unchanged.
