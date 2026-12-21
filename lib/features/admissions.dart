@@ -210,10 +210,10 @@ class _AdmissionsState extends State<Admissions> {
                     ],
                   ),
                   if (a['deadline'] != null)
-                    Text("Until ${dateLabel(a['deadline'], time: true)} IST"),
+                    Text("Until ${dateLabel(a['deadline'], time: true)}"),
                   const SizedBox(height: 8),
                   SelectableText("${a['email']}\n${a['phone']}"),
-                  Text("Move-in · ${dateLabel(a['preferred_date'])}"),
+                  Text("Requested move-in · ${dateLabel(a['preferred_date'])}"),
                   if ((a['room_type'] ?? '') != '') Text(a['room_type']),
                   if ((a['note'] ?? '') != '') Text(a['note']),
                   if ((a['reason'] ?? '') != '') Text(a['reason']),

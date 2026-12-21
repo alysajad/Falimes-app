@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../data/calendar.dart';
 import '../data/models.dart';
 import '../data/store.dart';
 import '../theme/falimees_theme.dart';
@@ -42,7 +43,7 @@ class _LaundryBookingState extends State<LaundryBooking> {
       DateFormat('h:mm a')
           .format(hostelTime(DateTime.parse(slot['starts_at'])));
   String range(JsonRow slot) =>
-      '${time(slot)} – ${DateFormat('h:mm a').format(hostelTime(DateTime.parse(slot['ends_at'])))}';
+      '${time(slot)} – ${DateFormat('h:mm a').format(hostelTime(DateTime.parse(slot['ends_at'])))} IST';
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -145,8 +146,7 @@ class _LaundryBookingState extends State<LaundryBooking> {
                       'Maintenance' =>
                         'The washer is unavailable for this hour.',
                       'Past' => 'This hour has already started.',
-                      _ =>
-                        '${machine['name']} · ${DateFormat('EEE, d MMM').format(day)}',
+                      _ => '${machine['name']} · ${dateLabel(dateInput(day))}',
                     },
               style: const TextStyle(color: Palette.muted),
             ),
@@ -192,7 +192,7 @@ class _LaundryBookingState extends State<LaundryBooking> {
                         staff ? 'laundry.block' : 'laundry.reserve',
                         {'id': selected['id']},
                         description:
-                            '${machine['name']} · ${DateFormat('EEE, d MMM').format(day)} · ${range(selected)}',
+                            '${machine['name']} · ${dateLabel(dateInput(day))} · ${range(selected)}',
                         reason: staff,
                       );
                       if (mounted) await widget.store.refresh();
@@ -267,9 +267,7 @@ class _LaundryBookingState extends State<LaundryBooking> {
               children: [
                 Row(
                   children: [
-                    Expanded(
-                      child: Eyebrow(DateFormat('EEE, d MMM').format(day)),
-                    ),
+                    Expanded(child: Eyebrow(dateLabel(dateInput(day)))),
                     SegmentedButton<int>(
                       segments: const [
                         ButtonSegment(value: 0, label: Text('AM')),
@@ -378,14 +376,16 @@ class _LaundryBookingState extends State<LaundryBooking> {
                             ),
                           ),
                           TextButton(
-                            onPressed: () => confirmCommand(
-                              context,
-                              widget.store,
-                              'Cancel booking',
-                              'laundry.cancel',
-                              {'id': r['id']},
-                              description: 'Cancel at least one hour before the start. For later changes, contact your hostel office.',
-                            ),
+                            onPressed: !canCancelLaundry(s, now)
+                                ? null
+                                : () => confirmCommand(
+                                    context,
+                                    widget.store,
+                                    'Cancel booking',
+                                    'laundry.cancel',
+                                    {'id': r['id']},
+                                    description: 'Cancel more than one hour before the start. For later changes, contact your hostel office.',
+                                  ),
                             child: const Text('Cancel'),
                           ),
                         ],
@@ -397,7 +397,7 @@ class _LaundryBookingState extends State<LaundryBooking> {
           ],
           const SizedBox(height: 16),
           const Text(
-            'One booking a day. Cancel at least 1 hour before the start.',
+            'One booking a day. Cancel more than 1 hour before the start.',
             style: TextStyle(color: Palette.muted, fontSize: 12),
           ),
         ],

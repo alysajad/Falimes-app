@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 
 import '../shared/push_notifications.dart';
 import '../app/release_config.dart';
+import 'calendar.dart';
 import 'models.dart';
 import 'demo.dart';
 
@@ -401,7 +402,8 @@ class FalimeesStore extends ChangeNotifier {
     String? property, {
     bool export = false,
   }) async {
-    if (demo) return demoDb.report(demoRole, property);
+    checkReportRange(from, to, DateTime.now());
+    if (demo) return demoDb.report(demoRole, property, from, to);
     final data = await client!.rpc(
       export ? 'report_export' : 'report_summary',
       params: {'p_from': from, 'p_to': to, 'p_property': property},
@@ -410,6 +412,7 @@ class FalimeesStore extends ChangeNotifier {
   }
 
   Future<JsonRow> activity(String from, String to, String? property) async {
+    checkReportRange(from, to, DateTime.now());
     if (demo) return {'months': [], 'managers': []};
     return Map<String, dynamic>.from(
       await client!.rpc(

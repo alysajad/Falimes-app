@@ -29,8 +29,8 @@ int parsePaise(String value) {
 }
 
 // Hostel scheduling uses Indian local calendar days on every client device.
-DateTime hostelTime(DateTime instant) =>
-    instant.toUtc().add(const Duration(hours: 5, minutes: 30));
+const istOffset = Duration(hours: 5, minutes: 30);
+DateTime hostelTime(DateTime instant) => instant.toUtc().add(istOffset);
 DateTime hostelDay(DateTime instant) {
   final local = hostelTime(instant);
   return DateTime.utc(local.year, local.month, local.day);
@@ -43,16 +43,43 @@ bool laundryWithinWindow(DateTime start, DateTime now) =>
 
 String dateLabel(dynamic value, {bool time = false}) {
   if (value == null || '$value'.isEmpty) return '—';
-  final d = DateTime.tryParse('$value');
-  if (d == null) return '$value';
-  final local = '$value'.length > 10
-      ? d.toUtc().add(const Duration(hours: 5, minutes: 30))
-      : d;
-  return DateFormat(time ? 'd MMM, h:mm a' : 'd MMM yyyy').format(local);
+  final raw = value.toString();
+  final dayOnly = raw.length == 10;
+  final d = DateTime.tryParse(dayOnly ? '${raw}T00:00:00Z' : raw);
+  if (d == null) return raw;
+  final local = dayOnly ? d : hostelTime(d);
+  final date = DateFormat('dd/MM/yyyy', 'en_US').format(local);
+  return time && !dayOnly
+      ? "$date, ${DateFormat('HH:mm', 'en_US').format(local)} IST"
+      : date;
+}
+
+String displayField(String key, dynamic value) {
+  if (value == null) return '';
+  if (key.endsWith('_at') ||
+      key == 'departure' ||
+      key == 'return' ||
+      key == 'expected_departure') {
+    return dateLabel(value, time: true);
+  }
+  if (key.endsWith('_on') ||
+      key.endsWith('_date') ||
+      const [
+        'local_day',
+        'billing_anchor',
+        'billing_end',
+        'next_rent_effective',
+      ].contains(key)) {
+    return dateLabel(value);
+  }
+  if (key == 'month' && RegExp(r'^\d{4}-\d{2}$').hasMatch('$value')) {
+    return value.split('-').reversed.join('/');
+  }
+  return '$value';
 }
 
 String dateInput([DateTime? date]) =>
-    DateFormat('yyyy-MM-dd').format(date ?? DateTime.now());
+    DateFormat('yyyy-MM-dd').format(date ?? hostelDay(DateTime.now()));
 String label(String text) => text
     .replaceAll('_', ' ')
     .split(' ')

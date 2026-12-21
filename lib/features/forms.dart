@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
+import '../data/calendar.dart';
 import '../data/models.dart';
 import '../data/store.dart';
 import '../theme/falimees_theme.dart';
@@ -14,12 +15,13 @@ class FormFieldSpec {
     this.initial,
     this.choices,
     this.help,
+    this.earliest,
   });
   final String key, title, type;
   final bool required;
   final dynamic initial;
   final Map<String, String>? choices;
-  final String? help;
+  final String? help, earliest;
 }
 
 Future<JsonRow?> showCommandForm(
@@ -77,6 +79,7 @@ class _CommandFormState extends State<CommandForm> {
   final _form = GlobalKey<FormState>();
   final _controllers = <String, TextEditingController>{};
   final JsonRow _choices = {};
+  final Map<String, String> _timestamps = {};
   String _requestId = const Uuid().v4();
   bool _busy = false;
   String? _error;
@@ -89,7 +92,9 @@ class _CommandFormState extends State<CommandForm> {
         _choices[f.key] = value ?? (f.type == 'bool' ? false : null);
       } else {
         _controllers[f.key] = TextEditingController(
-          text: value?.toString() ?? '',
+          text: f.type == 'date' && value != null
+              ? dateLabel(value)
+              : value?.toString() ?? '',
         );
       }
     }
@@ -107,35 +112,75 @@ class _CommandFormState extends State<CommandForm> {
     _requestId = const Uuid().v4();
   }
 
+  CalendarBounds limits(FormFieldSpec f) => boundsFor(
+    f.key,
+    DateTime.now(),
+    kind: _choices['kind'] ?? widget.initial['kind'],
+    departure: _timestamps['departure'],
+    earliest: f.earliest,
+  );
+
+  String? dateError(FormFieldSpec f) {
+    final bounds = limits(f);
+    final value = f.type == 'datetime'
+        ? wallTime(_timestamps[f.key])
+        : parseDisplayDay(_controllers[f.key]!.text);
+    return bounds.contains(value) ? null : bounds.message;
+  }
+
   Future<void> pickDate(FormFieldSpec f) async {
-    final current =
-        DateTime.tryParse(_controllers[f.key]!.text) ?? DateTime.now();
-    final date = await showDatePicker(
-      context: context,
-      initialDate: current,
-      firstDate: DateTime(1900),
-      lastDate: DateTime(2100),
+    final bounds = limits(f);
+    if (bounds.first.isAfter(bounds.last)) {
+      setState(() => _error = bounds.message);
+      return;
+    }
+    final now = hostelTime(DateTime.now());
+    final current = bounds.clamp(
+      wallTime(_timestamps[f.key]) ??
+          parseDisplayDay(_controllers[f.key]!.text) ??
+          now,
     );
-    if (date == null || !mounted) return;
+    final picked = await showDatePicker(
+      context: context,
+      currentDate: now,
+      initialDate: current,
+      firstDate: bounds.first,
+      lastDate: bounds.last,
+      helpText: f.title,
+    );
+    if (picked == null || !mounted) return;
+    final date = calendarDay(picked);
     if (f.type == 'datetime') {
-      final time = await showTimePicker(
+      final low = date == calendarDay(bounds.first)
+          ? bounds.first.hour * 60 + bounds.first.minute
+          : 0;
+      final high = date == calendarDay(bounds.last)
+          ? bounds.last.hour * 60 + bounds.last.minute
+          : 1439;
+      final initial = (current.hour * 60 + current.minute).clamp(low, high);
+      final minutes = await showDialog<int>(
         context: context,
-        initialTime: TimeOfDay.fromDateTime(current),
+        builder: (_) => _TimeDialog(low, high, initial),
       );
-      if (time == null || !mounted) return;
-      final value = DateTime.utc(
-        date.year,
-        date.month,
-        date.day,
-        time.hour,
-        time.minute,
-      ).subtract(const Duration(hours: 5, minutes: 30));
-      _controllers[f.key]!.text = value.toIso8601String();
+      if (minutes == null || !mounted) return;
+      final value = date.add(Duration(minutes: minutes));
+      if (!limits(f).contains(value)) {
+        setState(() => _error = limits(f).message);
+        return;
+      }
+      _timestamps[f.key] = value.subtract(istOffset).toIso8601String();
+      _controllers[f.key]!.text = dateLabel(_timestamps[f.key], time: true);
+      if (f.key == 'departure' &&
+          _timestamps.containsKey('return') &&
+          !wallTime(_timestamps['return'])!.isAfter(value)) {
+        _timestamps.remove('return');
+        _controllers['return']!.clear();
+      }
     } else {
-      _controllers[f.key]!.text = dateInput(date);
+      _controllers[f.key]!.text = dateLabel(dateInput(date));
     }
     edited();
-    setState(() {});
+    setState(() => _error = null);
   }
 
   Future<void> save() async {
@@ -147,6 +192,16 @@ class _CommandFormState extends State<CommandForm> {
     try {
       final values = <String, dynamic>{...widget.initial};
       for (final f in widget.fields) {
+        if (f.type == 'date') {
+          values[f.key] = dateInput(
+            parseDisplayDay(_controllers[f.key]!.text)!,
+          );
+          continue;
+        }
+        if (f.type == 'datetime') {
+          values[f.key] = _timestamps[f.key];
+          continue;
+        }
         final value = (f.type == 'choice' || f.type == 'bool')
             ? _choices[f.key]
             : _controllers[f.key]!.text.trim();
@@ -258,6 +313,9 @@ class _CommandFormState extends State<CommandForm> {
             ? null
             : (v) {
                 _choices[f.key] = v;
+                if (f.key == 'kind' && _controllers.containsKey('due_on')) {
+                  _controllers['due_on']!.text = dateLabel(dateInput());
+                }
                 edited();
               },
         validator: (v) =>
@@ -266,7 +324,8 @@ class _CommandFormState extends State<CommandForm> {
     }
     return TextFormField(
       controller: _controllers[f.key],
-      enabled: !_busy,
+      enabled:
+          !_busy && (f.key != 'return' || _timestamps.containsKey('departure')),
       readOnly: f.type == 'date' || f.type == 'datetime',
       onTap: f.type == 'date' || f.type == 'datetime'
           ? () => pickDate(f)
@@ -283,7 +342,10 @@ class _CommandFormState extends State<CommandForm> {
           : TextInputType.text,
       decoration: InputDecoration(
         labelText: f.title,
-        helperText: f.help,
+        helperText: f.key == 'return' && !_timestamps.containsKey('departure')
+            ? 'Select departure first'
+            : f.help,
+        errorMaxLines: 3,
         prefixText: f.type == 'money' ? '₹ ' : null,
         suffixIcon: f.type == 'date' || f.type == 'datetime'
             ? const Icon(Icons.calendar_today_outlined)
@@ -294,6 +356,7 @@ class _CommandFormState extends State<CommandForm> {
           return 'This field is required.';
         }
         if (v == null || v.trim().isEmpty) return null;
+        if (f.type == 'date' || f.type == 'datetime') return dateError(f);
         if (f.type == 'money') {
           try {
             parsePaise(v);
@@ -341,4 +404,85 @@ Future<void> confirmCommand(
         : const [],
     button: title,
   );
+}
+
+/// The stock time picker cannot disable individual minutes.
+class _TimeDialog extends StatefulWidget {
+  const _TimeDialog(this.low, this.high, this.initial);
+  final int low, high, initial;
+  @override
+  State<_TimeDialog> createState() => _TimeDialogState();
+}
+
+class _TimeDialogState extends State<_TimeDialog> {
+  late int selected = widget.initial;
+  @override
+  Widget build(BuildContext context) {
+    final hour = selected ~/ 60;
+    final first = hour == widget.low ~/ 60 ? widget.low % 60 : 0;
+    final last = hour == widget.high ~/ 60 ? widget.high % 60 : 59;
+    Widget dropdown(
+      String label,
+      int value,
+      int low,
+      int high,
+      ValueChanged<int> onChanged,
+    ) => SizedBox(
+      width: 112,
+      child: DropdownButtonFormField<int>(
+        key: ValueKey('$label-$hour-$value'),
+        initialValue: value,
+        isExpanded: true,
+        decoration: InputDecoration(labelText: label),
+        items: [
+          for (int i = low; i <= high; i++)
+            DropdownMenuItem(
+              value: i,
+              child: Text(i.toString().padLeft(2, '0')),
+            ),
+        ],
+        onChanged: (v) {
+          if (v != null) setState(() => onChanged(v));
+        },
+      ),
+    );
+    return AlertDialog(
+      title: const Text('Time in IST'),
+      content: SingleChildScrollView(
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 10,
+          children: [
+            dropdown(
+              'Hour (24h)',
+              hour,
+              widget.low ~/ 60,
+              widget.high ~/ 60,
+              (h) => selected = (h * 60 + selected % 60).clamp(
+                widget.low,
+                widget.high,
+              ),
+            ),
+            dropdown(
+              'Minute',
+              selected % 60,
+              first,
+              last,
+              (m) => selected = hour * 60 + m,
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, selected),
+          child: const Text('Set time'),
+        ),
+      ],
+    );
+  }
 }

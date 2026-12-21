@@ -6,6 +6,7 @@ import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 
 import '../app/release_config.dart';
+import '../data/calendar.dart';
 import '../data/models.dart';
 import '../data/store.dart';
 import '../theme/falimees_theme.dart';
@@ -827,7 +828,7 @@ class _AppShellState extends State<AppShell> {
           description: stay != null
               ? 'Settled in since ${dateLabel(stay['started_at'])}'
               : reservation != null
-              ? 'Reserved until ${dateLabel(reservation['expires_at'], time: true)} IST · Complete admission before check-in.'
+              ? 'Reserved until ${dateLabel(reservation['expires_at'], time: true)} · Complete admission before check-in.'
               : request != null
               ? 'Bed requested · Your manager will confirm availability.'
               : 'Your next chapter starts here.',
@@ -873,7 +874,7 @@ class _AppShellState extends State<AppShell> {
               child: SurfaceCard(
                 child: rowTile(
                   'Accommodation request',
-                  dateLabel(booking['preferred_date']),
+                  dateLabel(booking['arrival_on'] ?? booking['preferred_date']),
                   booking['status'],
                   () => detail('bookings', booking),
                 ),
@@ -1570,8 +1571,9 @@ class _AppShellState extends State<AppShell> {
         rows('bookings'),
         'bookings',
         titleOf: (b) => data.person(b['resident_id']),
-        subtitleOf: (b) =>
-            'Preferred arrival ${dateLabel(b['preferred_date'])}',
+        subtitleOf: (b) => b['arrival_on'] == null
+            ? 'Preferred arrival ${dateLabel(b['preferred_date'])}'
+            : 'Confirmed arrival ${dateLabel(b['arrival_on'])}',
       ),
       const SizedBox(height: 24),
       Text(
@@ -1981,7 +1983,8 @@ class _AppShellState extends State<AppShell> {
           'preferred_date',
           'Preferred move-in date',
           type: 'date',
-          initial: dateInput(),
+          initial: nextMoveIn(),
+          help: 'From tomorrow (IST)',
         ),
         const FormFieldSpec(
           'note',
@@ -2561,6 +2564,12 @@ class _AppShellState extends State<AppShell> {
         'guardian_name',
         'guardian_phone',
         'preferred_date',
+        'arrival_on',
+        'incurred_on',
+        'effective_on',
+        'expires_at',
+        'started_at',
+        'ended_at',
         'due_on',
         'paid_on',
         'reference',
@@ -2598,7 +2607,7 @@ class _AppShellState extends State<AppShell> {
               SelectableText(
                 ['amount', 'balance'].contains(entry.key)
                     ? money(entry.value)
-                    : '${entry.value}',
+                    : displayField(entry.key, entry.value),
                 style: const TextStyle(fontSize: 16),
               ),
             ],
@@ -2625,10 +2634,11 @@ class _AppShellState extends State<AppShell> {
         const FormFieldSpec('note', 'Note / reason', type: 'multiline'),
         if (r['kind'] == 'task' && status == 'completed') ...[
           const FormFieldSpec('worker', 'Staff name / worker reference'),
-          const FormFieldSpec(
+          FormFieldSpec(
             'actual_at',
             'Actual completion time (IST)',
             type: 'datetime',
+            earliest: taskStart(r)?.toUtc().toIso8601String(),
           ),
           const FormFieldSpec(
             'checklist',
@@ -2655,6 +2665,18 @@ class _AppShellState extends State<AppShell> {
             'booking.approve',
             [
               FormFieldSpec(
+                'arrival_on',
+                'Confirmed arrival date',
+                type: 'date',
+                initial:
+                    boundsFor(
+                      'arrival_on',
+                      DateTime.now(),
+                    ).contains(parseDay(r['preferred_date']))
+                    ? r['preferred_date']
+                    : null,
+              ),
+              FormFieldSpec(
                 'bed_id',
                 'Available bed',
                 type: 'choice',
@@ -2676,6 +2698,8 @@ class _AppShellState extends State<AppShell> {
               ),
             ],
             initial: {'id': r['id']},
+            description:
+                'Requested ${dateLabel(r['preferred_date'])}. Confirm a change with the resident before reserving. If reserved now, the hold expires ${dateLabel(DateTime.now().toUtc().add(const Duration(hours: 48)).toIso8601String(), time: true)}.',
             button: 'Reserve bed',
           ),
           primary: true,
@@ -2707,7 +2731,9 @@ class _AppShellState extends State<AppShell> {
       }
     }
     if (table == 'stays' && staff) {
-      if (r['status'] == 'reserved') {
+      if (r['status'] == 'reserved' &&
+          DateTime.tryParse(r['expires_at'] ?? '')?.isAfter(DateTime.now()) ==
+              true) {
         action(
           'Confirm check-in',
           () => confirmCommand(
@@ -3019,7 +3045,13 @@ class _AppShellState extends State<AppShell> {
         );
       }
     }
-    if (table == 'reservations' && r['status'] == 'reserved') {
+    if (table == 'reservations' &&
+        r['status'] == 'reserved' &&
+        canCancelLaundry(
+          data.find('slots', r['slot_id']),
+          DateTime.now(),
+          staff: staff,
+        )) {
       action(
         'Cancel reservation',
         () => confirmCommand(
@@ -3093,15 +3125,27 @@ class _AppShellState extends State<AppShell> {
         action('Add a photo', () => upload('record', r['id']));
       }
       if (kind == 'leave') {
+        final leaveStart = DateTime.tryParse(r['details']?['departure'] ?? '');
+        final leaveEnd = DateTime.tryParse(r['details']?['return'] ?? '');
         if (staff && status == 'submitted') {
-          action(
-            'Approve leave',
-            () => change('approved', guardian: true),
-            primary: true,
-          );
+          if (leaveStart?.isAfter(DateTime.now()) == true) {
+            action(
+              'Approve leave',
+              () => change('approved', guardian: true),
+              primary: true,
+            );
+          } else {
+            actions.add(
+              const Text(
+                'Departure has passed. Ask the resident for a new leave request.',
+              ),
+            );
+          }
           action('Reject leave', () => change('rejected'));
         }
-        if (staff && status == 'approved') {
+        if (staff &&
+            status == 'approved' &&
+            leaveEnd?.isAfter(DateTime.now()) == true) {
           action('Record departure', () => change('departed'));
         }
         if (staff && status == 'departed') {
@@ -3235,6 +3279,7 @@ class _AppShellState extends State<AppShell> {
                 'Payment date',
                 type: 'date',
                 initial: dateInput(),
+                earliest: r['incurred_on'],
               ),
             ],
             initial: {'id': r['id']},
@@ -3327,8 +3372,8 @@ class ReportsView extends StatefulWidget {
 }
 
 class _ReportsViewState extends State<ReportsView> {
-  late DateTime from = DateTime(DateTime.now().year, DateTime.now().month),
-      to = DateTime.now();
+  late DateTime to = hostelDay(DateTime.now());
+  late DateTime from = DateTime.utc(to.year, to.month);
   late Future<List<JsonRow>> report;
   late Future<JsonRow> activity;
   @override
@@ -3376,13 +3421,32 @@ class _ReportsViewState extends State<ReportsView> {
         children: [
           OutlinedButton.icon(
             onPressed: () async {
+              final today = hostelDay(DateTime.now());
               final range = await showDateRangePicker(
                 context: context,
                 firstDate: DateTime(2020),
-                lastDate: DateTime(2100),
+                lastDate: today,
+                currentDate: today,
+                helpText: 'Report dates · up to 730 days apart',
+                selectableDayPredicate: (day, start, end) =>
+                    start == null ||
+                    end != null ||
+                    calendarDay(day).difference(calendarDay(start)).inDays <=
+                        730,
                 initialDateRange: DateTimeRange(start: from, end: to),
               );
-              if (range != null) {
+              if (range != null && mounted && context.mounted) {
+                try {
+                  checkReportRange(
+                    dateInput(range.start),
+                    dateInput(range.end),
+                    DateTime.now(),
+                  );
+                } on FormatException catch (e) {
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(e.message)));
+                  return;
+                }
                 setState(() {
                   from = range.start;
                   to = range.end;
@@ -3430,7 +3494,7 @@ class _ReportsViewState extends State<ReportsView> {
                               export: true,
                             );
                             final result = await exportCsv(
-                              'falimees-report-${dateInput(to)}.csv',
+                              'falimees-report-${dateLabel(dateInput(to)).replaceAll('/', '-')}.csv',
                               fresh,
                             );
                             if (context.mounted) {
@@ -3571,7 +3635,9 @@ class _ReportsViewState extends State<ReportsView> {
                           for (final m in activityData['months'] ?? [])
                             ListTile(
                               contentPadding: EdgeInsets.zero,
-                              title: Text('${m['property']} · ${m['month']}'),
+                              title: Text(
+                                '${m['property']} · ${displayField('month', m['month'])}',
+                              ),
                               subtitle: Text(
                                 'Maintenance opened: ${m['maintenance_opened']}\nLate tasks: ${m['tasks_completed_late']} · Missed: ${m['tasks_missed']}',
                               ),

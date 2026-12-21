@@ -2,6 +2,8 @@ import {PGlite} from '@electric-sql/pglite';
 import {readFile,readdir} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const db=new PGlite();
+const day=(offset=0)=>new Date(Date.now()+19800000+86400000*offset).toISOString().slice(0,10);
+const instant=ms=>new Date(Date.now()+ms).toISOString();
 const ids={admin:'00000000-0000-4000-a000-000000000001',manager:'00000000-0000-4000-a000-000000000002',resident:'00000000-0000-4000-a000-000000000003',other:'00000000-0000-4000-a000-000000000004',p1:'10000000-0000-4000-a000-000000000001',p2:'10000000-0000-4000-a000-000000000002'};
 let passed=0;
 async function as(who,aal='aal1'){await db.exec('reset role');await db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({sub:ids[who],aal})]);await db.exec('set role authenticated');}
@@ -66,9 +68,17 @@ try{
  await db.exec('reset role');
  await check('anniversary clamps and preserves original day',async()=>{const r=await db.query("select billing_day('2024-01-31','2024-02-01')::text feb,billing_day('2024-01-31','2024-03-01')::text mar");assert.equal(r.rows[0].feb,'2024-02-29');assert.equal(r.rows[0].mar,'2024-03-31');});
  await as('resident');
- const booking=(await cmd('booking.request',{preferred_date:new Date().toISOString().slice(0,10)})).id;
- await as('manager'); await cmd('booking.approve',{id:booking,bed_id:bed});
+ for(const preferred_date of [day(-1),day(),'infinity','2101-01-01','31/12/2099','2099-02-29']) {
+  await denies('invalid move-in '+preferred_date,()=>cmd('booking.request',{preferred_date}),/VALIDATION/);
+ }
+ await denies('cannot bypass calendar checks',()=>db.query("select app_command_before_calendar('booking.request','{}',$1)",[crypto.randomUUID()]),/permission/);
+ await denies('minimum age',()=>cmd('profile.update',{...profilePayload,birth_date:day(-4000)}),/16 years/);
+ const booking=(await cmd('booking.request',{preferred_date:day(1)})).id;
+ await as('manager');
+ for(const arrival_on of [day(-1),day(3)]) await denies('outside reservation dates',()=>cmd('booking.approve',{id:booking,bed_id:bed,arrival_on}),/48-hour/);
+ await cmd('booking.approve',{id:booking,bed_id:bed});
  let snap=(await db.query('select app_snapshot() data')).rows[0].data;
+ assert.equal(snap.bookings.find(b=>b.id===booking).arrival_on,day(1));
  const stay=snap.stays[0].id;
  await cmd('stay.check_in',{id:stay});
  await check('check-in produces one initial rent',async()=>{assert.equal((await db.query('select * from public.charges')).rows.length,1);});
@@ -76,7 +86,10 @@ try{
  await check('billing reruns are idempotent',async()=>assert.equal((await db.query('select * from public.charges')).rows.length,1));
  await as('resident'); snap=(await db.query('select app_snapshot() data')).rows[0].data;
  const charge=snap.charges[0].id;const requestId=crypto.randomUUID();
- const paymentPayload={charge_id:charge,amount:250000,reference:'1234567890',paid_on:new Date().toISOString().slice(0,10),payer:'Parent'};
+ const paymentPayload={charge_id:charge,amount:250000,reference:'1234567890',paid_on:day(),payer:'Parent'};
+ await denies('future payment',()=>cmd('payment.submit',{...paymentPayload,paid_on:day(1)}),/future/);
+ await denies('past departure',()=>cmd('record.create',{kind:'leave',details:{departure:instant(-10000),return:instant(3600000)}}),/future/);
+ await denies('unordered leave',()=>cmd('record.create',{kind:'leave',details:{departure:instant(7200000),return:instant(3600000)}}),/after departure/);
  const pay=(await cmd('payment.submit',paymentPayload,requestId)).id;
  await check('payment retry returns same result',async()=>assert.equal((await cmd('payment.submit',paymentPayload,requestId)).id,pay));
  await denies('idempotency payload cannot change',()=>cmd('payment.submit',{...paymentPayload,amount:100000},requestId));
@@ -89,9 +102,26 @@ try{
  await denies('double approval rejected',()=>cmd('payment.decide',{id:pay,status:'verified',bank_confirmed:true,note:'again'}));
  await cmd('payment.reverse',{id:pay,note:'Recorded duplicate bank entry'});
  await check('reversal restores outstanding balance',async()=>assert.equal((await db.query('select app_snapshot() data')).rows[0].data.charges[0].balance,750000));
- const salary=(await cmd('expense.create',{property_id:ids.p1,kind:'salary',title:'Monthly pay',category:'Salary',amount:2000000,incurred_on:'2026-12-01',payee:'Staff'})).id;
- await as('manager');await check('manager cannot read salaries or their totals',async()=>{assert.equal((await db.query('select * from public.expenses where id=$1',[salary])).rows.length,0);const r=(await db.query("select report_summary('2026-01-01','2026-12-31') data")).rows[0].data;assert.equal(r[0].salaries_paid,null);});
- await denies('manager cannot create salary',()=>cmd('expense.create',{property_id:ids.p1,kind:'salary',title:'Pay',category:'salary',amount:1000,incurred_on:'2026-12-01'}));
+ const fee={resident_id:ids.resident,label:'Balance',amount:10000};
+ await denies('past fee',()=>cmd('charge.create',{...fee,kind:'fee',due_on:day(-1)}),/due date/);
+ await denies('future opening balance',()=>cmd('charge.create',{...fee,kind:'opening_rent',due_on:day(1)}),/future/);
+ await denies('future expense',()=>cmd('expense.create',{kind:'expense',incurred_on:day(1)}),/future/);
+ await denies('expired hold',()=>cmd('retention.hold',{id:ids.resident,until_date:day(-1)}),/hold must/);
+ const opening=(await cmd('charge.create',{...fee,kind:'opening_deposit',due_on:day(-2)})).id;
+ await check('opening deposit keeps its effective date',async()=>assert.equal((await db.query('select effective_on::text as day from adjustments where id=$1',[opening])).rows[0].day,day(-2)));
+ const salary=(await cmd('expense.create',{property_id:ids.p1,kind:'salary',title:'Monthly pay',category:'Salary',amount:2000000,incurred_on:day(-1),payee:'Staff'})).id;
+ await cmd('expense.decide',{id:salary,status:'approved',note:'Checked'});
+ const payout={id:salary,amount:10000,reference:'PAY123'};
+ await denies('payment precedes expense',()=>cmd('expense.pay',{...payout,paid_on:day(-2)}),/precede/);
+ await cmd('expense.pay',{...payout,paid_on:day(-1)});
+ await as('manager');
+ for(const report of ['report_summary','report_activity','report_export']){
+  for(const range of [[day(),day(1)],[day(-731),day()],[day(),day(-1)]]) {
+   await denies('invalid range '+report,()=>db.query('select '+report+'($1,$2)',range),/730 days/);
+  }
+ }
+ await check('manager cannot read salaries or their totals',async()=>{assert.equal((await db.query('select * from public.expenses where id=$1',[salary])).rows.length,0);const r=(await db.query("select report_summary(current_date-30,current_date) data")).rows[0].data;assert.equal(r[0].salaries_paid,null);});
+ await denies('manager cannot create salary',()=>cmd('expense.create',{property_id:ids.p1,kind:'salary',title:'Pay',category:'salary',amount:1000,incurred_on:day(-1)}));
  await as('resident');
  const ticket=(await cmd('record.create',{kind:'ticket',title:'Private concern',admin_only:true,details:{body:'For administration only'}})).id;
  await as('manager');await check('management complaint is hidden from manager',async()=>assert.equal((await db.query('select * from public.records where id=$1',[ticket])).rows.length,0));
@@ -108,18 +138,29 @@ try{
  await as('resident');
  await denies('server rejects a booking after tomorrow',()=>cmd('laundry.reserve',{id:distant}));
  await check('schedule excludes unbooked hours beyond tomorrow',async()=>assert.equal((await db.query('select app_snapshot() d')).rows[0].d.slots.some(s=>s.id===distant),false));
- await cmd('laundry.reserve',{id:slot});await denies('slot double reservation prevented',()=>cmd('laundry.reserve',{id:slot}));
+ const reservation=(await cmd('laundry.reserve',{id:slot})).id;await denies('slot double reservation prevented',()=>cmd('laundry.reserve',{id:slot}));
  await as('admin','aal2');await denies('last admin cannot be suspended',()=>cmd('profile.access',{id:ids.admin,status:'suspended'}));
+ await db.exec('reset role');
+ await db.query("update laundry_slots set starts_at=now()-interval '5 minutes',ends_at=now()+interval '55 minutes' where id=$1",[slot]);
+ await as('manager');
+ await denies('staff cannot cancel started laundry',()=>cmd('laundry.cancel',{id:reservation,note:'Maintenance'}),/slot has started/);
+ await denies('staff cannot block started laundry',()=>cmd('laundry.block',{id:slot,note:'Maintenance'}),/slot has started/);
  // Recurrence uses dated occurrences and catches up without duplicates.
  await as('manager');
- const task=(await cmd('record.create',{kind:'task',property_id:ids.p1,title:'Toilet cleaning',details:{category:'Toilet cleaning',area:'Floor 1',due_at:new Date(Date.now()-86400000).toISOString()}})).id;
+ await denies('past guest departure',()=>cmd('record.create',{kind:'guest',details:{expected_departure:instant(-60000)}}),/future/);
+ await denies('past task',()=>cmd('record.create',{kind:'task',details:{due_at:instant(-60000)}}),/future/);
+ await denies('ambiguous timestamp',()=>cmd('record.create',{kind:'task',details:{due_at:'2099-01-01T00:00:00'}}),/timezone/);
+ const task=(await cmd('record.create',{kind:'task',property_id:ids.p1,title:'Toilet cleaning',details:{category:'Toilet cleaning',area:'Floor 1',due_at:instant(3600000)}})).id;
  await cmd('task.repeat',{id:task,cadence_days:1});
+ await db.exec('reset role');
+ await db.query("update task_templates set next_due=now()-interval '1 day' where source_id=$1",[task]);
  await as('admin','aal2'); await cmd('billing.run');
  const taskCount=(await db.query("select count(*)::int n from public.records where kind='task'")).rows[0].n;
  await cmd('billing.run');
  await check('recurring tasks are dated and idempotent',async()=>{assert.ok(taskCount>=2);assert.equal((await db.query("select count(*)::int n from public.records where kind='task'")).rows[0].n,taskCount);});
  await as('manager');
- await cmd('record.transition',{id:task,version:1,status:'completed',worker:'Worker 1',checklist:'Toilets cleaned; waste removed',actual_at:new Date(Date.now()-1000).toISOString(),note:'Round complete'});
+ for(const actual_at of [instant(-3600000),instant(3600000)]) await denies('invalid task completion',()=>cmd('record.transition',{id:task,version:1,status:'completed',worker:'Worker 1',checklist:'Done',actual_at}),/VALIDATION/);
+ await cmd('record.transition',{id:task,version:1,status:'completed',worker:'Worker 1',checklist:'Toilets cleaned; waste removed',actual_at:instant(0),note:'Round complete'});
  await check('task records actual completion and entry separately',async()=>{const r=(await db.query('select details from public.records where id=$1',[task])).rows[0];assert.ok(r.details.actual_at&&r.details.completed_at);});
  await as('resident');
  await denies('resident cannot read task worker details',()=>cmd('task.repeat',{id:task,cadence_days:7}));
@@ -196,7 +237,7 @@ try{
  const minorBed=(await cmd('bed.create',{property_id:ids.p2,room:'201',label:'B'})).id;
  await db.exec('reset role');
  await db.query("update public.profiles set birth_date=current_date-interval '16 years',verified_birth_date=current_date-interval '16 years',guardian_name='Guardian',guardian_phone='9000000000' where id=$1",[ids.other]);
- await as('other');const minorBooking=(await cmd('booking.request',{preferred_date:new Date().toISOString().slice(0,10)})).id;
+ await as('other');const minorBooking=(await cmd('booking.request',{preferred_date:day(1)})).id;
  await as('admin','aal2');await cmd('booking.approve',{id:minorBooking,bed_id:minorBed});
  const minorStay=(await db.query('select id from public.stays where booking_id=$1',[minorBooking])).rows[0].id;
  await denies('minor check-in requires verified guardian',()=>cmd('stay.check_in',{id:minorStay}));
@@ -206,6 +247,14 @@ try{
  await as('admin','aal2');await denies('minor leave needs a separate guardian confirmation',()=>cmd('record.transition',{id:leave,version:1,status:'approved',note:'Approved'}));
  await cmd('record.transition',{id:leave,version:1,status:'approved',note:'Approved',guardian_confirmation:'Guardian call for this leave'});
  await check('minor leave records its own consent evidence',async()=>{const r=(await db.query('select details from public.records where id=$1',[leave])).rows[0];assert.ok(r.details.guardian_confirmation);});
+ await db.exec('reset role');
+ await db.query("update records set details=details||jsonb_build_object('departure',now()-interval '1 day','return',now()-interval '1 minute') where id=$1",[leave]);
+ await as('admin','aal2');
+ await denies('cannot depart after planned return',()=>cmd('record.transition',{id:leave,version:2,status:'departed',note:'Leaving'}),/time has passed/);
+ await db.exec('reset role');
+ await db.query("update records set status='submitted' where id=$1",[leave]);
+ await as('admin','aal2');
+ await denies('cannot approve past leave',()=>cmd('record.transition',{id:leave,version:2,status:'approved',note:'Approved',guardian_confirmation:'Confirmed'}),/time has passed/);
  await cmd('manager.assign',{id:ids.manager,property_id:ids.p1,remove:true});
  await as('manager');await check('revoked assignment immediately removes data',async()=>assert.equal((await db.query('select * from public.payments')).rows.length,0));
  await as('admin','aal2');

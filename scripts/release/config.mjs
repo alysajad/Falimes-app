@@ -66,7 +66,7 @@ export function releaseErrors(config) {
 export function renderText(value, config) {
   return value.replace(/\{\{([A-Z_]+)\}\}/g, (_, key) => {
     if (!legalKeys.includes(key) || !config[key]) throw new Error(`Missing legal text: ${key}`);
-    return config[key];
+    return key === 'PRIVACY_LAST_UPDATED' ? config[key].split('-').reverse().join('/') : config[key];
   });
 }
 export function escapeHtml(value) {

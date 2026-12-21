@@ -78,7 +78,8 @@ Deno.test("only bound invitations go out and failed mail remains retryable", asy
       accepted.join(",") !== "0,1,2,4,6" || sent.length !== 6
     ) throw Error("Unexpected queue confirmations");
     if (
-      !sent[0].includes("private-code") || !sent[0].includes("IST") ||
+      !sent[0].includes("private-code") ||
+      !sent[0].includes("01/01/2027, 05:30 IST") ||
       !sent[1].includes("https://fixture.invalid/invite") || sent.some((t) =>
         t.includes("ref-3")
       )

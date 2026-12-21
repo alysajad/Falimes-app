@@ -90,11 +90,14 @@ try {
   assert.equal((await catalogue())[0].upi_id, undefined);
   await db.exec("reset role");
   const a = application(), b = application(), c = application();
+  const today = await query("select (now() at time zone 'Asia/Kolkata')::date::text v");
+  await assert.rejects(apply({ ...a, preferred_date: today }), /tomorrow/);
   assert.equal((await apply(a)).status, "waiting");
   assert.equal((await apply(a)).id, a.request_id);
   assert.ok((await apply({ ...a, request_id: uuid() })).error);
   await apply(b);
   await as(manager);
+  await assert.rejects(action("refer", { ...c, preferred_date: today }), /tomorrow/);
   await action("refer", c);
   await assert.rejects(action("approve", { id: b.request_id }), /FORBIDDEN/);
   await db.exec("reset role");
@@ -160,6 +163,8 @@ try {
     user,
   ]);
   assert.equal(await query("select count(*)::int v from bookings"), 0);
+  // Simulate a long wait before activating the invitation.
+  await query("update applications set preferred_date=$1::date-1 where account_id=$2", [today,user]);
   for (const pw of ["first", "second"]) {
     await query("update auth.users set encrypted_password=$2 where id=$1", [
       user,
@@ -167,6 +172,8 @@ try {
     ]);
   }
   assert.equal(await query("select count(*)::int v from bookings"), 1);
+  assert.equal(await query("select preferred_date=$1::date+1 v from bookings", [today]), true);
+  assert.equal(await query("select preferred_date=$1::date-1 v from applications where account_id=$2", [today,user]), true);
   const booking = await query("select id v from bookings");
   await as(manager);
   await query("select app_command('booking.approve',$1,$2)", [{

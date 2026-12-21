@@ -18,8 +18,14 @@ async function message(db: SupabaseClient, m: Mail) {
     "Open Falimees → Application code and paste this private code to respond or withdraw.\n" +
     m.token;
   const deadline = m.deadline
-    ? new Date(m.deadline).toLocaleString("en-IN", {
+    ? new Date(m.deadline).toLocaleString("en-GB", {
       timeZone: "Asia/Kolkata",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
     }) + " IST"
     : "";
   let copy: string;

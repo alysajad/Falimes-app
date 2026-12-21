@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:uuid/uuid.dart';
 
+import '../data/calendar.dart';
 import '../data/models.dart';
 import '../data/store.dart';
 import '../theme/falimees_theme.dart';
@@ -61,7 +62,8 @@ Future<void> applyForHostel(
         'preferred_date',
         'Preferred move-in date',
         type: 'date',
-        initial: dateInput(hostelDay(DateTime.now())),
+        initial: nextMoveIn(),
+        help: 'From tomorrow (IST)',
       ),
       FormFieldSpec(
         'room_type',
@@ -97,12 +99,6 @@ Future<void> applyForHostel(
         r'^\d{7,15}$',
       ).hasMatch((p['phone'] as String).replaceAll(RegExp(r'[+ ()-]'), ''))) {
         throw const FormatException('Enter a valid phone number.');
-      }
-      if ((p['preferred_date'] as String).compareTo(
-            dateInput(hostelDay(DateTime.now())),
-          ) <
-          0) {
-        throw const FormatException('Choose today or a future date.');
       }
       return store.admission(referral ? 'refer' : 'apply', {
         ...p,

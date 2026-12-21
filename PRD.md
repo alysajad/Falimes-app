@@ -32,7 +32,7 @@ The travel quotation in this folder is unrelated and is not a requirements sourc
 | Capacity target | Up to 10 hostels and approximately 1,000 resident accounts; validate against actual usage |
 | Resident delivery | Flutter Android and iOS apps |
 | Staff delivery | Responsive Flutter web dashboard, usable in desktop and phone browsers |
-| Language and time | English; INR; Asia/Kolkata business dates |
+| Language and time | English, INR, DD/MM/YYYY and IST (Asia/Kolkata) |
 | Connectivity | Online-first; server confirmation required for mutations |
 | Access | Invitations; email/password; email verification/reset; administrator authenticator MFA |
 | Roles | Resident, property manager, Falimees administrator |
@@ -142,7 +142,7 @@ Proposed default: completed admission, required guardian consent, and admin ID v
 
 A full hostel offers a first-come waiting list. One vacancy holds one bed for the next applicant for 24 hours. Confirmation enters administrator review. Approval grants 48 hours for account activation on that hold. Decline, withdrawal, rejection or expiry releases it to the next applicant. See [admissions](docs/ADMISSIONS.md).
 
-Setting the first password creates one accommodation request at the approved hostel using the preferred move-in date. Existing residents without an open booking or live allocation may request accommodation manually. Managers approve/reject and choose an available bed. Approval reserves the bed; check-in starts occupancy. These are distinct events. Future requests do not promise availability or automatically reserve future occupancy.
+Setting the first password creates one accommodation request at the approved hostel using the preferred move-in date or tomorrow if that date is no longer in the future. Keep the original date on the application and notify the resident of changes. Existing residents without an open booking or live allocation may request accommodation manually. New requests start tomorrow or later in IST. Managers approve or reject, choose an available bed and confirm an arrival date within the reservation period. Approval reserves the bed; check-in starts occupancy. These are distinct events. Future requests do not promise availability or automatically reserve future occupancy.
 
 Proposed default: a reservation expires 48 hours after approval unless staff explicitly extend it. Show expiry before approval. Allow at most one open accommodation request and one live bed allocation (reserved or occupied) per resident; active residents use the transfer workflow rather than a new booking. Block overlapping allocations. Residents cancel pending/reserved requests before check-in. Staff record physical check-in/check-out and move-out reasons.
 

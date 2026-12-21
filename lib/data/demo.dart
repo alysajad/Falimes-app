@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:uuid/uuid.dart';
 
+import 'calendar.dart';
 import 'models.dart';
 import 'profile_values.dart';
 
@@ -28,7 +29,7 @@ class DemoDatabase {
   JsonRow insert(String key, JsonRow values) {
     final row = {
       'id': id(),
-      'created_at': DateTime.now().toIso8601String(),
+      'created_at': DateTime.now().toUtc().toIso8601String(),
       ...values,
     };
     rows(key).insert(0, row);
@@ -190,7 +191,7 @@ class DemoDatabase {
         'intended_charge': 'rent-ava',
         'status': 'verified',
         'note': 'Bank transaction verified.',
-        'created_at': DateTime.now().toIso8601String(),
+        'created_at': DateTime.now().toUtc().toIso8601String(),
       },
       {
         'id': 'payment-isha',
@@ -204,14 +205,16 @@ class DemoDatabase {
         'intended_charge': 'rent-isha',
         'status': 'awaiting_admin',
         'note': 'Manager review complete.',
-        'created_at': DateTime.now().toIso8601String(),
+        'created_at': DateTime.now().toUtc().toIso8601String(),
       },
     ]);
     rows('bookings').add({
       'id': 'booking-nora',
       'resident_id': 'nora',
       'property_id': propertyId,
-      'preferred_date': dateInput(DateTime.now().add(const Duration(days: 2))),
+      'preferred_date': dateInput(
+        hostelDay(DateTime.now()).add(const Duration(days: 2)),
+      ),
       'status': 'submitted',
       'note': 'Prefer a lower bunk.',
     });
@@ -255,12 +258,15 @@ class DemoDatabase {
     record('task', 'Common spaces, freshly cleaned', 'completed', {
       'area': 'Ground floor',
       'category': 'Cleaning',
-      'due_at': DateTime.now().toIso8601String(),
+      'due_at': DateTime.now().toUtc().toIso8601String(),
     }, resident: null);
     record('task', 'Evening waste collection', 'scheduled', {
       'area': 'All floors',
       'category': 'Waste disposal',
-      'due_at': DateTime.now().add(const Duration(hours: 3)).toIso8601String(),
+      'due_at': DateTime.now()
+          .toUtc()
+          .add(const Duration(hours: 3))
+          .toIso8601String(),
     }, resident: null);
     record('maintenance', 'Courtyard light replacement', 'in_progress', {
       'area': 'Courtyard',
@@ -271,9 +277,13 @@ class DemoDatabase {
     });
     record('leave', 'Weekend visit home', 'submitted', {
       'departure': DateTime.now()
+          .toUtc()
           .add(const Duration(days: 2))
           .toIso8601String(),
-      'return': DateTime.now().add(const Duration(days: 3)).toIso8601String(),
+      'return': DateTime.now()
+          .toUtc()
+          .add(const Duration(days: 3))
+          .toIso8601String(),
       'reason': 'Visiting family',
     });
     rows('machines').addAll([
@@ -346,7 +356,7 @@ class DemoDatabase {
       'title': 'Make yourself at home.',
       'body': 'Your room, rent and everyday requests, all in one place.',
       'read_at': null,
-      'created_at': DateTime.now().toIso8601String(),
+      'created_at': DateTime.now().toUtc().toIso8601String(),
     });
   }
 
@@ -451,7 +461,7 @@ class DemoDatabase {
         .where((r) => r['kind'] == 'task')
         .toList();
     data['storage_bytes'] = media.values.fold(0, (n, b) => n + b.length);
-    data['generated_at'] = DateTime.now().toIso8601String();
+    data['generated_at'] = DateTime.now().toUtc().toIso8601String();
     return Map<String, dynamic>.from(jsonDecode(jsonEncode(data)));
   }
 
@@ -459,7 +469,30 @@ class DemoDatabase {
     final uid = users[role]!;
     JsonRow? target;
     final kind = p['kind'];
-    final now = DateTime.now().toIso8601String();
+    final instant = DateTime.now().toUtc();
+    final now = instant.toIso8601String();
+    void checkDay(String key, {String? earliest, String? fallback}) {
+      final bounds = boundsFor(key, instant, kind: kind, earliest: earliest);
+      if (!bounds.contains(parseDay(p[key] ?? fallback))) {
+        throw FormatException(bounds.message);
+      }
+    }
+
+    void checkTime(String key, JsonRow details, {String? earliest}) {
+      final bounds = boundsFor(
+        key,
+        instant,
+        departure: details['departure'],
+        earliest: earliest,
+      );
+      final value = wallTime(details[key]);
+      if (value == null ||
+          !bounds.contains(minuteOf(value)) ||
+          (key == 'actual_at' && value.isAfter(hostelTime(instant)))) {
+        throw FormatException(bounds.message);
+      }
+    }
+
     void staff() {
       if (role == 'resident') throw Exception('Staff access required.');
     }
@@ -470,6 +503,7 @@ class DemoDatabase {
 
     switch (action) {
       case 'profile.update':
+        checkDay('birth_date');
         target = find('profiles', uid);
         for (final key in ['phone', 'emergency_phone', 'guardian_phone']) {
           if (phoneError(p[key], required: key != 'guardian_phone') != null) {
@@ -525,8 +559,14 @@ class DemoDatabase {
       case 'profile.verify_identity':
         admin();
         target = find('profiles', p['id']);
+        if (p['status'] == 'verified') {
+          final age = boundsFor('birth_date', instant);
+          if (!age.contains(parseDay(target['birth_date']))) {
+            throw FormatException(age.message);
+          }
+          target['verified_birth_date'] = target['birth_date'];
+        }
         target['identity_status'] = p['status'];
-        target['verified_birth_date'] = target['birth_date'];
       case 'profile.rent':
         admin();
         target = find('profiles', p['id']);
@@ -568,6 +608,7 @@ class DemoDatabase {
         target['blocked'] = target['blocked'] != true;
         target['occupancy'] = target['blocked'] ? 'maintenance' : 'available';
       case 'booking.request':
+        checkDay('preferred_date');
         if (rows('stays').any(
           (s) =>
               s['resident_id'] == uid &&
@@ -584,10 +625,12 @@ class DemoDatabase {
       case 'booking.approve':
         staff();
         target = find('bookings', p['id']);
+        checkDay('arrival_on', fallback: target['preferred_date']);
         final bed = find('beds', p['bed_id']);
         if (bed['occupancy'] != 'available') {
           throw Exception('This bed is unavailable.');
         }
+        target['arrival_on'] = p['arrival_on'] ?? target['preferred_date'];
         bed['occupancy'] = 'reserved';
         target['status'] = 'reserved';
         insert('stays', {
@@ -597,6 +640,7 @@ class DemoDatabase {
           'property_id': propertyId,
           'status': 'reserved',
           'expires_at': DateTime.now()
+              .toUtc()
               .add(const Duration(hours: 48))
               .toIso8601String(),
         });
@@ -614,8 +658,17 @@ class DemoDatabase {
         staff();
         target = find('stays', p['id']);
         final person = find('profiles', target['resident_id']);
+        if (target['status'] != 'reserved' ||
+            DateTime.tryParse(target['expires_at'] ?? '')?.isAfter(instant) !=
+                true) {
+          throw Exception('A valid reservation is required.');
+        }
         if (person['identity_status'] != 'verified') {
           throw Exception('An administrator must verify identity first.');
+        }
+        final age = boundsFor('birth_date', instant);
+        if (!age.contains(parseDay(person['verified_birth_date']))) {
+          throw FormatException(age.message);
         }
         target['status'] = 'active';
         target['started_at'] = now;
@@ -646,7 +699,16 @@ class DemoDatabase {
         target['ended_at'] = now;
         find('beds', target['bed_id'])['occupancy'] = 'available';
       case 'charge.create':
+        checkDay('due_on');
         admin();
+        if (kind == 'opening_deposit') {
+          target = insert('adjustments', {
+            ...p,
+            'effective_on': p['due_on'],
+            'reason': p['label'],
+          });
+          break;
+        }
         target = insert('charges', {
           ...p,
           'balance': p['amount'],
@@ -656,6 +718,7 @@ class DemoDatabase {
         admin();
         target = {'id': 'demo-billing'};
       case 'payment.submit':
+        checkDay('paid_on');
         final c = find('charges', p['charge_id']);
         if (integer(p['amount']) > integer(c['balance'])) {
           throw Exception('Amount exceeds this charge.');
@@ -720,6 +783,13 @@ class DemoDatabase {
         }
         target = insert('adjustments', {...p, 'reason': p['note']});
       case 'record.create':
+        final details = p['details'] as JsonRow? ?? {};
+        if (kind == 'leave') {
+          checkTime('departure', details);
+          checkTime('return', details);
+        }
+        if (kind == 'guest') checkTime('expected_departure', details);
+        if (kind == 'task') checkTime('due_at', details);
         if (kind == 'rating') {
           final score = integer((p['details'] as JsonRow)['score']);
           if (score < 1 || score > 5) {
@@ -767,12 +837,32 @@ class DemoDatabase {
         if (target['version'] != p['version']) {
           throw Exception('Refresh this record.');
         }
+        final completing =
+            target['kind'] == 'task' && p['status'] == 'completed';
+        if (completing) {
+          checkTime(
+            'actual_at',
+            p,
+            earliest: taskStart(target)?.toUtc().toIso8601String(),
+          );
+        }
+        if (target['kind'] == 'leave' &&
+            ['approved', 'departed'].contains(p['status'])) {
+          final key = p['status'] == 'approved' ? 'departure' : 'return';
+          if (DateTime.tryParse(target['details'][key] ?? '')
+                  ?.isAfter(instant) !=
+              true) {
+            throw const FormatException('The requested leave time has passed.');
+          }
+        }
         target['status'] = p['status'];
         target['version'] = integer(target['version']) + 1;
+        target['updated_at'] = now;
         target['details'] = {
           ...Map<String, dynamic>.from(target['details'] ?? {}),
           'last_note': p['note'],
           'last_action_at': now,
+          if (completing) 'actual_at': p['actual_at'],
         };
       case 'record.message':
         target = insert('messages', {
@@ -814,13 +904,14 @@ class DemoDatabase {
         target = find('reservations', p['id']);
         final reservedSlot = find('slots', target['slot_id']);
         if (target['status'] != 'reserved' ||
-            (role == 'resident' &&
-                (target['resident_id'] != uid ||
-                    !DateTime.parse(
-                      reservedSlot['starts_at'],
-                    ).isAfter(DateTime.now().add(const Duration(hours: 1)))))) {
+            (role == 'resident' && target['resident_id'] != uid) ||
+            !canCancelLaundry(
+              reservedSlot,
+              instant,
+              staff: role != 'resident',
+            )) {
           throw Exception(
-            'Cancel at least one hour before the start. Contact your hostel office for later changes.',
+            'Cancel more than one hour before the start. Contact your hostel office for later changes.',
           );
         }
         target['status'] = 'cancelled';
@@ -828,6 +919,9 @@ class DemoDatabase {
       case 'laundry.block':
         staff();
         target = find('slots', p['id']);
+        if (!canCancelLaundry(target, instant, staff: true)) {
+          throw const FormatException('This slot has started.');
+        }
         for (final reservation in rows('reservations').where(
           (r) => r['slot_id'] == target!['id'] && r['status'] == 'reserved',
         )) {
@@ -836,6 +930,7 @@ class DemoDatabase {
         target['blocked'] = target['blocked'] != true;
         target['available'] = target['blocked'] != true;
       case 'expense.create':
+        checkDay('incurred_on');
         staff();
         if (kind == 'salary') admin();
         target = insert('expenses', {
@@ -850,6 +945,7 @@ class DemoDatabase {
         target['status'] = p['status'];
       case 'expense.pay':
         staff();
+        checkDay('paid_on', earliest: find('expenses', p['id'])['incurred_on']);
         target = insert('disbursements', {
           ...p,
           'id': id(),
@@ -906,6 +1002,10 @@ class DemoDatabase {
       throw Exception('Application codes require a real email invitation.');
     }
     if (op == 'apply' || op == 'refer') {
+      final bounds = boundsFor('preferred_date', DateTime.now());
+      if (!bounds.contains(parseDay(p['preferred_date']))) {
+        throw FormatException(bounds.message);
+      }
       if (rows('applications')
           .any((a) => a['email'] == p['email'] && a['status'] != 'rejected')) {
         throw Exception('An application already exists.');
@@ -919,7 +1019,7 @@ class DemoDatabase {
         ...p,
         'id': p['request_id'],
         'status': free ? 'pending' : 'waiting',
-        'created_at': DateTime.now().toIso8601String(),
+        'created_at': DateTime.now().toUtc().toIso8601String(),
       });
     }
     if (role != 'admin') throw Exception('Administrator required.');
@@ -938,10 +1038,14 @@ class DemoDatabase {
         'status': 'active',
         'identity_status': 'pending',
       });
+      final tomorrow = nextMoveIn();
       final booking = insert('bookings', {
         'resident_id': person['id'],
         'property_id': a['property_id'],
-        'preferred_date': a['preferred_date'],
+        'preferred_date':
+            (a['preferred_date'] as String).compareTo(tomorrow) < 0
+            ? tomorrow
+            : a['preferred_date'],
         'note': a['note'],
         'status': 'submitted',
       });
@@ -978,46 +1082,94 @@ class DemoDatabase {
     return a['id'] as String;
   }
 
-  List<JsonRow> report(String role, String? property) {
-    return rows(
-      'properties',
-    ).where((p) => property == null || p['id'] == property).map((p) {
-      final pid = p['id'];
-      return <String, dynamic>{
-        'property_id': pid,
-        'property': p['name'],
-        'serviceable_beds': rows('beds')
-            .where((b) => b['property_id'] == pid && b['blocked'] != true)
-            .length,
-        'occupied': rows('beds')
-            .where(
-              (b) => b['property_id'] == pid && b['occupancy'] == 'occupied',
-            )
-            .length,
-        'reserved': rows('beds')
-            .where(
-              (b) => b['property_id'] == pid && b['occupancy'] == 'reserved',
-            )
-            .length,
-        'billed': rows('charges')
-            .where((c) => c['property_id'] == pid && c['kind'] == 'rent')
-            .fold(0, (n, c) => n + integer(c['amount'])),
-        'outstanding': rows('charges')
-            .where((c) => c['property_id'] == pid)
-            .fold(0, (n, c) => n + integer(c['balance'])),
-        'rent_collected': rows('payments')
-            .where((c) => c['property_id'] == pid && c['status'] == 'verified')
-            .fold(0, (n, c) => n + integer(c['amount'])),
-        'deposit_held': pid == propertyId ? 1000000 : 0,
-        'expenses_paid': rows('expenses')
-            .where((e) => e['property_id'] == pid && e['kind'] == 'expense')
-            .fold(0, (n, e) => n + integer(e['paid'])),
-        'salaries_paid': role == 'admin' ? 0 : null,
-        'tasks_due': 2,
-        'tasks_completed': 1,
-        'open_complaints': 1,
-        'open_maintenance': 1,
-      };
-    }).toList();
+  List<JsonRow> report(String role, String? property, String from, String to) {
+    // Dates here are canonical YYYY-MM-DD values, as in the report RPC.
+    bool inRange(String day) =>
+        day.compareTo(from) >= 0 && day.compareTo(to) <= 0;
+    bool timestampInRange(String? value) {
+      final wall = wallTime(value);
+      return wall != null && inRange(dateInput(wall));
+    }
+
+    return rows('properties')
+        .where((p) => property == null || p['id'] == property)
+        .map((p) {
+          final pid = p['id'];
+          final tasks = rows('records')
+              .where((r) => r['property_id'] == pid && r['kind'] == 'task');
+          int paid(String kind) {
+            final expenses = rows('expenses')
+                .where((e) => e['property_id'] == pid && e['kind'] == kind)
+                .map((e) => e['id'])
+                .toSet();
+            return rows('disbursements')
+                .where(
+                  (d) =>
+                      expenses.contains(d['expense_id']) &&
+                      d['status'] == 'verified' &&
+                      inRange(d['paid_on']),
+                )
+                .fold<int>(0, (n, d) => n + integer(d['amount']));
+          }
+
+          return <String, dynamic>{
+            'property_id': pid,
+            'property': p['name'],
+            'serviceable_beds': rows('beds')
+                .where((b) => b['property_id'] == pid && b['blocked'] != true)
+                .length,
+            'occupied': rows('beds')
+                .where(
+                  (b) =>
+                      b['property_id'] == pid && b['occupancy'] == 'occupied',
+                )
+                .length,
+            'reserved': rows('beds')
+                .where(
+                  (b) =>
+                      b['property_id'] == pid && b['occupancy'] == 'reserved',
+                )
+                .length,
+            'billed': rows('charges')
+                .where(
+                  (c) =>
+                      c['property_id'] == pid &&
+                      c['kind'] == 'rent' &&
+                      inRange(c['due_on']),
+                )
+                .fold(0, (n, c) => n + integer(c['amount'])),
+            'outstanding': rows('charges')
+                .where(
+                  (c) =>
+                      c['property_id'] == pid &&
+                      (c['due_on'] as String).compareTo(to) <= 0,
+                )
+                .fold(0, (n, c) => n + integer(c['balance'])),
+            'rent_collected': rows('payments')
+                .where(
+                  (c) =>
+                      c['property_id'] == pid &&
+                      c['status'] == 'verified' &&
+                      inRange(c['paid_on']),
+                )
+                .fold(0, (n, c) => n + integer(c['amount'])),
+            'deposit_held': pid == propertyId ? 1000000 : 0,
+            'expenses_paid': paid('expense'),
+            'salaries_paid': role == 'admin' ? paid('salary') : null,
+            'tasks_due': tasks
+                .where((r) => timestampInRange(r['details']['due_at']))
+                .length,
+            'tasks_completed': tasks
+                .where(
+                  (r) =>
+                      r['status'] == 'completed' &&
+                      timestampInRange(r['updated_at'] ?? r['created_at']),
+                )
+                .length,
+            'open_complaints': 1,
+            'open_maintenance': 1,
+          };
+        })
+        .toList();
   }
 }

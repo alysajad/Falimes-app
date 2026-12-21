@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/store.dart';
+import '../shared/calendar_localizations.dart';
 import '../features/auth_screen.dart';
 import '../features/discovery.dart';
 import '../features/shell.dart';
@@ -93,6 +94,7 @@ class _FalimeesAppState extends State<FalimeesApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
+    localizationsDelegates: const [HostelCalendarDelegate()],
     title: widget.staffPortal ? 'Falimees · Staff' : 'Falimees',
     debugShowCheckedModeBanner: false,
     theme: falimeesTheme(),

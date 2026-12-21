@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app/release_config.dart';
+import '../data/models.dart';
 import '../theme/falimees_theme.dart';
 
 class PolicyLinks extends StatelessWidget {
@@ -55,6 +56,8 @@ class _PublicPageState extends State<PublicPage> {
         final configured = ReleaseConfig.legalValues[match[1]];
         return configured == null || configured.isEmpty
             ? '[Awaiting operator configuration]'
+            : match[1] == 'PRIVACY_LAST_UPDATED'
+            ? dateLabel(configured)
             : configured;
       });
 

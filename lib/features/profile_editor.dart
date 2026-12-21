@@ -5,6 +5,7 @@ import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
 
+import '../data/calendar.dart';
 import '../data/models.dart';
 import '../data/store.dart';
 import '../shared/profile_picture.dart';
@@ -44,6 +45,9 @@ class _ProfileEditorState extends State<ProfileEditor> {
       'guardian_phone',
     ]) {
       fields[key] = TextEditingController(text: '${original[key] ?? ''}');
+    }
+    if (original['birth_date'] != null) {
+      fields['birth_date']!.text = dateLabel(original['birth_date']);
     }
     // Preserve legacy combined contact text; never guess its country code.
     if (fields['emergency_name']!.text.isEmpty) {
@@ -269,6 +273,9 @@ class _ProfileEditorState extends State<ProfileEditor> {
       final values = <String, dynamic>{
         for (final f in fields.entries) f.key: f.value.text.trim(),
       };
+      values['birth_date'] = dateInput(
+        parseDisplayDay(fields['birth_date']!.text)!,
+      );
       for (final key in ['phone', 'emergency_phone', 'guardian_phone']) {
         values[key] = normalizedPhone(values[key]);
       }
@@ -422,32 +429,42 @@ class _ProfileEditorState extends State<ProfileEditor> {
                     TextFormField(
                       controller: fields['birth_date'],
                       readOnly: true,
-                      enabled: !busy,
+                      enabled: !busy && original['verified_birth_date'] == null,
                       style: const TextStyle(fontSize: 14),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         labelText: 'Date of birth',
-                        suffixIcon: Icon(
+                        helperText: original['verified_birth_date'] == null
+                            ? 'Minimum age 16'
+                            : 'Verified · Contact staff for corrections',
+                        suffixIcon: const Icon(
                           Icons.calendar_today_outlined,
                           size: 18,
                         ),
                       ),
-                      validator: (v) => DateTime.tryParse(v ?? '') == null
-                          ? 'Choose your birth date.'
-                          : null,
+                      validator: (v) {
+                        final range = boundsFor('birth_date', DateTime.now());
+                        return range.contains(parseDisplayDay(v))
+                            ? null
+                            : range.message;
+                      },
                       onTap: () async {
+                        final now = DateTime.now();
+                        final range = boundsFor('birth_date', now);
                         final date = await showDatePicker(
                           context: context,
-                          initialDate:
-                              DateTime.tryParse(fields['birth_date']!.text) ??
-                              DateTime(2000),
-                          firstDate: DateTime(1900),
-                          lastDate: DateTime.now().subtract(
-                            const Duration(days: 1),
+                          currentDate: hostelDay(now),
+                          initialDate: range.clamp(
+                            parseDisplayDay(fields['birth_date']!.text) ??
+                                DateTime.utc(2000),
                           ),
+                          firstDate: range.first,
+                          lastDate: range.last,
                         );
                         if (date != null && mounted) {
                           setState(() {
-                            fields['birth_date']!.text = dateInput(date);
+                            fields['birth_date']!.text = dateLabel(
+                              dateInput(date),
+                            );
                             edited();
                           });
                         }

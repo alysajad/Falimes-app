@@ -16,7 +16,7 @@ String toCsv(List<JsonRow> rows) {
       .where((k) => k != 'property_id')
       .toSet()
       .toList();
-  return '\uFEFF${[columns.map(csvCell).join(','), ...rows.map((r) => columns.map((k) => csvCell(r[k])).join(','))].join('\r\n')}';
+  return '\uFEFF${[columns.map(csvCell).join(','), ...rows.map((r) => columns.map((k) => csvCell(displayField(k, r[k]))).join(','))].join('\r\n')}';
 }
 
 Future<String> exportCsv(String name, List<JsonRow> rows) =>

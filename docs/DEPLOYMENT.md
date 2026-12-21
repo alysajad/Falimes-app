@@ -6,6 +6,18 @@ All-role in-app deletion requires migration `202612210012_all_role_account_delet
 
 Client project: `ckwhrmoacrpultteqpvv`. Its public endpoint was reachable during development, but the Falimees `session_profile` RPC was absent. No live schema, accounts or settings were changed using the public key. Public keys cannot install the database or deploy privileged functions.
 
+## Calendar rules
+
+Apply migration `202612210014_calendar_rules.sql` after the admissions migration and redeploy `api` and `jobs` for the updated emails. New clients send a confirmed arrival date with bed approvals. Earlier clients can approve only if the requested date is still within the reservation window.
+
+All roles use IST (Asia/Kolkata) and display dates as DD/MM/YYYY. API payloads use ISO calendar dates and timestamps with an explicit timezone. The server rechecks cutoffs on submission. Check the following cases when testing a release.
+
+- [Admissions](ADMISSIONS.md) and bed requests start tomorrow. Check-in requires an unexpired reservation and a verified birth date at least 16 years ago.
+- Leave, guest departure and scheduled tasks require future times. Leave return follows departure. Completion uses the task creation minute through now, with missed recurring work allowed from its scheduled minute.
+- Laundry allows future slots today and tomorrow. Residents can cancel more than one hour ahead. Staff can change slots until they start.
+- Payments, expenses, salaries and opening balances allow historical dates through today. A payout cannot precede its expense. New charge due dates and hold expiries start today.
+- Reports and exports accept ordered dates from 01/01/2020 through today, at most 730 days apart.
+
 ## Install the database
 
 Use a dedicated Supabase project. The migrations create Falimees tables and restrict public function access. Review before applying them to a populated unrelated database.
